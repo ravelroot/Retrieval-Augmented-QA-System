@@ -41,7 +41,11 @@ def visao_geral(d):
     ])
 
     d.secao(f"O que há de novo na {VERSAO}")
-    d.p(f"A versão {VERSAO} muda como o Nexo entende as perguntas e como alimenta os agentes. O alvo são pessoas comuns: "
+    d.p(f"A {VERSAO} corrige a logo: o traço fino do N continua igual, mas agora fecha os cantos, encostando no topo "
+        "da haste esquerda e na base da direita, sem os degraus que sobravam. A haste direita também deixa de ser "
+        "cortada na tela. Vale para o aplicativo, o ícone do Windows, o favicon, a página do projeto, as capturas e "
+        "estes PDFs. O restante desta seção resume o que chegou na 3.1.")
+    d.p(f"A versão {VERSAO[:3]} muda como o Nexo entende as perguntas e como alimenta os agentes. O alvo são pessoas comuns: "
         "quem escreve com gíria, abreviação, erro de digitação e sem usar as palavras do documento. A configuração "
         "também ficou automática: basta abrir o Nexo, enviar os arquivos e perguntar.")
     d.cartoes([
@@ -179,6 +183,9 @@ def visao_geral(d):
          "vermelho para Falhou"),
         ("Temas", "Claro ou escuro, com o botão em todas as telas (inclusive a entrada); sem escolha, segue o Windows. O escuro usa os mesmos materiais em tons escuros"),
         ("Paleta", "#FFFFFF, #4D4B4B, #000000, #333232 e #BAB7B6; a logo é sempre em preto e branco"),
+        ("Logo", "Um N numa caixa de cantos arredondados: duas hastes largas ligadas por um traço diagonal fino, que "
+         "sai do topo da haste esquerda e chega à base da direita com os cantos fechados. Branco sobre preto no tema "
+         "claro e o inverso no escuro"),
     ], larguras=["20%", "80%"])
 
 
@@ -2169,7 +2176,7 @@ python -m pytest
         "escopo, reranking, scripts, busca, exportação, métricas, chaves, pergunta direta, webhooks e contas; as bases, "
         "os textos, mover entre bases, agentes, conversas com agentes, a migração de um banco da 2.0, o tutorial e o "
         "WhatsApp (simulador, webhook da Meta com assinatura, Evolution com token, envio, passagem para atendente e sugestão).")
-    d.p(f"Na {VERSAO} entram `tests/test_linguagem.py` (gírias, abreviações, letras repetidas, radicais e plurais, pesos, "
+    d.p(f"Na {VERSAO[:3]} entram `tests/test_linguagem.py` (gírias, abreviações, letras repetidas, radicais e plurais, pesos, "
         "seções, correção de digitação só para palavras da base, cobertura, assuntos sugeridos, cache e a bateria de "
         "chatbots com no mínimo 90% de acerto), `tests/test_ia_local.py` (um Ollama de mentira que lista, baixa e "
         "responde: escolha do modelo, download com progresso e plano B, contexto de 4.096 tokens, sem \"pensar\", troca "

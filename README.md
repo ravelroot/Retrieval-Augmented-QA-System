@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <b>Versão 3.1.0</b><br>
+  <b>Versão 3.1.1</b><br>
   Aplicativo para Windows (Nexo-Setup.exe) · pywebview + WebView2 · PyInstaller · Inno Setup · Python 3.11+ · FastAPI · LlamaIndex · Busca híbrida (embeddings + BM25) · Português do dia a dia (gírias, erros de digitação e sinônimos) · ChromaDB ou Qdrant · Reranking HuggingFace ou Cohere · IA local automática (Ollama + Qwen), OpenAI ou compatíveis (Groq, OpenRouter, Gemini, LM Studio) · WhatsApp (Evolution API ou Cloud API) · Widget para sites · API compatível com OpenAI · React 19 · TypeScript
 </p>
 
@@ -25,6 +25,8 @@
 </p>
 
 ## Novidades da 3.1
+
+> **3.1.1:** a logo foi corrigida. O traço fino do N continua igual, mas agora fecha os cantos: encosta no topo da haste esquerda e na base da direita, sem os degraus que sobravam. A haste direita também deixou de ser cortada na tela. A correção vale para o aplicativo, o ícone do Windows, o favicon, a página do projeto, as capturas e os PDFs.
 
 A 3.1.0 muda como o Nexo entende as perguntas e como alimenta os agentes. O alvo são pessoas comuns, que escrevem com gíria, abreviação e erro de digitação e não usam as palavras do documento. E a configuração ficou automática: é abrir o Nexo, soltar os arquivos e perguntar.
 
@@ -197,7 +199,7 @@ flowchart LR
 
 ## Instalar no Windows
 
-1. Baixe o `Nexo-Setup-3.1.0.exe` em [Releases](https://github.com/ravelroot/Retrieval-Augmented-QA-System/releases/latest) e abra. Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações → Executar assim mesmo** (o instalador não é assinado digitalmente).
+1. Baixe o `Nexo-Setup-3.1.1.exe` em [Releases](https://github.com/ravelroot/Retrieval-Augmented-QA-System/releases/latest) e abra. Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações → Executar assim mesmo** (o instalador não é assinado digitalmente).
 2. Siga o instalador. Ele não pede administrador e termina abrindo o Nexo.
 3. Depois, abra pela pesquisa do Windows (digite **Nexo**), pelo menu Iniciar ou por `Win + R` → `nexo`.
 4. Entre com `admin` / `Nexo@2026` e escolha uma senha nova.

@@ -1104,7 +1104,7 @@ def consultas(d):
         ("ix_nx_whatsapp_message_external_id", "nx_whatsapp_message", "external_id"),
         ("ix_nx_widget_bot_id e único de public_key", "nx_widget", "bot_id; public_key"),
     ], larguras=["46%", "24%", "30%"], cls="compacta")
-    d.p(f"A {VERSAO} cria o índice de `bot_id` e o único de `public_key` de `nx_widget`; nenhum índice existente muda.")
+    d.p(f"A {VERSAO[:3]} cria o índice de `bot_id` e o único de `public_key` de `nx_widget`; nenhum índice existente muda.")
     d.secao("Consultas úteis da 2.1")
     d.codigo("""
 SELECT b.name AS base,

@@ -50,9 +50,8 @@ log = logging.getLogger("nexo.desktop")
 
 MARCA = ('<svg viewBox="0 0 100 100" width="72" height="72" aria-hidden="true">'
          '<rect x=".5" y=".5" width="99" height="99" rx="12" fill="#000" stroke="#2b2a2a"/>'
-         '<g transform="translate(20.6 20.6) scale(.588)" fill="#fff"><rect x="18" y="16" width="18" height="68"/>'
-         '<rect x="64" y="16" width="18" height="68"/><path d="M36 18L64 82" stroke="#fff" stroke-width="3.5" fill="none"/>'
-         '</g></svg>')
+         '<g transform="translate(20.6 20.6) scale(.588)" fill="#fff">'
+         '<path d="M18 16H37.035L64 77.634V16H82V84H62.965L36 22.366V84H18Z"/></g></svg>')
 
 ESTILO = """
 :root{color-scheme:light;--fundo:#f5f4f4;--texto:#000;--suave:#5c5a5a;--trilho:#e3e1e0}

@@ -12,15 +12,12 @@ export function LogoMark({ size = 40, title, className }: LogoProps) {
       width={(altura * 64) / 68}
       height={altura}
       viewBox="18 16 64 68"
+      overflow="visible"
       role={title ? "img" : undefined}
       aria-hidden={title ? undefined : true}
       aria-label={title}
     >
-      <g fill="currentColor">
-        <rect x="18" y="16" width="18" height="68" />
-        <rect x="64" y="16" width="18" height="68" />
-      </g>
-      <path d="M36 18L64 82" fill="none" stroke="currentColor" strokeWidth="3.5" />
+      <path d="M18 16H37.035L64 77.634V16H82V84H62.965L36 22.366V84H18Z" fill="currentColor" />
     </svg>
   );
 }
