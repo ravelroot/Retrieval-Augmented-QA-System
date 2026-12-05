@@ -705,6 +705,37 @@ class ProviderTestOut(BaseModel):
     latency_ms: int
 
 
+class LocalAIOut(BaseModel):
+    provider: str
+    mode: str
+    state: str
+    model: str | None = None
+    installed: list[str] = Field(default_factory=list)
+    progress: float | None = None
+    detail: str = ""
+    target: str | None = None
+    recommended: str | None = None
+    can_install: bool = False
+    auto: bool = True
+    answering_with: str
+    last_error: str | None = None
+
+
+class LocalAIPullIn(BaseModel):
+    model: str | None = Field(None, max_length=80, pattern=r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,79}$")
+
+
+class FolderOut(BaseModel):
+    enabled: bool
+    path: str | None = None
+    files: int = 0
+    last_scan: float | None = None
+    error: str | None = None
+    added: list[str] = Field(default_factory=list)
+    updated: list[str] = Field(default_factory=list)
+    removed: list[str] = Field(default_factory=list)
+
+
 class OllamaModelsOut(BaseModel):
     url: str
     models: list[str]

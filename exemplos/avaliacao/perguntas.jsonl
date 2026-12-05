@@ -1,0 +1,139 @@
+{"base": "rx200", "nivel": "simples", "pergunta": "como reseto o roteador", "documento": "manual-roteador-rx200.pdf", "pagina": 2, "contem": ["15 segundos"]}
+{"base": "rx200", "nivel": "simples", "pergunta": "garantia dura qnto tempo?", "documento": "garantia.md", "contem": ["12 meses"]}
+{"base": "rx200", "nivel": "simples", "pergunta": "qto é o plano plus", "documento": "planos-de-suporte.csv", "contem": ["19,90"]}
+{"base": "rx200", "nivel": "simples", "pergunta": "vcs atendem sabado?", "documento": "horario-de-atendimento.txt", "contem": ["9h às 14h|9h as 14h"]}
+{"base": "rx200", "nivel": "simples", "pergunta": "quantas portas lan tem", "documento": "especificacoes.json", "contem": ["4"]}
+{"base": "rx200", "nivel": "simples", "pergunta": "quanto pesa o roteador", "documento": "especificacoes.json", "contem": ["380 g"]}
+{"base": "rx200", "nivel": "simples", "pergunta": "o roteador tem quantas antenas", "documento": "especificacoes.json", "contem": ["4"]}
+{"base": "rx200", "nivel": "intermediaria", "pergunta": "meu roteador ta bugado, quero voltar ele pro padrao de fabrica", "documento": "manual-roteador-rx200.pdf", "pagina": 2, "contem": ["RESET"]}
+{"base": "rx200", "nivel": "intermediaria", "pergunta": "se cair agua no roteador a garantia cobre?", "documento": "garantia.md", "contem": ["líquidos|liquidos"]}
+{"base": "rx200", "nivel": "intermediaria", "pergunta": "quantos celular posso ligar no wifi ao msm tempo", "documento": "perguntas-frequentes.html", "contem": ["64"]}
+{"base": "rx200", "nivel": "intermediaria", "pergunta": "esqueci a senha do wi fi", "documento": "perguntas-frequentes.html", "contem": ["192.168.0.1"]}
+{"base": "rx200", "nivel": "intermediaria", "pergunta": "a atualizaçao travou e a luz ficou vermelha", "documento": "manual-roteador-rx200.pdf", "pagina": 4, "contem": ["recuperação|recuperacao"]}
+{"base": "rx200", "nivel": "intermediaria", "pergunta": "funciona com a operadora vivo?", "documento": "perguntas-frequentes.html", "contem": ["bridge|qualquer operadora"]}
+{"base": "rx200", "nivel": "intermediaria", "pergunta": "o plano empresarial tem visita tecnica?", "documento": "planos-de-suporte.csv", "contem": ["ilimitadas"]}
+{"base": "rx200", "nivel": "intermediaria", "pergunta": "quero criar uma rede separada pras visitas", "documento": "perguntas-frequentes.html", "contem": ["convidados"]}
+{"base": "rx200", "nivel": "intermediaria", "pergunta": "da pra usar uma fonte de 9v?", "documento": "manual-roteador-rx200.pdf", "pagina": 1, "contem": ["12 V"]}
+{"base": "rx200", "nivel": "intermediaria", "pergunta": "minha casa tem muito vizinho com wifi, ta dando interferencia", "documento": "manual-roteador-rx200.pdf", "pagina": 1, "contem": ["acima de 100"]}
+{"base": "rx200", "nivel": "intermediaria", "pergunta": "o roteador esquenta muito, qual temperatura ele aguenta", "documento": "manual-roteador-rx200.pdf", "pagina": 1, "contem": ["40"]}
+{"base": "rx200", "nivel": "intermediaria", "pergunta": "qnto tempo leva pra atualizar o firmware", "documento": "manual-roteador-rx200.pdf", "pagina": 1, "contem": ["4 minutos"]}
+{"base": "rx200", "nivel": "intermediaria", "pergunta": "como acionar a garantia", "documento": "garantia.md", "contem": ["número de série|numero de serie|nota fiscal"]}
+{"base": "rx200", "nivel": "intermediaria", "pergunta": "deixei cair o roteador no chao, garantia cobre?", "documento": "garantia.md", "contem": ["queda"]}
+{"base": "rx200", "nivel": "complexa", "pergunta": "comprei faz 10 meses e a fonte pifou, ainda ta na garantia? quem paga o frete?", "documento": "garantia.md", "contem": ["12 meses", "fabricante"]}
+{"base": "rx200", "nivel": "complexa", "pergunta": "sou do plano basico, posso ligar no 0800?", "documento": "horario-de-atendimento.txt", "contem": ["Plus e Empresarial"]}
+{"base": "rx200", "nivel": "complexa", "pergunta": "qual canal do 5ghz eu uso pra nao ter interferencia dos vizinhos", "documento": "manual-roteador-rx200.pdf", "pagina": 3, "contem": ["acima de 100"]}
+{"base": "rx200", "nivel": "complexa", "pergunta": "qual a diferença entre o plano plus e o empresarial", "documento": "planos-de-suporte.csv", "contem": ["19,90", "59,90"]}
+{"base": "rx200", "nivel": "complexa", "pergunta": "quanto custa o plus e ele tem visita tecnica?", "documento": "planos-de-suporte.csv", "contem": ["19,90", "1 visita"]}
+{"base": "rx200", "nivel": "conversa", "pergunta": "e o empresarial?", "documento": "planos-de-suporte.csv", "contem": ["59,90"], "historico": ["qto é o plano plus"]}
+{"base": "rx200", "nivel": "fora", "pergunta": "qual a previsão do tempo pra amanhã?"}
+{"base": "rx200", "nivel": "fora", "pergunta": "me passa uma receita de lasanha"}
+{"base": "rx200", "nivel": "fora", "pergunta": "como configuro meu celular novo"}
+{"base": "fibramax", "nivel": "simples", "pergunta": "quanto custa o plano turbo", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 2, "contem": ["109,90"]}
+{"base": "fibramax", "nivel": "simples", "pergunta": "qual o valor do plano ultra?", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 2, "contem": ["149,90"]}
+{"base": "fibramax", "nivel": "simples", "pergunta": "a instalação é de graça?", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 1, "contem": ["gratuita"]}
+{"base": "fibramax", "nivel": "simples", "pergunta": "qual o numero do whatsapp de vcs", "documento": "canais-de-atendimento.txt", "contem": ["4000-1234"]}
+{"base": "fibramax", "nivel": "simples", "pergunta": "que horas a loja abre no sabado", "documento": "canais-de-atendimento.txt", "contem": ["9h às 13h|9h as 13h"]}
+{"base": "fibramax", "nivel": "simples", "pergunta": "tem multa se eu atrasar a conta?", "documento": "politica-de-cobranca.docx", "contem": ["2%"]}
+{"base": "fibramax", "nivel": "simples", "pergunta": "como tiro a segunda via do boleto", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 3, "contem": ["aplicativo|segunda-via|whatsapp"]}
+{"base": "fibramax", "nivel": "simples", "pergunta": "qual a velocidade do plano essencial", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 2, "contem": ["300 Mega"]}
+{"base": "fibramax", "nivel": "simples", "pergunta": "plano essencial é quantos mega", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 1, "contem": ["300 Mega"]}
+{"base": "fibramax", "nivel": "simples", "pergunta": "tem loja em niteroi?", "documento": "canais-de-atendimento.txt", "contem": ["Niterói|Niteroi"]}
+{"base": "fibramax", "nivel": "intermediaria", "pergunta": "minha net ta mt lenta oq eu faço", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 4, "contem": ["30 segundos"]}
+{"base": "fibramax", "nivel": "intermediaria", "pergunta": "a luz do modem ta vermelha piscando, q isso?", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 4, "contem": ["fibra"]}
+{"base": "fibramax", "nivel": "intermediaria", "pergunta": "quero mudar a senha do wifi como faz", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 4, "contem": ["Meu Wi-Fi|Alterar rede"]}
+{"base": "fibramax", "nivel": "intermediaria", "pergunta": "vou me mudar de casa, vcs cobram pra levar a internet pro endereço novo?", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 5, "contem": ["gratuita"]}
+{"base": "fibramax", "nivel": "intermediaria", "pergunta": "paguei a conta atrasada e a internet nao voltou", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 4, "contem": ["2 horas"]}
+{"base": "fibramax", "nivel": "intermediaria", "pergunta": "quanto tempo demora pra vir instalar", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 1, "contem": ["5 dias úteis|5 dias uteis"]}
+{"base": "fibramax", "nivel": "intermediaria", "pergunta": "se eu pagar no pix cai na hora?", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 3, "contem": ["1 hora"]}
+{"base": "fibramax", "nivel": "intermediaria", "pergunta": "da pra parcelar as contas atrasada?", "documento": "politica-de-cobranca.docx", "contem": ["6 vezes"]}
+{"base": "fibramax", "nivel": "intermediaria", "pergunta": "a loja de vcs abre domingo?", "documento": "canais-de-atendimento.txt", "contem": ["domingo"]}
+{"base": "fibramax", "nivel": "intermediaria", "pergunta": "tem desconto se colocar no debito automatico", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 3, "contem": ["5%"]}
+{"base": "fibramax", "nivel": "intermediaria", "pergunta": "qro cancelar, tem multa?", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 5, "contem": ["multa proporcional|300,00"]}
+{"base": "fibramax", "nivel": "intermediaria", "pergunta": "esqueci de devolver o modem o q acontece", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 5, "contem": ["350,00"]}
+{"base": "fibramax", "nivel": "intermediaria", "pergunta": "posso baixar meu plano pra um mais barato?", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 2, "contem": ["6 meses"]}
+{"base": "fibramax", "nivel": "intermediaria", "pergunta": "fiquei sem net 2 dias por culpa de vcs, tenho desconto?", "documento": "politica-de-cobranca.docx", "contem": ["desconto proporcional"]}
+{"base": "fibramax", "nivel": "intermediaria", "pergunta": "precisa ter alguem em casa na hora da instalaçao?", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 1, "contem": ["18 anos"]}
+{"base": "fibramax", "nivel": "intermediaria", "pergunta": "cobraram errado na minha fatura e agr?", "documento": "politica-de-cobranca.docx", "contem": ["em dobro"]}
+{"base": "fibramax", "nivel": "intermediaria", "pergunta": "atrasei 1 mes a conta, vão cortar minha internet?", "documento": "politica-de-cobranca.docx", "contem": ["30 dias"]}
+{"base": "fibramax", "nivel": "intermediaria", "pergunta": "tem limite de uso de dados?", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 2, "contem": ["franquia ilimitada|ilimitada"]}
+{"base": "fibramax", "nivel": "intermediaria", "pergunta": "nao tava em casa qnd o tecnico veio e esqueci de avisar, cobra algo?", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 1, "contem": ["50,00"]}
+{"base": "fibramax", "nivel": "intermediaria", "pergunta": "onde fica a loja de niteroi", "documento": "canais-de-atendimento.txt", "contem": ["Amaral Peixoto"]}
+{"base": "fibramax", "nivel": "intermediaria", "pergunta": "minha internet caiu toda hora oq faço", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 1, "contem": ["30 segundos"]}
+{"base": "fibramax", "nivel": "intermediaria", "pergunta": "como faço pra pagar a fatura", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 1, "contem": ["boleto|Pix"]}
+{"base": "fibramax", "nivel": "intermediaria", "pergunta": "quero trocar pra um plano melhor, demora?", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 1, "contem": ["24 horas"]}
+{"base": "fibramax", "nivel": "intermediaria", "pergunta": "esqueci de pagar o boleto, tem juros?", "documento": "politica-de-cobranca.docx", "contem": ["1%|2%"]}
+{"base": "fibramax", "nivel": "intermediaria", "pergunta": "o tecnico precisa de documento meu?", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 1, "contem": ["identificação|identificacao|documento"]}
+{"base": "fibramax", "nivel": "intermediaria", "pergunta": "onde reclamo se ninguem resolver meu problema", "documento": "canais-de-atendimento.txt", "contem": ["ouvidoria"]}
+{"base": "fibramax", "nivel": "intermediaria", "pergunta": "qnto tempo demora pra religar dps q eu pagar", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 1, "contem": ["2 horas"]}
+{"base": "fibramax", "nivel": "intermediaria", "pergunta": "consigo remarcar a instalação?", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 1, "contem": ["24 horas"]}
+{"base": "fibramax", "nivel": "complexa", "pergunta": "quero o plano mais rapido, quanto fica e oq vem junto?", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 2, "contem": ["149,90", "Wi-Fi 6|mesh"]}
+{"base": "fibramax", "nivel": "complexa", "pergunta": "qual a diferença do turbo pro ultra", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 2, "contem": ["600 Mega", "1 Giga"]}
+{"base": "fibramax", "nivel": "complexa", "pergunta": "tô com 3 meses de contrato, se eu cancelar agora pago quanto de multa no maximo?", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 5, "contem": ["300,00"]}
+{"base": "fibramax", "nivel": "complexa", "pergunta": "se eu ficar 20 dias sem pagar oq acontece com minha internet", "documento": "politica-de-cobranca.docx", "contem": ["1 Mega"]}
+{"base": "fibramax", "nivel": "complexa", "pergunta": "posso ligar no sabado de noite pra resolver coisa de boleto?", "documento": "canais-de-atendimento.txt", "contem": ["20h"]}
+{"base": "fibramax", "nivel": "complexa", "pergunta": "ja mudei de endereço esse ano e vou mudar de novo, tenho que pagar?", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 5, "contem": ["120,00"]}
+{"base": "fibramax", "nivel": "complexa", "pergunta": "quais formas de pagamento vcs aceitam e qual delas da desconto", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 3, "contem": ["Pix", "5%"]}
+{"base": "fibramax", "nivel": "complexa", "pergunta": "se eu não pagar por 3 meses meu nome vai pro spc?", "documento": "politica-de-cobranca.docx", "contem": ["90 dias|proteção ao crédito|protecao ao credito"]}
+{"base": "fibramax", "nivel": "complexa", "pergunta": "o reparo da fibra é cobrado? e em quanto tempo o tecnico vem", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 4, "contem": ["gratuita", "48 horas"]}
+{"base": "fibramax", "nivel": "complexa", "pergunta": "to devendo 3 faturas, da pra negociar e parcelar no cartao?", "documento": "politica-de-cobranca.docx", "contem": ["6 vezes"]}
+{"base": "fibramax", "nivel": "conversa", "pergunta": "e o ultra?", "documento": "guia-do-cliente-fibramax.pdf", "pagina": 2, "contem": ["149,90"], "historico": ["quanto custa o plano turbo"]}
+{"base": "fibramax", "nivel": "conversa", "pergunta": "e pelo zap da?", "documento": "canais-de-atendimento.txt", "contem": ["4000-1234"], "historico": ["como tiro a segunda via do boleto"]}
+{"base": "fibramax", "nivel": "fora", "pergunta": "qual a previsão do tempo pra amanhã?"}
+{"base": "fibramax", "nivel": "fora", "pergunta": "quem ganhou o jogo do flamengo ontem?"}
+{"base": "fibramax", "nivel": "fora", "pergunta": "me ensina a fazer bolo de cenoura"}
+{"base": "fibramax", "nivel": "fora", "pergunta": "quem descobriu o brasil"}
+{"base": "fibramax", "nivel": "fora", "pergunta": "vcs vendem tv a cabo?"}
+{"base": "escola", "nivel": "simples", "pergunta": "qto custa a mensalidade", "documento": "regulamento-escola-lumen.md", "contem": ["420,00"]}
+{"base": "escola", "nivel": "simples", "pergunta": "o livro ta incluso ou paga separado?", "documento": "regulamento-escola-lumen.md", "contem": ["290,00|à parte|a parte"]}
+{"base": "escola", "nivel": "simples", "pergunta": "qual o zap da secretaria", "documento": "regulamento-escola-lumen.md", "contem": ["98888-7777"]}
+{"base": "escola", "nivel": "simples", "pergunta": "que horas a secretaria fecha no sabado", "documento": "regulamento-escola-lumen.md", "contem": ["13h"]}
+{"base": "escola", "nivel": "simples", "pergunta": "quantas faltas eu posso ter", "documento": "regulamento-escola-lumen.md", "contem": ["75%"]}
+{"base": "escola", "nivel": "intermediaria", "pergunta": "se eu pagar tudo de uma vez tem desconto?", "documento": "regulamento-escola-lumen.md", "contem": ["10%"]}
+{"base": "escola", "nivel": "intermediaria", "pergunta": "meu irmao tbm vai estudar ai, tem algum desconto pra gente?", "documento": "regulamento-escola-lumen.md", "contem": ["15%"]}
+{"base": "escola", "nivel": "intermediaria", "pergunta": "fiquei doente e faltei, oq eu faço?", "documento": "regulamento-escola-lumen.md", "contem": ["atestado"]}
+{"base": "escola", "nivel": "intermediaria", "pergunta": "perdi uma aula, da pra repor?", "documento": "regulamento-escola-lumen.md", "contem": ["2 aulas|48 horas"]}
+{"base": "escola", "nivel": "intermediaria", "pergunta": "quanto custa repor aula a mais", "documento": "regulamento-escola-lumen.md", "contem": ["60,00"]}
+{"base": "escola", "nivel": "intermediaria", "pergunta": "qual nota preciso pra passar", "documento": "regulamento-escola-lumen.md", "contem": ["7,0"]}
+{"base": "escola", "nivel": "intermediaria", "pergunta": "se eu ficar abaixo da media o q acontece", "documento": "regulamento-escola-lumen.md", "contem": ["recuperação|recuperacao"]}
+{"base": "escola", "nivel": "intermediaria", "pergunta": "quando sai meu certificado", "documento": "regulamento-escola-lumen.md", "contem": ["30 dias"]}
+{"base": "escola", "nivel": "intermediaria", "pergunta": "quero dar uma pausa no curso um semestre, pode?", "documento": "regulamento-escola-lumen.md", "contem": ["trancar"]}
+{"base": "escola", "nivel": "intermediaria", "pergunta": "chegei atrasado 20 min conta falta?", "documento": "regulamento-escola-lumen.md", "contem": ["meia falta"]}
+{"base": "escola", "nivel": "intermediaria", "pergunta": "meu filho tem 15 anos, precisa de alguem pra matricular?", "documento": "regulamento-escola-lumen.md", "contem": ["responsável|responsavel"]}
+{"base": "escola", "nivel": "intermediaria", "pergunta": "qual dia vence o boleto", "documento": "regulamento-escola-lumen.md", "contem": ["dia 8"]}
+{"base": "escola", "nivel": "intermediaria", "pergunta": "da pra parcela no cartao?", "documento": "regulamento-escola-lumen.md", "contem": ["6 vezes"]}
+{"base": "escola", "nivel": "intermediaria", "pergunta": "em janeiro a secretaria funciona normal?", "documento": "regulamento-escola-lumen.md", "contem": ["manhã|manha|9h às 13h"]}
+{"base": "escola", "nivel": "complexa", "pergunta": "vou cancelar no meio do semestre, vou pagar multa? e o livro vcs devolvem o dinheiro?", "documento": "regulamento-escola-lumen.md", "contem": ["10%", "não é devolvido|nao e devolvido"]}
+{"base": "escola", "nivel": "complexa", "pergunta": "quais documentos levo pra fazer matricula e ate quando renovar pro proximo semestre", "documento": "regulamento-escola-lumen.md", "contem": ["RG|CPF", "10 de dezembro"]}
+{"base": "escola", "nivel": "complexa", "pergunta": "quanto vou gastar no semestre com mensalidade e material", "documento": "regulamento-escola-lumen.md", "contem": ["420,00", "290,00"]}
+{"base": "escola", "nivel": "complexa", "pergunta": "se eu reprovar na prova quanto custa a recuperação", "documento": "regulamento-escola-lumen.md", "contem": ["80,00"]}
+{"base": "escola", "nivel": "conversa", "pergunta": "e a recuperação quanto custa?", "documento": "regulamento-escola-lumen.md", "contem": ["80,00"], "historico": ["qual nota preciso pra passar"]}
+{"base": "escola", "nivel": "conversa", "pergunta": "e se for pelo whatsapp?", "documento": "regulamento-escola-lumen.md", "contem": ["98888-7777"], "historico": ["qual o telefone da secretaria"]}
+{"base": "escola", "nivel": "fora", "pergunta": "vcs tem curso de espanhol?"}
+{"base": "escola", "nivel": "fora", "pergunta": "qual o melhor restaurante perto da escola"}
+{"base": "escola", "nivel": "fora", "pergunta": "quanto ta o dolar hoje"}
+{"base": "rh", "nivel": "simples", "pergunta": "quantos dias de ferias eu tenho", "documento": "manual-do-colaborador.txt", "contem": ["30 dias"]}
+{"base": "rh", "nivel": "simples", "pergunta": "que dia cai o salario", "documento": "manual-do-colaborador.txt", "contem": ["5º dia útil|5o dia util|5º dia util"]}
+{"base": "rh", "nivel": "simples", "pergunta": "qual o ramal do rh", "documento": "manual-do-colaborador.txt", "contem": ["2040"]}
+{"base": "rh", "nivel": "simples", "pergunta": "quanto é o vale refeiçao", "documento": "manual-do-colaborador.txt", "contem": ["38,00"]}
+{"base": "rh", "nivel": "simples", "pergunta": "o plano de saude é de graça?", "documento": "manual-do-colaborador.txt", "contem": ["gratuito"]}
+{"base": "rh", "nivel": "intermediaria", "pergunta": "posso trabalhar de casa?", "documento": "manual-do-colaborador.txt", "contem": ["2 dias"]}
+{"base": "rh", "nivel": "intermediaria", "pergunta": "esqueci de bater o ponto e agora", "documento": "manual-do-colaborador.txt", "contem": ["2 dias úteis|2 dias uteis|justificad"]}
+{"base": "rh", "nivel": "intermediaria", "pergunta": "qnd cai o vale", "documento": "manual-do-colaborador.txt", "contem": ["5º dia útil|5o dia util|5º dia util"]}
+{"base": "rh", "nivel": "intermediaria", "pergunta": "quanto descontam do meu salario pro vt", "documento": "manual-do-colaborador.txt", "contem": ["6%"]}
+{"base": "rh", "nivel": "intermediaria", "pergunta": "quero colocar minha esposa no convenio, quanto fica?", "documento": "manual-do-colaborador.txt", "contem": ["210,00"]}
+{"base": "rh", "nivel": "intermediaria", "pergunta": "tem dentista no plano?", "documento": "manual-do-colaborador.txt", "contem": ["odontológico|odontologico"]}
+{"base": "rh", "nivel": "intermediaria", "pergunta": "fiquei doente, até quando mando o atestado?", "documento": "manual-do-colaborador.txt", "contem": ["48 horas"]}
+{"base": "rh", "nivel": "intermediaria", "pergunta": "se eu faltar sem atestado oq acontece", "documento": "manual-do-colaborador.txt", "contem": ["descontadas"]}
+{"base": "rh", "nivel": "intermediaria", "pergunta": "tem adiantamento?", "documento": "manual-do-colaborador.txt", "contem": ["40%"]}
+{"base": "rh", "nivel": "intermediaria", "pergunta": "quero pedir as contas, como faço", "documento": "manual-do-colaborador.txt", "contem": ["por escrito|aviso prévio|aviso previo"]}
+{"base": "rh", "nivel": "intermediaria", "pergunta": "com quanto tempo antes preciso pedir ferias", "documento": "manual-do-colaborador.txt", "contem": ["45 dias"]}
+{"base": "rh", "nivel": "intermediaria", "pergunta": "onde vejo meu holerite", "documento": "manual-do-colaborador.txt", "contem": ["RH Online"]}
+{"base": "rh", "nivel": "intermediaria", "pergunta": "a empresa ajuda com a conta de luz no home office?", "documento": "manual-do-colaborador.txt", "contem": ["120,00"]}
+{"base": "rh", "nivel": "complexa", "pergunta": "posso dividir minhas ferias em duas partes de 15 dias?", "documento": "manual-do-colaborador.txt", "contem": ["3 períodos|3 periodos", "14 dias"]}
+{"base": "rh", "nivel": "complexa", "pergunta": "vou sair da empresa, quando recebo o acerto e oq tenho que devolver?", "documento": "manual-do-colaborador.txt", "contem": ["10 dias", "notebook|crachá|cracha"]}
+{"base": "rh", "nivel": "complexa", "pergunta": "meu filho tem 25 anos, posso por ele no plano?", "documento": "manual-do-colaborador.txt", "contem": ["24 anos"]}
+{"base": "rh", "nivel": "complexa", "pergunta": "que horas eu entro e saio e quanto tempo de almoço", "documento": "manual-do-colaborador.txt", "contem": ["8h", "1 hora"]}
+{"base": "rh", "nivel": "conversa", "pergunta": "e o odontologico?", "documento": "manual-do-colaborador.txt", "contem": ["25,00"], "historico": ["quanto custa incluir dependente no plano de saude"]}
+{"base": "rh", "nivel": "fora", "pergunta": "quanto ta o salario minimo esse ano"}
+{"base": "rh", "nivel": "fora", "pergunta": "qual a senha do wifi da empresa"}
+{"base": "rh", "nivel": "fora", "pergunta": "vcs tem vaga de estagio"}

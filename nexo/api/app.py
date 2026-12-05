@@ -16,7 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.routing import APIRoute
 
-from nexo import __version__, context, db, jobs, maintenance
+from nexo import __version__, context, db, jobs, maintenance, watch
 from nexo.api.agents import router as agents_router
 from nexo.api.deps import ApiError, get_users
 from nexo.api.openai_compat import router as openai_router
@@ -25,6 +25,7 @@ from nexo.api.system import router as system_router
 from nexo.api.whatsapp import router as whatsapp_router
 from nexo.api.widgets import router as widgets_router
 from nexo.config import get_settings
+from nexo.rag import local_ai
 from nexo.rag.engine import get_engine
 
 WEB_DIR = Path(__file__).resolve().parents[2] / "frontend" / "dist"
@@ -96,9 +97,16 @@ async def lifespan(app: FastAPI):
     stamped = jobs.stamp_unsigned(get_engine(settings).signature())
     if stamped:
         log.info("Configuração de índice registrada em %d documento(s).", stamped)
+    refreshed = maintenance.refresh_outdated(settings)
+    if refreshed:
+        log.info("Atualizando o índice de %d documento(s) para a busca nova.", refreshed)
     pending = jobs.resume_pending()
     if pending:
         log.info("Retomando a indexação de %d documento(s).", pending)
+    if settings.uses_local_ai:
+        local_ai.manager(settings).refresh(background=True)
+    folder = watch.folder_sync(settings)
+    folder.start()
     retention = maintenance.Retention(settings)
     retention.start()
     backups = maintenance.AutoBackup(settings)
@@ -109,6 +117,7 @@ async def lifespan(app: FastAPI):
     finally:
         retention.stop()
         backups.stop()
+        folder.stop()
 
 
 def _same(a: str, b: str) -> bool:

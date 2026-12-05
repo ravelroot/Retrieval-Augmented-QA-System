@@ -9,6 +9,7 @@ import { ThemeSwitch } from "../components/ThemeSwitch";
 import { useTheme } from "../theme";
 import { useToast } from "../components/Toast";
 import { PRESETS, presetFor, type Preset } from "../providers";
+import { AiPanel } from "../components/LocalAi";
 
 const DEFAULT_PASSWORD = "Nexo@2026";
 
@@ -78,7 +79,7 @@ function PasswordStep({ onDone }: { onDone: () => void }) {
 
 function IntelligenceStep({ items, onSaved }: { items: SettingItem[]; onSaved: () => void }) {
   const toast = useToast();
-  const initial = presetFor(String(valueOf(items, "llm_provider") ?? "ollama"), String(valueOf(items, "openai_base_url") ?? ""));
+  const initial = presetFor(String(valueOf(items, "llm_provider") ?? "auto"), String(valueOf(items, "openai_base_url") ?? ""));
   const keyConfigured = !!items.find((i) => i.name === "openai_api_key")?.configured;
   const [preset, setPreset] = useState<Preset>(initial);
   const [ollamaUrl, setOllamaUrl] = useState(String(valueOf(items, "ollama_url") ?? "http://localhost:11434"));
@@ -108,7 +109,7 @@ function IntelligenceStep({ items, onSaved }: { items: SettingItem[]; onSaved: (
     try {
       const out = await api.ollamaModels(ollamaUrl);
       setInstalled(out.models);
-      setOllamaError(out.error ?? (out.models.length ? "" : "O Ollama respondeu, mas não tem modelos. Rode ollama pull llama3.1."));
+      setOllamaError(out.error ?? (out.models.length ? "" : "O Ollama respondeu, mas não tem modelos. Rode ollama pull qwen3.5:2b."));
       if (out.models.length && !out.models.some((m) => m === model || m.split(":")[0] === model)) setModel(out.models[0].split(":")[0]);
     } catch (e) {
       setOllamaError((e as ApiError).message);
@@ -122,6 +123,7 @@ function IntelligenceStep({ items, onSaved }: { items: SettingItem[]; onSaved: (
   const values = useMemo(() => {
     const out: Record<string, string> = { llm_provider: preset.provider };
     if (preset.provider === "extrativo") return out;
+    if (preset.provider === "auto") return { ...out, llm_model: "auto" };
     out.llm_model = model.trim();
     if (preset.provider === "ollama") out.ollama_url = ollamaUrl.trim();
     if (preset.provider === "compativel") out.openai_base_url = baseUrl.trim();
@@ -130,7 +132,7 @@ function IntelligenceStep({ items, onSaved }: { items: SettingItem[]; onSaved: (
     return out;
   }, [preset, model, ollamaUrl, baseUrl, key]);
 
-  const missing = preset.provider !== "extrativo" && (!model.trim() || (preset.provider === "compativel" && !baseUrl.trim())
+  const missing = preset.provider !== "extrativo" && preset.provider !== "auto" && (!model.trim() || (preset.provider === "compativel" && !baseUrl.trim())
     || (preset.needsKey && !key.trim() && !keyConfigured));
 
   async function test() {
@@ -188,7 +190,7 @@ function IntelligenceStep({ items, onSaved }: { items: SettingItem[]; onSaved: (
                 {installed.map((m) => <option key={m} value={m.endsWith(":latest") ? m.slice(0, -7) : m}>{m}</option>)}
               </select>
             ) : (
-              <input id="ollama-model" value={model} onChange={(e) => setModel(e.target.value)} placeholder="llama3.1" />
+              <input id="ollama-model" value={model} onChange={(e) => setModel(e.target.value)} placeholder="qwen3.5:2b" />
             )}
             <p className={ollamaError ? "field__message" : "field__hint"}>
               {ollamaError || (installed ? `${installed.length} modelo(s) instalado(s).` : "Procurando os modelos instalados…")}
@@ -197,7 +199,7 @@ function IntelligenceStep({ items, onSaved }: { items: SettingItem[]; onSaved: (
           </div>
           <div className="setup-tip">
             <b>Ainda não tem o Ollama?</b>
-            <span>Instale em <a href="https://ollama.com/download" target="_blank" rel="noreferrer">ollama.com</a> e rode <code>ollama pull llama3.1</code> no terminal.</span>
+            <span>Prefira a opção Automática: o Nexo instala e prepara tudo. Para fazer à mão, instale em <a href="https://ollama.com/download" target="_blank" rel="noreferrer">ollama.com</a> e rode <code>ollama pull qwen3.5:2b</code> no terminal.</span>
           </div>
         </div>
       )}
@@ -224,6 +226,8 @@ function IntelligenceStep({ items, onSaved }: { items: SettingItem[]; onSaved: (
           )}
         </div>
       )}
+
+      {preset.provider === "auto" && <div className="box"><AiPanel admin /></div>}
 
       {preset.provider === "extrativo" && (
         <p className="setup-tip"><b>Bom para conferir a instalação.</b><span>As respostas mostram as frases mais relevantes dos trechos, com a fonte, sem um modelo redigindo. Troque depois em Sistema e conta → Ajustes.</span></p>

@@ -1,3 +1,4 @@
+import os
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -7,6 +8,35 @@ from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 KEEP_ALIVE = re.compile(r"-1|\d+|(\d+(\.\d+)?(h|m|s))+")
+DOCUMENTS = "{FDD39AD0-238F-46AF-ADB4-6C85480369C7}"
+
+
+def documents_folder() -> Path:
+    if os.name == "nt":
+        try:
+            import ctypes
+            from ctypes import wintypes
+
+            class Guid(ctypes.Structure):
+                _fields_ = [("data1", wintypes.DWORD), ("data2", wintypes.WORD), ("data3", wintypes.WORD),
+                            ("data4", ctypes.c_ubyte * 8)]
+
+            guid = Guid()
+            ctypes.oledll.ole32.CLSIDFromString(DOCUMENTS, ctypes.byref(guid))
+            path = ctypes.c_wchar_p()
+            ctypes.windll.shell32.SHGetKnownFolderPath(ctypes.byref(guid), 0, None, ctypes.byref(path))
+            try:
+                if path.value:
+                    return Path(path.value)
+            finally:
+                ctypes.windll.ole32.CoTaskMemFree(path)
+        except (AttributeError, OSError, ValueError):
+            pass
+    home = Path.home()
+    for name in ("Documentos", "Documents"):
+        if (home / name).is_dir():
+            return home / name
+    return home / "Documents"
 
 
 class Settings(BaseSettings):
@@ -36,11 +66,13 @@ class Settings(BaseSettings):
     backup_hours: int = Field(0, ge=0, le=720)
     backup_keep: int = Field(7, ge=1, le=90)
     widget_rate_limit: int = Field(10, ge=1, le=600)
+    watch_dir: str | None = "auto"
 
-    llm_provider: Literal["ollama", "openai", "compativel", "extrativo"] = "ollama"
-    llm_model: str = "llama3.1"
+    llm_provider: Literal["auto", "ollama", "openai", "compativel", "extrativo"] = "auto"
+    llm_model: str = "auto"
     llm_temperature: float = Field(0.1, ge=0.0, le=1.0)
-    llm_timeout: float = 120.0
+    llm_timeout: float = Field(90.0, gt=0, le=600)
+    local_ai_auto: bool = True
     ollama_url: str = "http://localhost:11434"
     ollama_context: int | None = Field(None, ge=2048, le=131072)
     ollama_keep_alive: str = "30m"
@@ -64,8 +96,8 @@ class Settings(BaseSettings):
     rerank_model: str = "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"
     cohere_model: str = "rerank-v3.5"
 
-    chunk_size: int = Field(512, ge=128, le=4096)
-    chunk_overlap: int = Field(64, ge=0, le=1024)
+    chunk_size: int = Field(300, ge=128, le=4096)
+    chunk_overlap: int = Field(40, ge=0, le=1024)
     top_k: int = Field(12, ge=1, le=100)
     top_n: int = Field(4, ge=1, le=20)
     min_similarity: float = Field(0.15, ge=-1.0, le=1.0)
@@ -97,6 +129,11 @@ class Settings(BaseSettings):
             raise ValueError("Use um tempo como 30m, 2h ou 90s; -1 mantém sempre carregado e 0 libera na hora.")
         return text
 
+    @field_validator("llm_model", "watch_dir", mode="before")
+    @classmethod
+    def _strip(cls, value):
+        return value.strip() if isinstance(value, str) else value
+
     @field_validator("log_level", mode="before")
     @classmethod
     def _upper_level(cls, value):
@@ -107,6 +144,21 @@ class Settings(BaseSettings):
         if not self.cors_origins:
             return []
         return [o.strip().rstrip("/") for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def uses_local_ai(self) -> bool:
+        return self.llm_provider == "auto" or (self.llm_provider == "ollama" and self.llm_model.lower() in ("", "auto"))
+
+    @property
+    def watch_path(self) -> Path | None:
+        value = (self.watch_dir or "").strip()
+        if value.lower() in ("", "nao", "não", "off", "desligado", "desligada", "false", "0"):
+            return None
+        if value.lower() == "auto":
+            if os.environ.get("NEXO_JANELA") != "1":
+                return None
+            return documents_folder() / "Nexo"
+        return Path(value).expanduser()
 
     @property
     def overrides_file(self) -> Path:

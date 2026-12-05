@@ -132,6 +132,7 @@ ER_COMPLETO = """
 erDiagram
   conta_usuarios_json ||--o{ nx_knowledge_base : "created_by"
   conta_usuarios_json ||--o{ nx_document : "uploaded_by"
+  pasta_json |o--|| nx_document : "id (uploaded_by = pasta)"
   conta_usuarios_json ||--o{ nx_bot : "created_by"
   conta_usuarios_json ||--o{ nx_conversation : "owner"
   conta_usuarios_json ||--o{ nx_feedback : "owner"
@@ -372,6 +373,7 @@ erDiagram
     string filename
     integer page
     integer chunk_index
+    string section "título da seção"
     vector embedding "dimensão do modelo"
     text texto
   }
@@ -385,6 +387,12 @@ erDiagram
     integer versao
     string embeddings "provedor e modelo"
     string gravado_em
+  }
+  pasta_json {
+    string arquivo PK "caminho na Pasta do Nexo"
+    string id FK "nx_document.id"
+    float mtime
+    integer size
   }
 """
 
@@ -410,9 +418,12 @@ def visao_geral(d):
          "JSON, HTML), gravados com o id interno"),
         ("Contas", "`data/usuarios.json`", "Usuários, perfis, hashes de senha, versão da sessão e quando viram o tutorial"),
         ("Segredo", "`data/.segredo`", "Chave das sessões quando NEXO_SECRET está vazio"),
-        ("Configuração [[novo]]", "`data/ajustes.json`, `data/segredos.json`, `data/instalacao.json`, `data/vetores.json`",
+        ("Configuração", "`data/ajustes.json`, `data/segredos.json`, `data/instalacao.json`, `data/vetores.json`",
          "Ajustes da tela, chaves dos provedores, estado do assistente e o modelo que gerou os vetores"),
-        ("Backups [[novo]]", "`data/backups/nexo-auto-*.zip`", "Cópias automáticas, com rotação"),
+        ("Backups", "`data/backups/nexo-auto-*.zip`", "Cópias automáticas, com rotação"),
+        ("Pasta do Nexo [[novo]]", "`data/pasta.json`", "Arquivos da pasta vigiada e o documento criado para cada um"),
+        ("Índice de palavras [[novo]]", "Memória do aplicativo", "Índice BM25 dos trechos, refeito do banco vetorial a "
+         "cada abertura; não é gravado em disco"),
     ], larguras=["19%", "33%", "48%"])
     d.p("A pasta `data` (ou a de `NEXO_DATA_DIR`) concentra tudo o que é local. No aplicativo para Windows, ela fica em "
         "`%LOCALAPPDATA%\\Nexo\\data`; pelo código-fonte, na pasta do projeto. Copiar essa pasta com o Nexo fechado é "
@@ -448,25 +459,30 @@ def visao_geral(d):
         ("Conversas", "nx_conversation, nx_conversation_document"),
         ("Mensagens", "nx_message, nx_message_source"),
         ("Qualidade", "nx_feedback"),
-        ("Integrações", "nx_api_key, nx_webhook, nx_widget [[novo]]"),
+        ("Integrações", "nx_api_key, nx_webhook, nx_widget"),
         ("WhatsApp", "nx_whatsapp_channel, nx_whatsapp_contact, nx_whatsapp_message, nx_quick_reply"),
         ("Operação", "nx_audit"),
     ], larguras=["24%", "76%"])
 
     d.secao(f"O que mudou na {VERSAO[:3]}", novo=True)
     d.lista([
-        "Nenhuma tabela nem coluna mudou: o banco da 2.4 abre na 3.0 como está.",
-        "O Nexo virou um aplicativo para Windows. A pasta de dados passa a ficar em `%LOCALAPPDATA%\\Nexo\\data`, fora da "
-        "pasta do programa, e sobrevive às atualizações. Para trazer os dados de uma instalação 2.x, gere um backup nela e "
-        "use **Restaurar backup** no aplicativo.",
-        "Na primeira abertura, sem `data/instalacao.json`, o Nexo cria a Base de teste e o Agente de teste (linhas em "
-        "`nx_knowledge_base`, `nx_bot` e seis em `nx_document`, na fila como PENDING) e grava `instalacao.json` como "
-        "concluído. Com documentos já existentes, ele só conclui o assistente.",
-        "A restauração pela tela grava o `.zip` escolhido como `restaurar.zip` em `%LOCALAPPDATA%\\Nexo`, fecha o Nexo e "
-        "aplica na abertura seguinte, antes de qualquer conexão com o banco; a pasta anterior vira `data.antes-<data>`.",
-        "Novo neste documento: o diagrama completo da arquitetura de dados (seção 2.3), com todas as colunas e as "
-        "ligações com as contas, a coleção vetorial e os arquivos, e as camadas de armazenamento (seção 2.4).",
+        "Nenhuma tabela nem coluna mudou: o banco da 3.0 abre na 3.1 como está.",
+        "Os trechos passam a respeitar as seções do texto e ficam menores (300 tokens, sobreposição de 40). Cada trecho "
+        "ganha `section` nos metadados da coleção vetorial, e o título da seção entra no texto do embedding.",
+        "A assinatura do índice (`nx_document.index_signature`) ganha o formato 3. Na primeira abertura, os documentos "
+        "da 3.0 aparecem como desatualizados e são reindexados um a um, em segundo plano, sem sair de READY: continuam "
+        "respondendo com os trechos antigos até os novos ficarem prontos.",
+        "Novo índice de palavras (BM25) em memória, montado a partir dos trechos da coleção vetorial ao abrir e "
+        "atualizado a cada indexação ou exclusão. Não há tabela nem arquivo novo para ele.",
+        "Novo arquivo `data/pasta.json`, da Pasta do Nexo. Os documentos enviados pela pasta têm `uploaded_by = "
+        "'pasta'`, e as bases e os agentes criados por ela têm `created_by = 'pasta'`.",
+        "Em `data/ajustes.json`, `llm_provider = ollama` com `llm_model = llama3.1` vira `auto`/`auto` na abertura "
+        "(IA local automática). Os padrões passam a ser `auto`, com `chunk_size` 300, `chunk_overlap` 40 e "
+        "`llm_timeout` 90.",
     ])
+    d.p("**Na 3.0** nenhuma tabela mudou: o Nexo virou um aplicativo para Windows, a pasta de dados foi para "
+        "`%LOCALAPPDATA%\\Nexo\\data`, a primeira abertura passou a criar a Base de teste e o Agente de teste e a "
+        "restauração pela tela passou a gravar `restaurar.zip`, aplicado na abertura seguinte.")
     d.p("**Na 2.4** chegaram a tabela `nx_widget` e os arquivos `segredos.json`, `instalacao.json`, `vetores.json` e "
         "`backups/`; trocar o modelo de embeddings passou a refazer a coleção vetorial sozinho.")
     d.p("**Na 2.3** chegaram `nx_quick_reply` e `nx_audit`; `nx_document` ganhou `index_signature` e `source_url`, "
@@ -500,7 +516,7 @@ def diagrama(d):
         ("nx_message", "nx_message_source", "1 para N", "CASCADE"),
         ("nx_document", "nx_message_source", "0..1 para N", "SET NULL: o título e o trecho continuam no histórico"),
         ("nx_message", "nx_feedback", "1 para N", "CASCADE (uma avaliação por usuário)"),
-        ("nx_bot", "nx_widget [[novo]]", "1 para N", "CASCADE no banco; a aplicação também apaga os widgets ao excluir o agente"),
+        ("nx_bot", "nx_widget", "1 para N", "CASCADE no banco; a aplicação também apaga os widgets ao excluir o agente"),
         ("conta (usuarios.json)", "nx_api_key, nx_webhook, criadores", "1 para N", "Sem chave estrangeira; a aplicação "
          "apaga chaves e conversas junto com a conta"),
     ], larguras=["22%", "27%", "13%", "38%"])
@@ -508,14 +524,14 @@ def diagrama(d):
     d.diagrama(ER_DIAGRAMA, "As dezesseis tabelas do Nexo, com nx_widget da 2.4. \"||\" indica exatamente um, \"|o\" zero ou um "
                "e \"o{\" muitos. nx_api_key, nx_webhook, nx_quick_reply e nx_audit se ligam às contas pelo nome de usuário.", altura_max_mm=215)
     d.raw('<div class="largo">')
-    d.secao("Diagrama completo da arquitetura de dados", novo=True)
+    d.secao("Diagrama completo da arquitetura de dados")
     d.diagrama(ER_COMPLETO, "As dezesseis tabelas com todas as colunas, tipos, chaves e restrições, mais o que fica fora do banco "
                "relacional: as contas (usuarios.json), os trechos da coleção vetorial, os arquivos originais e o registro do "
                "espaço vetorial (vetores.json). As linhas com nome de coluna e regra de exclusão são chaves estrangeiras; as "
                "que saem das contas, da coleção e dos arquivos são ligações mantidas pela aplicação. PK chave primária, FK "
                "chave estrangeira, UK participa de restrição única.", largura_mm=382, altura_max_mm=222)
     d.raw("</div>")
-    d.secao("Camadas de armazenamento", novo=True)
+    d.secao("Camadas de armazenamento")
     d.diagrama("""
 flowchart TB
   APP["<b>Nexo.exe</b><br/>janela WebView2 + servidor interno 127.0.0.1"] --> API["<b>API FastAPI</b><br/>nexo/api"]
@@ -525,8 +541,9 @@ flowchart TB
   RAG --> VEC[("<b>Banco vetorial</b><br/>data/chroma (ChromaDB)<br/>ou Qdrant")]
   RAG --> MOD["<b>Modelos</b><br/>embeddings e reranker em LOCALAPPDATA/Nexo/modelos"]
   RAG --> VJ["<b>vetores.json</b><br/>modelo que gerou os vetores"]
+  RAG --> LX["<b>Índice de palavras</b><br/>BM25 em memória"]
   API --> USR["<b>usuarios.json</b><br/>contas, bcrypt, versão da sessão"]
-  API --> CFG["<b>ajustes.json · segredos.json · instalacao.json</b><br/>tela, chaves (0600) e primeira abertura"]
+  API --> CFG["<b>ajustes.json · segredos.json<br/>instalacao.json · pasta.json</b><br/>tela, chaves (0600), primeira abertura e Pasta do Nexo"]
   API --> UP["<b>uploads/</b><br/>id.extensão"]
   API --> BK["<b>backups/</b><br/>nexo-auto-*.zip com manifesto.json"]
   SQL -.-> BK
@@ -538,9 +555,10 @@ flowchart TB
   classDef cinza fill:#F5F4F4,stroke:#E8E7E6,color:#000000
   class APP,API escuro
   class ORM,RAG claro
-  class SQL,VEC,MOD,VJ,USR,CFG,UP,BK cinza
-""", "Onde cada dado fica no aplicativo. As linhas tracejadas mostram o que entra no backup; os vetores e os modelos "
-       "não entram, porque são refeitos a partir dos arquivos.", altura_max_mm=150)
+  class SQL,VEC,MOD,VJ,USR,CFG,UP,BK,LX cinza
+""", "Onde cada dado fica no aplicativo. As linhas tracejadas que chegam ao backup mostram o que entra nele; os "
+       "vetores, o índice de palavras e os modelos não entram, porque são refeitos a partir dos arquivos.",
+       altura_max_mm=160)
     d.tabela(["Entidade", "Onde fica", "Ligação"], [
         ("conta_usuarios_json", "`data/usuarios.json`", "Pelo nome de usuário em owner, created_by, uploaded_by e actor; "
          "excluir a conta apaga as chaves e as conversas dela"),
@@ -549,6 +567,9 @@ flowchart TB
         ("arquivo_upload", "`data/uploads/<id>.<extensão>`", "O nome do arquivo é o id do documento; notas (kind note) "
          "ficam só em `content`"),
         ("espaco_vetorial_json", "`data/vetores.json`", "Registra o modelo dos vetores; se mudar, a coleção é refeita"),
+        ("pasta_json", "`data/pasta.json`", "Cada arquivo da Pasta do Nexo aponta para o `nx_document.id` que ele criou; "
+         "apagar o arquivo da pasta exclui esse documento"),
+        ("índice de palavras", "Memória", "Usa o `node_id` e o `source_id` dos trechos da coleção; sem ligação gravada"),
         ("nx_message_source", "Banco relacional", "Guarda `chunk_id`, título e trecho: a citação continua mesmo se o "
          "documento for excluído"),
     ], larguras=["24%", "33%", "43%"])
@@ -584,7 +605,7 @@ def bases(d):
         ("sha256", "varchar(64)", "não", "—", "Único junto com base_id. Impede o mesmo conteúdo duas vezes na mesma base"),
         ("size_bytes / pages / chunks", "integer", "não", "—/0/0", "Tamanho, páginas (ou partes, fora do PDF) e trechos"),
         ("status / error", "varchar(20) / text", "não / sim", "PENDING", "PENDING, PROCESSING, READY ou FAILED (indexado) e o motivo da falha"),
-        ("uploaded_by", "varchar(32)", "não", "—", "Usuário que enviou (indexado)"),
+        ("uploaded_by", "varchar(32)", "não", "—", "Usuário que enviou (indexado); `pasta` nos arquivos da Pasta do Nexo"),
         ("created_at / indexed_at", "timestamp", "não / sim", "agora (UTC)", "Envio e fim da indexação"),
         ("updated_at", "timestamp", "sim", "—", "Última edição de um texto"),
     ], larguras=LARG)
@@ -592,6 +613,9 @@ def bases(d):
     d.p("Ao iniciar, o servidor recoloca na fila os documentos que ficaram em PENDING ou PROCESSING (queda no meio da "
         "indexação), então nenhum envio se perde. Ao chegar em READY ou FAILED, a fila dispara o webhook correspondente "
         "(`document.ready` ou `document.failed`).")
+    d.p("A reindexação automática de documentos desatualizados, feita ao abrir, é a exceção: o item continua READY e "
+        "respondendo com os trechos antigos até os novos serem gravados; se ela falhar, o item fica como estava e a "
+        "falha vai para o registro.")
     d.p("Renomear, reindexar e editar um texto voltam o item para PENDING (vale para READY e FAILED), inclusive quando a "
         "reindexação vem das ações em lote. Mover de base (troca de `base_id`) não muda o status, porque os vetores "
         "continuam valendo: a busca filtra pelos ids dos documentos.")
@@ -844,7 +868,7 @@ flowchart TB
         "limpar, apague por data, por exemplo `DELETE FROM nx_audit WHERE created_at < '2026-01-01'`.")
 
 
-    d.secao("nx_widget", novo=True)
+    d.secao("nx_widget")
     d.p("Uma linha por widget publicado. A chave pública vai no código colado no site; as rotas públicas localizam o "
         "widget por ela, conferem `active` e os sites autorizados e respondem com o agente de `bot_id`.")
     d.tabela(COLS, [
@@ -880,10 +904,12 @@ def vetorial(d):
         ("document", "Texto do trecho"),
         ("metadata.source_id", "nx_document.id de origem; usado nos filtros de escopo, de base e na exclusão"),
         ("metadata.title / filename / page / chunk_index", "Título, nome do arquivo, página ou parte (a partir de 1) e posição do trecho"),
+        ("metadata.section", "Título da seção de onde o trecho veio, quando o texto tem títulos; ausente nos demais"),
     ], larguras=["34%", "66%"])
     d.secao("O que entra no embedding")
-    d.p("Só o título do documento entra no texto usado para gerar o embedding, junto com o conteúdo do trecho. Isso ajuda "
-        "perguntas como \"no manual da bomba, …\". `source_id`, `filename`, `page` e `chunk_index` ficam fora do embedding "
+    d.p("O título do documento e o título da seção entram no texto usado para gerar o embedding, junto com o conteúdo do "
+        "trecho. Isso ajuda perguntas como \"no manual da bomba, …\" e trechos curtos que só fazem sentido com o título "
+        "da seção. `source_id`, `filename`, `page` e `chunk_index` ficam fora do embedding "
         "e servem só para filtrar e citar. A base de conhecimento não entra nos metadados: ela é resolvida no banco "
         "relacional, pelo `base_id` de cada documento. Nos formatos novos, a parte é o capítulo (EPUB), o slide (PPTX) "
         "ou o bloco de linhas de uma aba (XLSX, com o nome da aba no texto).")
@@ -896,7 +922,7 @@ def vetorial(d):
         ("Reindexar ou editar texto", "Calcula os vetores novos, apaga os do item e grava os novos de uma vez"),
         ("Ações em lote", "Cada item segue a regra da operação correspondente acima"),
     ], larguras=["30%", "70%"])
-    d.secao("Gravação sem travar as perguntas", novo=True)
+    d.secao("Gravação sem travar as perguntas")
     d.p("Os embeddings de um documento são calculados antes de qualquer gravação, fora da trava do motor de busca. Só "
         "depois o Nexo pega a trava, apaga os vetores antigos do item e grava os novos em lotes de 64, de uma vez. Assim, "
         "o chat continua respondendo enquanto um arquivo grande é indexado: a pergunta espera, no máximo, a gravação, e "
@@ -905,7 +931,7 @@ def vetorial(d):
     d.secao("Trocar o modelo de embeddings")
     d.p("Vetores de modelos diferentes não são comparáveis, e a coleção não aceita vetores de outro tamanho. Por isso o "
         "Nexo guarda em `data/vetores.json` uma assinatura do espaço vetorial (provedor, modelo e prefixos dos "
-        "embeddings) [[novo]]:")
+        "embeddings):")
     d.passos([
         "Na primeira execução da 2.4, o arquivo é criado com a configuração atual, sem mexer nos vetores.",
         "Quando a assinatura muda, pela tela Ajustes ou pelo `.env` com o servidor reiniciado, a coleção é apagada.",
@@ -915,6 +941,19 @@ def vetorial(d):
     ])
     d.p("Bases, agentes e conversas não precisam de nenhum ajuste, porque guardam só os ids dos documentos. Mudar só o "
         "tamanho do trecho não apaga a coleção: os itens aparecem como desatualizados e são reindexados um a um.")
+    d.secao("Índice de palavras", novo=True)
+    d.p("Ao lado da coleção vetorial, o Nexo mantém em memória um índice de palavras (BM25) com os mesmos trechos. Ele "
+        "não tem arquivo próprio: na primeira pergunta depois de abrir, os textos e os metadados são lidos da coleção e "
+        "o índice é montado; cada indexação acrescenta os trechos do item e cada exclusão os retira.")
+    d.tabela(["Guarda", "Para quê"], [
+        ("Radicais de cada trecho, com a contagem", "Busca por palavras, com as famílias de palavras juntas"),
+        ("Frequência de cada radical no acervo", "Peso das palavras raras (IDF) na busca e na cobertura da pergunta"),
+        ("Vocabulário do acervo", "Corrigir erros de digitação só para palavras que existem nos documentos"),
+        ("`source_id` de cada trecho", "Filtrar pela base do agente ou pelo escopo da conversa"),
+    ], larguras=["40%", "60%"])
+    d.p("Medido com 10 mil trechos de 300 tokens: o índice é montado em cerca de 7 segundos, ocupa perto de 130 MB de "
+        "memória e responde a uma busca em poucas dezenas de milissegundos. Acervos de algumas centenas de trechos, os "
+        "mais comuns, ficam prontos na hora.")
 
 
 def contas(d):
@@ -980,19 +1019,34 @@ def contas(d):
     d.p("Guarda só os valores alterados na tela Sistema e conta › Ajustes, como `{\"top_k\": 12, \"llm_provider\": "
         "\"compativel\", \"ollama_keep_alive\": \"2h\"}`. Na leitura da configuração, esses valores vão por cima do `.env`; **Restaurar padrões** apaga as "
         "chaves do arquivo. O arquivo é regravado de forma atômica e entra no backup.")
-    d.secao("data/segredos.json", novo=True)
+    d.secao("data/segredos.json")
     d.p("Mesmo formato do `ajustes.json`, só com as chaves salvas pela tela: `openai_api_key` (OpenAI ou serviço "
         "compatível) e `cohere_api_key`. É gravado com permissão só para o dono do arquivo (0600 no Linux e no macOS), "
         "nunca é devolvido pela API (a tela mostra só se a chave está configurada) e entra no backup. Apagar uma chave "
         "pela tela volta a usar a do `.env`, se houver.")
-    d.secao("data/instalacao.json e data/vetores.json", novo=True)
+    d.secao("data/instalacao.json e data/vetores.json")
     d.tabela(["Arquivo", "Campos", "Uso"], [
         ("instalacao.json", "versao, concluido_em, por, reaberto_por", "Se o assistente de configuração já foi concluído ou "
          "pulado; reabrir apaga concluido_em"),
         ("vetores.json", "versao, espaco, embeddings, gravado_em", "Assinatura do espaço vetorial da coleção atual "
          "(seção 8.4)"),
     ], larguras=["20%", "38%", "42%"])
-    d.secao("data/backups", novo=True)
+    d.secao("data/pasta.json", novo=True)
+    d.codigo("""
+{
+  "versao": 1,
+  "pasta": "C:\\\\Users\\\\ana\\\\Documents\\\\Nexo",
+  "arquivos": {
+    "contrato.pdf": { "id": "3f2a…", "mtime": 1764950400.0, "size": 182044 },
+    "Financeiro/boletos.docx": { "id": "9c1b…", "mtime": 1764950460.0, "size": 20488 }
+  }
+}
+""")
+    d.p("Guarda a pasta vigiada e, para cada arquivo, o documento que ele criou, a data de alteração e o tamanho. Na "
+        "leitura seguinte, um arquivo com data ou tamanho diferente é comparado pelo SHA-256 e reindexado só se o "
+        "conteúdo mudou; um arquivo que sumiu da pasta tem o documento excluído. Se a pasta configurada mudar, o "
+        "arquivo recomeça do zero, sem apagar o que já foi enviado. É gravado de forma atômica.")
+    d.secao("data/backups")
     d.p("Os backups automáticos, `nexo-auto-AAAA-MM-DD-HHMMSS-mmm.zip`, com o mesmo conteúdo do backup manual. A cada "
         "5 minutos o Nexo confere se o mais novo tem mais de `NEXO_BACKUP_HOURS` horas; se tiver, grava outro (primeiro "
         "como `.parcial`, renomeado no fim) e apaga os que passarem de `NEXO_BACKUP_KEEP`. A pasta não entra nos próprios "
@@ -1048,7 +1102,7 @@ def consultas(d):
         ("uk_whatsapp_contact_channel_phone", "nx_whatsapp_contact", "channel_id, phone (único)"),
         ("ix_nx_whatsapp_message_contact_created", "nx_whatsapp_message", "contact_id, created_at"),
         ("ix_nx_whatsapp_message_external_id", "nx_whatsapp_message", "external_id"),
-        ("ix_nx_widget_bot_id e único de public_key [[novo]]", "nx_widget", "bot_id; public_key"),
+        ("ix_nx_widget_bot_id e único de public_key", "nx_widget", "bot_id; public_key"),
     ], larguras=["46%", "24%", "30%"], cls="compacta")
     d.p(f"A {VERSAO} cria o índice de `bot_id` e o único de `public_key` de `nx_widget`; nenhum índice existente muda.")
     d.secao("Consultas úteis da 2.1")

@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ApiError, api, openDocument, type Bot, type DocumentItem, type KnowledgeBase, type SearchResult } from "../api";
+import { useAuth } from "../auth";
 import { ChunksDrawer } from "../components/ChunksDrawer";
+import { FolderCard } from "../components/FolderCard";
 import { Icon } from "../components/Icon";
 import { SourceSlip } from "../components/SourceSlip";
 import { StatusBadge } from "../components/StatusBadge";
 import { useToast } from "../components/Toast";
+import { DOCUMENTS_EVENT } from "../drop";
 import { formatDateTime, formatSize, plural } from "../format";
 import { kindLabel, unitLabel } from "./Documents";
 
@@ -598,6 +601,8 @@ function IntegrateTab({ base, bots }: { base: KnowledgeBase; bots: Bot[] }) {
 }
 
 export function BasesPage() {
+  const { user } = useAuth();
+  const admin = user?.role === "admin";
   const { id } = useParams();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
@@ -614,6 +619,15 @@ export function BasesPage() {
 
   const loadBases = useCallback(() => api.bases().then(setBases).catch((e: ApiError) => toast(e.message, "error")), [toast]);
   useEffect(() => { void loadBases(); api.bots().then(setBots).catch(() => undefined); }, [loadBases]);
+  useEffect(() => {
+    const refresh = () => {
+      void loadBases();
+      api.bots().then(setBots).catch(() => undefined);
+      if (base) api.baseDocuments(base.id).then(setDocs).catch(() => undefined);
+    };
+    window.addEventListener(DOCUMENTS_EVENT, refresh);
+    return () => window.removeEventListener(DOCUMENTS_EVENT, refresh);
+  });
 
   const base = useMemo(() => {
     if (!bases) return null;
@@ -693,6 +707,8 @@ export function BasesPage() {
           <p className="page__lead">Cada agente responde só com a base dele. Coloque e tire arquivos e textos quando quiser: o agente passa a usar na hora.</p>
         </div>
       </header>
+
+      <FolderCard admin={admin} onChange={() => { void loadBases(); api.bots().then(setBots).catch(() => undefined); }} />
 
       <div className="kb">
         <aside className="kb-list" aria-label="Bases">

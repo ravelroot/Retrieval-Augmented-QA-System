@@ -136,6 +136,35 @@ export interface SystemStatus {
     token_hours: number; max_upload_mb: number };
 }
 
+export type LocalAiState = "verificando" | "sem_ollama" | "iniciando" | "instalando" | "baixando" | "pronto" | "erro" | "desligado";
+
+export interface LocalAi {
+  provider: string;
+  mode: "ia_local" | "nuvem" | "documentos";
+  state: LocalAiState;
+  model: string | null;
+  installed: string[];
+  progress: number | null;
+  detail: string;
+  target: string | null;
+  recommended: string | null;
+  can_install: boolean;
+  auto: boolean;
+  answering_with: string;
+  last_error: string | null;
+}
+
+export interface FolderState {
+  enabled: boolean;
+  path: string | null;
+  files: number;
+  last_scan: number | null;
+  error: string | null;
+  added: string[];
+  updated: string[];
+  removed: string[];
+}
+
 export type SettingKind = "text" | "int" | "float" | "bool" | "choice" | "url" | "secret";
 
 export interface SettingItem {
@@ -784,6 +813,12 @@ export const api = {
   deleteQuickReply: (id: string) => request<void>("DELETE", `/whatsapp/quick-replies/${id}`),
   health: () => request<{ status: string; version: string }>("GET", "/health"),
   setup: () => request<SetupState>("GET", "/system/setup"),
+  localAi: () => request<LocalAi>("GET", "/system/ia"),
+  checkLocalAi: () => request<LocalAi>("POST", "/system/ia/verificar"),
+  pullLocalAi: (model?: string) => request<LocalAi>("POST", "/system/ia/baixar", { model: model ?? null }),
+  installLocalAi: () => request<LocalAi>("POST", "/system/ia/instalar"),
+  folder: () => request<FolderState>("GET", "/system/pasta"),
+  scanFolder: () => request<FolderState>("POST", "/system/pasta/verificar"),
   finishSetup: (done = true) => request<SetupState>("POST", "/system/setup", { done }),
   testProvider: (target: ProbeTarget, values: Record<string, string | number | boolean> = {}) =>
     request<ProbeResult>("POST", "/system/providers/test", { target, values }),
@@ -889,6 +924,15 @@ export async function openDocument(id: string, page?: number): Promise<void> {
   const href = page ? `${url}#page=${page}` : url;
   if (target) target.location.href = href;
   else window.location.href = href;
+}
+
+export async function openFolder(): Promise<boolean> {
+  const session = loadSession();
+  const app = await bridge();
+  if (!app || typeof app.abrir_pasta !== "function") return false;
+  const result = await app.abrir_pasta(session?.token ?? "");
+  if (!result.ok) throw bridgeFailure(result, "Não foi possível abrir a pasta.", !!session);
+  return true;
 }
 
 export async function restoreBackup(): Promise<boolean> {

@@ -15,9 +15,11 @@ from nexo.config import Settings
 
 
 CONTEXT_WINDOW = 32768
-MAX_ANSWER_TOKENS = 1024
+MAX_ANSWER_TOKENS = 512
+INDEX_FORMAT = "3"
 
-LLM_PROVIDERS = {"ollama": "Ollama", "openai": "OpenAI", "compativel": "Compatível com OpenAI", "extrativo": "Extrativo"}
+LLM_PROVIDERS = {"auto": "IA local automática", "ollama": "Ollama", "openai": "OpenAI", "compativel": "Compatível com OpenAI",
+                 "extrativo": "Extrativo"}
 
 
 class ProviderError(RuntimeError):
@@ -59,8 +61,8 @@ def build_embedding(s: Settings):
 def ollama_context(s: Settings) -> int:
     if s.ollama_context:
         return s.ollama_context
-    needed = s.top_n * s.chunk_size * 1.3 + 3072
-    return min(32768, max(8192, math.ceil(needed / 1024) * 1024))
+    needed = min(s.top_n * s.chunk_size, 900) * 1.3 + 1024 + MAX_ANSWER_TOKENS
+    return min(32768, max(4096, math.ceil(needed / 1024) * 1024))
 
 
 def keep_alive(value: str) -> int | str:
@@ -81,18 +83,24 @@ def reasoning_effort(s: Settings) -> str | None:
     return None
 
 
-def build_llm(s: Settings):
+def build_ollama(s: Settings, model: str):
+    try:
+        from llama_index.llms.ollama import Ollama
+    except ImportError as e:
+        raise _need("llama-index-llms-ollama", "o Ollama") from e
+    return Ollama(model=model, base_url=s.ollama_url, temperature=s.llm_temperature,
+                  request_timeout=s.llm_timeout, context_window=ollama_context(s), keep_alive=keep_alive(s.ollama_keep_alive),
+                  thinking="low" if _family(model).startswith("gpt-oss") else False,
+                  additional_kwargs={"num_predict": MAX_ANSWER_TOKENS})
+
+
+def build_llm(s: Settings, model: str | None = None):
     if s.llm_provider == "extrativo":
         return None
+    if s.uses_local_ai:
+        return build_ollama(s, model) if model else None
     if s.llm_provider == "ollama":
-        try:
-            from llama_index.llms.ollama import Ollama
-        except ImportError as e:
-            raise _need("llama-index-llms-ollama", "o Ollama") from e
-        return Ollama(model=s.llm_model, base_url=s.ollama_url, temperature=s.llm_temperature,
-                      request_timeout=s.llm_timeout, context_window=ollama_context(s), keep_alive=keep_alive(s.ollama_keep_alive),
-                      thinking="low" if _family(s.llm_model).startswith("gpt-oss") else False,
-                      additional_kwargs={"num_predict": MAX_ANSWER_TOKENS})
+        return build_ollama(s, s.llm_model)
     if s.llm_provider == "openai":
         try:
             from llama_index.llms.openai import OpenAI
@@ -118,7 +126,7 @@ def build_llm(s: Settings):
 
 
 def preload(llm: Any, s: Settings) -> None:
-    if s.llm_provider == "ollama" and llm is not None:
+    if s.llm_provider in ("ollama", "auto") and llm is not None:
         llm.client.generate(model=llm.model, prompt="", keep_alive=llm.keep_alive, options={"num_ctx": llm.context_window})
 
 
@@ -212,12 +220,20 @@ def probe(target: str, s: Settings) -> dict:
     started = time.perf_counter()
     try:
         if target == "llm":
-            llm = build_llm(s)
+            model = None
+            if s.uses_local_ai:
+                from nexo.rag import local_ai
+                found = local_ai.LocalAI(s).inspect()
+                model = found["model"]
+                if not model:
+                    return {"ok": s.llm_provider == "auto", "detail": found["detail"],
+                            "latency_ms": int((time.perf_counter() - started) * 1000)}
+            llm = build_llm(s, model)
             if llm is None:
                 return {"ok": True, "detail": "Modo extrativo: as respostas são montadas com frases dos trechos, sem modelo.",
                         "latency_ms": 0}
             text = llm.complete("Responda apenas com a palavra: ok").text.strip()
-            detail = f"{LLM_PROVIDERS.get(s.llm_provider, s.llm_provider)} respondeu com {s.llm_model}"
+            detail = f"{LLM_PROVIDERS.get(s.llm_provider, s.llm_provider)} respondeu com {model or s.llm_model}"
             if text:
                 detail += f": “{text[:60]}”"
         elif target == "embedding":
@@ -244,13 +260,15 @@ def probe(target: str, s: Settings) -> dict:
 
 def index_signature(s: Settings) -> str:
     parts = [s.embed_provider, s.embed_model, s.embed_query_prefix, s.embed_text_prefix, str(s.chunk_size),
-             str(s.chunk_overlap), s.vector_store, s.collection]
+             str(s.chunk_overlap), s.vector_store, s.collection, INDEX_FORMAT]
     return hashlib.sha256("|".join(parts).encode("utf-8")).hexdigest()[:16]
 
 
 def describe(s: Settings) -> dict:
     if s.llm_provider == "extrativo":
         llm = "Extrativo (sem LLM)"
+    elif s.uses_local_ai:
+        llm = "IA local automática" if s.llm_model.lower() in ("", "auto") else f"IA local · {s.llm_model}"
     elif s.llm_provider == "compativel":
         llm = f"compatível · {s.llm_model} em {s.openai_base_url or 'endereço não informado'}"
     else:

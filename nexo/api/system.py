@@ -12,11 +12,11 @@ from fastapi.responses import FileResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from nexo import __version__, audit, db, maintenance, onboarding, runtime
+from nexo import __version__, audit, db, maintenance, onboarding, runtime, watch
 from nexo.api import schemas as sc
 from nexo.api.deps import ApiError, Principal, current_user, get_users, must_change_password
 from nexo.config import Settings, get_settings
-from nexo.rag import providers
+from nexo.rag import local_ai, providers
 from nexo.rag.engine import get_engine
 from nexo.users import UserStore
 
@@ -93,6 +93,9 @@ def _visible(settings: Settings, names: list[str]) -> dict:
 
 def _apply(settings: Settings, changed: list[str], who: str) -> int:
     get_engine(settings).refresh(changed)
+    if "watch_dir" in changed:
+        watch.reset()
+        watch.folder_sync(settings).start()
     if not set(changed) & set(runtime.WIPE):
         return 0
     queued = maintenance.sync_vector_space(settings)
@@ -125,6 +128,89 @@ def ollama_models(url: str = Query("", max_length=300), p: Principal = Depends(c
         raise ApiError(400, "INVALID_SETTINGS", "Revise o endereço do Ollama.", fields)
     names, error = maintenance.ollama_models(candidate)
     return sc.OllamaModelsOut(url=candidate.ollama_url, models=sorted(names or []), error=error)
+
+
+def _local_ai(settings: Settings) -> sc.LocalAIOut:
+    engine = get_engine(settings)
+    if settings.llm_provider == "extrativo":
+        return sc.LocalAIOut(provider="extrativo", mode="documentos", state="desligado", detail="As respostas saem direto "
+                             "dos documentos, sem texto escrito por IA.", answering_with="Direto dos documentos",
+                             auto=False)
+    if not settings.uses_local_ai:
+        label = providers.describe(settings)["llm"]
+        return sc.LocalAIOut(provider=settings.llm_provider, mode="nuvem" if settings.llm_provider != "ollama" else "ia_local",
+                             state="pronto" if not engine.last_llm_error else "erro", model=settings.llm_model,
+                             detail=f"Respostas escritas por {label}.", answering_with=label, auto=False,
+                             last_error=engine.last_llm_error)
+    status = local_ai.manager(settings).status()
+    model = status.get("model") if status.get("state") == "pronto" else None
+    return sc.LocalAIOut(provider=settings.llm_provider, mode="ia_local", state=status["state"], model=model,
+                         installed=status["installed"], progress=status["progress"], detail=status["detail"],
+                         target=status["target"], recommended=status["recommended"], can_install=status["can_install"],
+                         auto=status["auto"], answering_with=f"IA local ({model})" if model else "Direto dos documentos",
+                         last_error=engine.last_llm_error)
+
+
+@router.get("/system/ia", response_model=sc.LocalAIOut)
+def local_ai_state(p: Principal = Depends(current_user), settings: Settings = Depends(get_settings)):
+    return _local_ai(settings)
+
+
+@router.post("/system/ia/verificar", response_model=sc.LocalAIOut)
+def local_ai_check(p: Principal = Depends(current_user), settings: Settings = Depends(get_settings)):
+    if settings.uses_local_ai:
+        local_ai.manager(settings).refresh()
+    return _local_ai(settings)
+
+
+@router.post("/system/ia/baixar", response_model=sc.LocalAIOut, status_code=202)
+def local_ai_pull(body: sc.LocalAIPullIn, p: Principal = Depends(current_user), settings: Settings = Depends(get_settings)):
+    _admin(p)
+    if not settings.uses_local_ai:
+        raise ApiError(409, "NOT_LOCAL", "A IA local automática não está em uso. Escolha \"Automática\" em Ajustes › Inteligência.")
+    manager = local_ai.manager(settings)
+    if manager.tags() is None:
+        raise ApiError(409, "NO_OLLAMA", "A IA local (Ollama) não está ligada. Use \"Instalar a IA local\" primeiro.")
+    if not manager.pull(body.model):
+        raise ApiError(409, "BUSY", "A IA local já está baixando ou instalando algo. Aguarde terminar.")
+    audit.record("system.ia_pull", "system", None, {"modelo": body.model or manager.recommended()[0]}, actor=p.username)
+    return _local_ai(settings)
+
+
+@router.post("/system/ia/instalar", response_model=sc.LocalAIOut, status_code=202)
+def local_ai_install(p: Principal = Depends(current_user), settings: Settings = Depends(get_settings)):
+    _admin(p)
+    manager = local_ai.manager(settings)
+    if not manager.status()["can_install"]:
+        raise ApiError(409, "NOT_WINDOWS", "A instalação automática da IA local é feita só no Windows. Instale pelo site "
+                                           "ollama.com.")
+    if manager.tags() is not None:
+        raise ApiError(409, "ALREADY", "A IA local já está instalada e ligada.")
+    if not manager.install():
+        raise ApiError(409, "BUSY", "A IA local já está baixando ou instalando algo. Aguarde terminar.")
+    audit.record("system.ia_install", "system", None, {}, actor=p.username)
+    return _local_ai(settings)
+
+
+def _folder(settings: Settings, result: watch.ScanResult | None = None) -> sc.FolderOut:
+    status = watch.folder_sync(settings).status()
+    if result is None:
+        return sc.FolderOut(**status)
+    return sc.FolderOut(**status, added=result.added, updated=result.updated, removed=result.removed)
+
+
+@router.get("/system/pasta", response_model=sc.FolderOut)
+def folder_state(p: Principal = Depends(current_user), settings: Settings = Depends(get_settings)):
+    return _folder(settings)
+
+
+@router.post("/system/pasta/verificar", response_model=sc.FolderOut)
+def folder_scan(p: Principal = Depends(current_user), settings: Settings = Depends(get_settings)):
+    _admin(p)
+    sync = watch.folder_sync(settings)
+    if sync.root is None:
+        raise ApiError(409, "DISABLED", "A pasta do Nexo está desligada. Defina uma pasta em Ajustes → Indexação.")
+    return _folder(settings, sync.scan())
 
 
 def _setup_out(settings: Settings, users: UserStore, database: Session, username: str) -> sc.SetupOut:

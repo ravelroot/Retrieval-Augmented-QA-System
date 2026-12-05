@@ -1,4 +1,4 @@
-export type LlmProvider = "ollama" | "openai" | "compativel" | "extrativo";
+export type LlmProvider = "auto" | "ollama" | "openai" | "compativel" | "extrativo";
 
 export interface Preset {
   id: string;
@@ -14,8 +14,10 @@ export interface Preset {
 }
 
 export const PRESETS: Preset[] = [
-  { id: "ollama", label: "Ollama", hint: "Gratuito, roda no seu computador ou servidor. Sem placa de vídeo, prefira um modelo pequeno, como llama3.2:3b.",
-    provider: "ollama", model: "llama3.1", needsKey: false },
+  { id: "auto", label: "Automática (recomendado)", hint: "O Nexo cuida de tudo: liga a IA local, baixa um modelo leve que cabe no seu computador e, enquanto isso, responde direto dos documentos. Nada sai do computador.",
+    provider: "auto", model: "auto", needsKey: false },
+  { id: "ollama", label: "Ollama", hint: "Você escolhe o modelo do Ollama. Sem placa de vídeo, prefira um modelo pequeno, como qwen3.5:2b ou qwen2.5:3b.",
+    provider: "ollama", model: "qwen3.5:2b", needsKey: false },
   { id: "openai", label: "OpenAI", hint: "Modelos da OpenAI com uma chave de API paga.", provider: "openai", model: "gpt-4o-mini",
     keyUrl: "https://platform.openai.com/api-keys", needsKey: true },
   { id: "groq", label: "Groq", hint: "Responde em poucos segundos sem pesar no computador: o modelo roda na nuvem do Groq. Tem plano gratuito.",

@@ -29,7 +29,7 @@ def test_provider_settings_secrets_and_choices(client):
     out = client.get("/api/system/settings", headers=headers).json()
     items = {i["name"]: i for i in out["items"]}
     assert items["llm_provider"]["kind"] == "choice" and {o["value"] for o in items["llm_provider"]["options"]} == {
-        "ollama", "openai", "compativel", "extrativo"}
+        "auto", "ollama", "openai", "compativel", "extrativo"}
     assert items["openai_api_key"]["kind"] == "secret" and items["openai_api_key"]["configured"] is False
 
     r = client.put("/api/system/settings", headers=headers, json={"values": {"llm_provider": "mistral"}})
@@ -155,7 +155,7 @@ def test_cli_configure_password_and_port(client, monkeypatch, capsys):
     from nexo import cli
     from nexo.config import get_settings
     from nexo.users import UserStore
-    answers = iter(["3", "", "llama-3.1-8b-instant"])
+    answers = iter(["4", "", "llama-3.1-8b-instant"])
     secrets_typed = iter(["SenhaNova123", "SenhaNova123", "gsk-teste"])
     monkeypatch.setattr("builtins.input", lambda _: next(answers))
     monkeypatch.setattr(cli.getpass, "getpass", lambda _: next(secrets_typed))
@@ -169,6 +169,11 @@ def test_cli_configure_password_and_port(client, monkeypatch, capsys):
     assert "compativel" in stored and "api.groq.com" in stored and "gsk-teste" not in stored
     assert "gsk-teste" in settings.secrets_file.read_text(encoding="utf-8")
     assert "salvo" in capsys.readouterr().out
+
+    monkeypatch.setattr("builtins.input", lambda _: "1")
+    cli.main(["configurar"])
+    stored = json.loads((settings.data_dir / "ajustes.json").read_text(encoding="utf-8"))
+    assert stored.get("llm_provider", "auto") == "auto" and stored.get("llm_model", "auto") == "auto"
 
     typed = iter(["OutraSenha456", "OutraSenha456"])
     monkeypatch.setattr(cli.getpass, "getpass", lambda _: next(typed))
@@ -200,8 +205,23 @@ def test_rate_limiter_prunes_idle_keys():
 def test_ollama_context_fits_memory():
     from nexo.config import Settings
     from nexo.rag.providers import ollama_context
-    assert ollama_context(Settings(top_n=4, chunk_size=512)) == 8192
-    assert ollama_context(Settings(top_n=8, chunk_size=1024)) == 14336
-    assert ollama_context(Settings(top_n=20, chunk_size=4096)) == 32768
+    assert ollama_context(Settings()) == 4096
+    assert ollama_context(Settings(top_n=4, chunk_size=512)) == 4096
+    assert ollama_context(Settings(top_n=20, chunk_size=4096)) == 4096
     assert ollama_context(Settings(ollama_context=65536)) == 65536
     assert Settings(ollama_context="").ollama_context is None
+
+
+def test_old_llama_default_moves_to_the_automatic_local_ai(tmp_path):
+    from nexo import runtime
+    from nexo.config import Settings
+    settings = Settings(data_dir=tmp_path)
+    payload = {"versao": 1, "alterado_por": "admin", "valores": {"llm_provider": "ollama", "llm_model": "llama3.1",
+                                                                  "top_n": 3}}
+    settings.overrides_file.write_text(json.dumps(payload), encoding="utf-8")
+    runtime.apply(settings)
+    assert settings.llm_provider == "auto" and settings.llm_model == "auto" and settings.top_n == 3
+    kept = {"versao": 1, "alterado_por": "admin", "valores": {"llm_provider": "ollama", "llm_model": "qwen3:4b"}}
+    settings.overrides_file.write_text(json.dumps(kept), encoding="utf-8")
+    runtime.apply(settings)
+    assert settings.llm_provider == "ollama" and settings.llm_model == "qwen3:4b"

@@ -5,6 +5,7 @@ import { AnswerText } from "../components/AnswerText";
 import { BotAvatar } from "../components/BotAvatar";
 import { Icon } from "../components/Icon";
 import { SourceSlip } from "../components/SourceSlip";
+import { setDropTarget } from "../drop";
 import { formatRelative, plural } from "../format";
 
 interface Tab {
@@ -64,6 +65,11 @@ interface PaneProps {
 }
 
 function ChatPane({ tab, bot, focused, compact, onFocus, onClose, onUpdate, onActivity }: PaneProps) {
+  useEffect(() => {
+    if (!focused || !bot) return;
+    setDropTarget({ baseId: bot.base_id, label: `a base do ${bot.name}` });
+    return () => setDropTarget(null);
+  }, [focused, bot?.id, bot?.base_id, bot?.name]);
   const [conversation, setConversation] = useState<Conversation | null>(null);
   const [loading, setLoading] = useState(false);
   const [question, setQuestion] = useState("");

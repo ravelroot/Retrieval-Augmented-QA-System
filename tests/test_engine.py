@@ -43,7 +43,7 @@ def test_reranker_reorders_and_threshold_filters(tmp_path):
     e._reranker = ReverseReranker()
     e._reranker_loaded = True
     nodes = e.retrieve("firmware atualização falhar modo de recuperação", None)
-    assert 1 <= len(nodes) <= 2
+    assert 1 <= len(nodes) <= 3
     assert all(n.score >= 0.5 for n in nodes)
     answer = e.ask("firmware atualização falhar modo de recuperação", [], None)
     assert answer.sources[0].rerank_score is not None
@@ -54,7 +54,8 @@ def test_not_found_without_relevant_context(tmp_path):
     e = make_engine(tmp_path)
     a = e.ask("Receita de bolo de chocolate com cobertura", [], None)
     assert a.answered is False
-    assert a.text == NOT_FOUND
+    assert a.text.startswith(NOT_FOUND)
+    assert "Posso ajudar com assuntos como: " in a.text and "Redefinição de fábrica" in a.text
 
 
 def test_scope_filter(tmp_path):
@@ -109,12 +110,19 @@ def test_select_keeps_strong_passages_and_drops_far_ones(tmp_path):
 
 def test_borderline_passages_still_reach_the_model(tmp_path):
     e = scored_engine(tmp_path, [0.05, 0.03, 0.02, 0.001], answer="O LED fica vermelho fixo [1].")
-    nodes, weak = e.select("o que significa a luz vermelha", None)
+    nodes, weak = e.select("o que quer dizer o aviso colorido", None)
     assert weak is True and len(nodes) == 2
-    assert e.retrieve("o que significa a luz vermelha", None) == []
-    answer = e.ask("O que significa a luz vermelha?", [], None)
+    assert e.retrieve("o que quer dizer o aviso colorido", None) == []
+    answer = e.ask("O que quer dizer o aviso colorido?", [], None)
     assert answer.answered is True and len(answer.sources) == 2
     assert len(e._llm.prompts) == 1
+
+
+def test_words_from_the_document_rescue_a_pessimistic_reranker(tmp_path):
+    e = scored_engine(tmp_path, [0.05, 0.03, 0.02, 0.001], answer="O LED fica vermelho fixo [1].")
+    nodes, weak = e.select("o que significa a luz vermelha", None)
+    assert weak is False and nodes
+    assert "vermelho fixo" in nodes[0].node.get_content()
 
 
 def test_unrelated_passages_are_refused_without_calling_the_model(tmp_path):
@@ -122,13 +130,13 @@ def test_unrelated_passages_are_refused_without_calling_the_model(tmp_path):
     nodes, weak = e.select("previsão do tempo para amanhã", None)
     assert nodes == [] and weak is False
     answer = e.ask("Qual a previsão do tempo para amanhã?", [], None)
-    assert answer.answered is False and answer.text == NOT_FOUND
+    assert answer.answered is False and answer.text.startswith(NOT_FOUND)
     assert e._llm.prompts == []
 
 
 def test_borderline_passages_without_a_model_are_not_found(tmp_path):
     e = scored_engine(tmp_path, [0.05, 0.03])
-    answer = e.ask("O que significa a luz vermelha?", [], None)
+    answer = e.ask("O que quer dizer o aviso colorido?", [], None)
     assert answer.answered is False and answer.sources == []
 
 

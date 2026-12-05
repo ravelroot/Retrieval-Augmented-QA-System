@@ -32,7 +32,8 @@ TOKEN = re.compile(r"^[A-Za-z0-9._~+/=-]{1,4096}$")
 PROIBIDOS = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 RESERVADOS = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))}
 PAGINAS = {"/api/docs": "Referência da API"}
-MODULOS = ("webview", "torch", "transformers", "sentence_transformers", "chromadb", "qdrant_client",
+MODULOS = ("webview", "torch", "transformers", "sentence_transformers", "chromadb", "qdrant_client", "snowballstemmer",
+           "rapidfuzz", "rapidfuzz.distance.OSA", "nexo.rag.language", "nexo.rag.lexical", "nexo.rag.local_ai", "nexo.watch",
            "llama_index.core.postprocessor", "llama_index.embeddings.huggingface", "llama_index.embeddings.openai",
            "llama_index.embeddings.ollama", "llama_index.llms.openai", "llama_index.llms.ollama",
            "llama_index.llms.openai_like", "llama_index.vector_stores.chroma", "llama_index.vector_stores.qdrant",
@@ -503,6 +504,29 @@ class Ponte:
             abrir_no_sistema(arquivo)
         return {"ok": True}
 
+    def abrir_pasta(self, token: str = "") -> dict:
+        if not self._base:
+            return _falha(503, "O Nexo ainda está abrindo. Tente de novo em instantes.")
+        if not (isinstance(token, str) and TOKEN.fullmatch(token)):
+            return _falha(401, "Sua sessão expirou. Entre de novo.", "UNAUTHORIZED")
+        try:
+            with self._abrir("/api/system/pasta", token) as resposta:
+                dados = json.loads(resposta.read(65536))
+        except urllib.error.HTTPError as e:
+            return _falha_http(e, "Não foi possível abrir a pasta.")
+        except (OSError, ValueError):
+            return _falha(502, "Não foi possível abrir a pasta.")
+        caminho = dados.get("path") if dados.get("enabled") else None
+        if not caminho:
+            return _falha(409, "A pasta do Nexo está desligada. Defina uma pasta em Sistema e conta → Ajustes.")
+        pasta = Path(caminho)
+        try:
+            pasta.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            return _falha(500, f"Não foi possível criar a pasta {pasta}.")
+        abrir_no_sistema(pasta)
+        return {"ok": True}
+
     def abrir_pagina(self, caminho: str) -> dict:
         titulo = PAGINAS.get(caminho) if isinstance(caminho, str) else None
         if not self._base or titulo is None:
@@ -693,6 +717,7 @@ def _encerrar(raiz: Path, ponte: Ponte, estado: dict) -> None:
 def abrir(reabrir: bool = False) -> None:
     raiz = pasta_raiz()
     preparar(raiz)
+    os.environ.setdefault("NEXO_JANELA", "1")
     if travar_esperando(raiz, 30 if reabrir else 0) is None:
         avisar_ja_aberto(raiz)
         return
@@ -821,7 +846,7 @@ def verificar(saida: str | None = None) -> int:
         os.environ.update({"NEXO_DATA_DIR": str(pasta / "data"), "NEXO_EMBED_PROVIDER": "hash",
                            "NEXO_LLM_PROVIDER": "extrativo", "NEXO_RERANKER": "none", "NEXO_HOST": "127.0.0.1",
                            "NEXO_PORT": str(escolher_porta("127.0.0.1", 18765)), "NEXO_REQUIRE_PASSWORD_CHANGE": "false",
-                           "NEXO_MIN_SIMILARITY": "0.1",
+                           "NEXO_MIN_SIMILARITY": "0.1", "NEXO_WATCH_DIR": "",
                            "ANONYMIZED_TELEMETRY": "False"})
         try:
             _verificar_servidor(pasta, anotar)

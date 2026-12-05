@@ -41,44 +41,45 @@ def visao_geral(d):
     ])
 
     d.secao(f"O que há de novo na {VERSAO}")
-    d.p(f"A versão {VERSAO} transforma o Nexo num aplicativo para Windows. Ele é instalado pelo `Nexo-Setup.exe`, aparece "
-        "na pesquisa do Windows e no menu Iniciar e abre numa janela própria, sem navegador. A versão web que abria no "
-        "navegador, os scripts `iniciar.cmd` e `iniciar.sh` e o Docker saíram. Bases, agentes, conversas, WhatsApp, "
-        "widget, API e integrações continuam iguais.")
+    d.p(f"A versão {VERSAO} muda como o Nexo entende as perguntas e como alimenta os agentes. O alvo são pessoas comuns: "
+        "quem escreve com gíria, abreviação, erro de digitação e sem usar as palavras do documento. A configuração "
+        "também ficou automática: basta abrir o Nexo, enviar os arquivos e perguntar.")
     d.cartoes([
-        ("Instalador para Windows", "Nexo-Setup.exe",
-         "Instala por usuário, sem administrador, com atalho no menu Iniciar, pesquisa do Windows, Win + R › nexo e desinstalador."),
-        ("Janela própria", "WebView2",
-         "O painel abre numa janela do Windows. O servidor interno ouve só em 127.0.0.1, numa porta livre."),
-        ("Painel só na janela", "cookie da janela",
-         "Aberto num navegador, o endereço do Nexo responde que o painel abre só pelo aplicativo."),
-        ("Já vem configurado", "primeira abertura",
-         "Base de teste e Agente de teste prontos e indexados, com o Llama 3.1 pelo Ollama como modelo."),
-        ("Arquivos na janela", "PDF na página citada",
-         "PDFs abrem numa janela do Nexo, na página da fonte; os outros formatos, no programa padrão do Windows."),
-        ("Restaurar pela tela", "Sistema e conta › Manutenção",
-         "Escolha o .zip: o Nexo fecha, guarda os dados atuais numa cópia e abre de novo com o backup."),
-        ("Instância única", "um Nexo por vez",
-         "Abrir de novo traz a janela aberta para a frente; fechar com a fila cheia pede confirmação."),
-        ("Dados do usuário", "%LOCALAPPDATA%\\Nexo",
-         "Banco, contas, arquivos, vetores, modelos e registros ficam fora da pasta do programa e sobrevivem às atualizações."),
-        ("Release automática", "desktop.yml",
-         "Publicar uma release no GitHub gera, verifica e anexa o Nexo-Setup da versão."),
-        ("Janela centralizada", "qualquer tela",
-         "Abre no centro do monitor, do tamanho que cabe na área útil, inclusive em telas pequenas ou com escala de 125% e 150%."),
-        ("Tema claro e escuro", "todas as telas",
-         "Botão na entrada, no assistente e no menu; a barra de título do Windows acompanha o tema."),
-        ("Zoom de 75%", "janela do Nexo",
-         "A interface abre no equivalente a 75% de um navegador; Ctrl + roda do mouse ajusta na hora."),
-        ("Respostas mais rápidas", "uma chamada ao modelo",
-         "Perguntas encadeadas usam a conversa sem a chamada extra de reescrita, e só os trechos que ajudam vão ao modelo."),
-        ("Menos recusas", "notas de 0 a 1",
-         "O corte do reranker usa a escala certa, trechos perto do corte ainda vão ao modelo e respostas parciais ficam."),
-        ("Conversa natural", "oi, obrigado, o que você faz?",
-         "Respondidos na hora, sem busca. Depois de um “não encontrei”, as perguntas sugeridas do agente voltam."),
-        ("Modelos prontos", "ao abrir o chat",
-         "Embeddings, reranker e o modelo do Ollama carregam antes da primeira pergunta; o Ollama fica carregado por 30 minutos."),
+        ("Entende o jeito de falar", "gíria, abreviação, erro",
+         "“qto custa a 2 via do boleto?”, “minha net caiu” e “vcs atende sabado?” viram a pergunta certa antes da busca."),
+        ("Busca híbrida", "significado + palavras",
+         "A busca por significado e a busca por palavras (BM25) rodam juntas e são somadas por Reciprocal Rank Fusion."),
+        ("Corrige erros de digitação", "pelo vocabulário da base",
+         "“mensalidadi”, “multta” e “reembolço” são corrigidos para palavras que existem nos documentos."),
+        ("Sinônimos do atendimento", "dicionário de conceitos",
+         "“pagar” acha boleto e fatura, “cancelar” acha rescisão, “chefe” acha gestor."),
+        ("Confere antes de responder", "cobertura da pergunta",
+         "O Nexo mede quanto da pergunta os trechos cobrem e só recusa quando o assunto de fato não está na base."),
+        ("IA local automática", "sem instalar nada à mão",
+         "Escolhe um modelo leve (Qwen) pelo computador, liga o Ollama, baixa o modelo e instala o Ollama se faltar."),
+        ("Respostas rápidas", "prompt enxuto",
+         "Trechos menores (300) e contexto de 4096 tokens; sem IA, a resposta sai dos documentos em milissegundos."),
+        ("Sempre responde", "plano B extrativo",
+         "Se o modelo falhar, demorar ou não existir, o Nexo monta a resposta com as frases certas dos documentos."),
+        ("Pasta do Nexo", "Documentos\\Nexo",
+         "Arquivos colocados na pasta entram sozinhos; cada subpasta vira uma base com o próprio assistente."),
+        ("Arrastar para a janela", "qualquer tela",
+         "Solte arquivos em qualquer lugar do Nexo: vão para a base aberta, a do chat ou o Acervo geral."),
+        ("Trechos por seção", "títulos respeitados",
+         "A divisão respeita títulos e seções, e cada trecho guarda a seção de onde veio."),
+        ("Pergunta de seguimento", "“e no sábado?”",
+         "Perguntas curtas usam o assunto da anterior sem chamada extra ao modelo."),
+        ("Cache de respostas", "perguntas repetidas",
+         "A mesma pergunta na mesma base volta na hora; enviar ou retirar arquivos limpa o cache."),
+        ("Reindexa sozinho", "na abertura",
+         "Documentos indexados pela versão anterior são refeitos em segundo plano, sem sair do ar."),
+        ("Teste de chatbots", "scripts/testar_chatbots.py",
+         "139 perguntas simples, intermediárias e complexas, com gíria e erro, em três bases de exemplo."),
     ])
+    d.p("**Na 3.0.0**, o Nexo virou um aplicativo para Windows: instalador `Nexo-Setup.exe` por usuário, janela própria "
+        "sobre o WebView2, painel só na janela, base e agente de teste prontos, PDFs abertos na página citada, "
+        "restauração de backup pela tela, instância única, dados em `%LOCALAPPDATA%\\Nexo`, release automática, tema "
+        "claro e escuro, zoom de 75%, respostas com uma chamada ao modelo e conversa natural (oi, obrigado).")
     d.p("**Na 2.4.0**, vieram o assistente de configuração, o provedor de IA e as chaves pela tela com teste de conexão, a "
         "troca segura de embeddings, o widget para sites, a API compatível com OpenAI, o backup automático e a lista de "
         "primeiros passos.")
@@ -125,12 +126,12 @@ def visao_geral(d):
 
     d.secao("Funcionalidades")
     d.lista([
-        "Assistente de configuração no primeiro acesso [[novo]]: senha nova, inteligência com teste de conexão, acesso, "
+        "Assistente de configuração no primeiro acesso: senha nova, inteligência com teste de conexão, acesso, "
         "backup e lista de próximos passos.",
         "Provedor de IA, modelos, endereços e chaves escolhidos pela tela, com teste de conexão e troca de embeddings com "
-        "reindexação automática [[novo]].",
-        "Widget para sites e API compatível com OpenAI para levar os agentes a qualquer site e ferramenta [[novo]].",
-        "Backup automático com rotação e download pela tela [[novo]].",
+        "reindexação automática.",
+        "Widget para sites e API compatível com OpenAI para levar os agentes a qualquer site e ferramenta.",
+        "Backup automático com rotação e download pela tela.",
         "Bases de conhecimento com PDF, DOCX, ODT, EPUB, PPTX, XLSX, TXT, MD, CSV, JSON e HTML, enviados por arrastar e "
         "soltar, vários de uma vez, com limite de tamanho e bloqueio de duplicados por SHA-256 dentro de cada base.",
         "Textos digitados direto na base, editáveis a qualquer hora; ao salvar, o texto é reindexado.",
@@ -189,31 +190,48 @@ def instalacao(d):
     d.tabela(["Item", "Versão", "Para quê"], [
         ("Windows", "10 (1809) ou 11, 64 bits", "O aplicativo e o instalador"),
         ("Microsoft Edge WebView2", "Já vem no Windows 11 e nos Windows 10 atualizados", "Mostrar a janela do Nexo"),
-        ("Ollama", "Atual", "O Llama 3.1, modelo de linguagem local e gratuito (padrão)"),
-        ("Espaço em disco", "Cerca de 8 GB", "Aplicativo, modelos de embeddings e reranking e o llama3.1"),
-        ("Memória", "8 GB ou mais", "Rodar o llama3.1 local com folga"),
-        ("Internet", "Na primeira indexação e na primeira pergunta", "Baixar os modelos de embeddings e reranking"),
+        ("Ollama", "Ligado e configurado pelo Nexo; instalado com um clique se faltar", "A IA local e gratuita que "
+         "escreve as respostas, com um modelo Qwen leve escolhido e baixado pelo Nexo"),
+        ("Espaço em disco", "Cerca de 6 GB", "Aplicativo, modelos de embeddings e reranking e o modelo da IA local"),
+        ("Memória", "8 GB ou mais", "Com 16 GB e 8 núcleos, o Nexo usa um modelo um pouco maior"),
+        ("Internet", "Na primeira abertura", "Baixar o modelo da IA local e os modelos de embeddings e reranking"),
         ("WhatsApp (opcional)", "Evolution API v2 ou conta Meta", "Atender clientes pelo WhatsApp (capítulo 6)"),
     ], larguras=["23%", "30%", "47%"])
-    d.nota("Sem Ollama ou sem GPU?", "Escolha OpenAI, Groq, OpenRouter, Gemini ou outro serviço compatível no assistente "
-           "de configuração (seção 3.7), ou o modo sem modelo para validar a instalação. Os modelos de embeddings e "
-           "reranking padrão rodam bem em CPU.")
+    d.nota("Sem placa de vídeo?", "Não precisa. A IA local usa um modelo pequeno, feito para rodar no processador, e "
+           "os embeddings e o reranker também rodam bem em CPU. Enquanto a IA local não está pronta, o Nexo responde "
+           "com as frases dos próprios documentos. Para usar OpenAI, Groq, OpenRouter, Gemini ou outro serviço, troque "
+           "no assistente de configuração (seção 3.7).")
 
     d.secao("Caminho rápido")
     d.passos([
         "Baixe o `Nexo-Setup-<versão>.exe` em **Releases** no GitHub e abra. Se aparecer \"O Windows protegeu o "
         "computador\", clique em **Mais informações › Executar assim mesmo**: o instalador não tem assinatura digital.",
         "Siga o instalador. Ele não pede administrador, instala em `%LOCALAPPDATA%\\Programs\\Nexo` e termina abrindo o Nexo.",
-        "Instale o Ollama e baixe o modelo uma vez: `winget install --id Ollama.Ollama -e` e `ollama pull llama3.1`.",
         "Abra o Nexo pela pesquisa do Windows (digite **Nexo**), pelo menu Iniciar ou por `Win + R` › `nexo`.",
         "Entre com `admin` / `Nexo@2026` e escolha uma senha nova.",
-        "Abra **Chats com agentes**, escolha o **Agente de teste** e pergunte, por exemplo, \"Quanto tempo dura a garantia?\".",
+        "Abra **Chats com agentes**, escolha o **Agente de teste** e pergunte do seu jeito, por exemplo, \"qto tempo "
+        "dura a garantia?\".",
+        "Para os seus documentos, arraste os arquivos para a janela do Nexo ou coloque-os em **Documentos\\Nexo**.",
     ])
     d.p("Na primeira abertura, o Nexo cria a pasta de dados, a **Base de teste** com os arquivos de exemplo (PDF, Markdown, "
         "HTML, CSV, TXT e JSON) e o **Agente de teste**, coloca os arquivos na fila de indexação e marca o assistente de "
-        "configuração como concluído, com o Llama 3.1 pelo Ollama como modelo. O modelo de embeddings é baixado do "
+        "configuração como concluído, com a **IA local automática** como modelo. O modelo de embeddings é baixado do "
         "HuggingFace na primeira indexação e o reranker na primeira pergunta; depois, tudo roda offline. O assistente "
         "continua em Sistema e conta › Visão geral › **Abrir o assistente**.")
+    d.sub("A IA local se configura sozinha [[novo]]")
+    d.passos([
+        "Ao abrir, o Nexo procura o Ollama em `http://localhost:11434`. Se ele estiver instalado e desligado, o Nexo o "
+        "liga em segundo plano, sem janela.",
+        "Escolhe o modelo pelo computador: `qwen3.5:4b` com 16 GB de memória e 8 núcleos ou mais; `qwen3.5:2b` nos "
+        "demais. Se um deles já estiver baixado, ou outro modelo leve conhecido, usa esse.",
+        "Se nenhum servir, baixa o modelo escolhido, com o progresso na bolinha do menu e em Sistema e conta › "
+        "**Inteligência das respostas**. Se o download falhar, tenta `qwen2.5:3b` ou `qwen2.5:1.5b`.",
+        "Se o Ollama não estiver instalado, o administrador clica em **Instalar a IA local**: o Nexo baixa o instalador "
+        "oficial, confere a assinatura digital da Ollama e instala sem perguntas.",
+        "Enquanto isso, e sempre que o modelo falhar ou demorar, as respostas saem direto dos documentos, com fonte.",
+    ])
+    d.p("Quem já usava o Llama 3.1 na 3.0 passa sozinho para a IA local automática, que responde em poucos segundos "
+        "num computador comum. Um modelo escolhido à mão em Ajustes, diferente do `llama3.1`, é mantido.")
 
     d.secao("Onde ficam os arquivos")
     d.tabela(["Pasta", "Conteúdo"], [
@@ -246,7 +264,7 @@ def instalacao(d):
          "conversar, atender no WhatsApp, buscar, ver o próprio painel e criar as próprias chaves"),
     ], larguras=["16%", "19%", "15%", "50%"])
 
-    d.secao("Atualizando o aplicativo", novo=True)
+    d.secao("Atualizando o aplicativo")
     d.passos([
         "Baixe o instalador da versão nova em Releases.",
         "Feche o Nexo e abra o instalador. Ele fecha o Nexo sozinho se ainda estiver aberto, troca os arquivos do "
@@ -254,13 +272,13 @@ def instalacao(d):
         "Abra o Nexo. A migração automática do banco roda na abertura, como nas versões anteriores.",
     ])
 
-    d.secao("Vindo da 2.x", novo=True)
+    d.secao("Vindo da 2.x")
     d.p("Até a 2.4, o Nexo rodava pelo código-fonte, com os dados na pasta `data` do projeto. Para levar tudo para o "
         "aplicativo:")
     d.passos([
         "Na pasta do projeto antigo, gere um backup: `python -m nexo backup --saida nexo.zip` (ou **Baixar backup** em "
         "Sistema e conta › Manutenção).",
-        "Instale e abra o Nexo 3.0 e entre como administrador.",
+        "Instale e abra o Nexo e entre como administrador.",
         "Em Sistema e conta › Manutenção, clique em **Restaurar backup** e escolha o `nexo.zip`.",
         "Confirme. O Nexo fecha, guarda os dados da primeira abertura numa cópia ao lado da pasta de dados e abre de novo "
         "com o backup. Os documentos são reindexados sozinhos.",
@@ -268,7 +286,7 @@ def instalacao(d):
     d.p("O `.env` antigo não é copiado: os ajustes feitos pela tela vêm no backup (`ajustes.json` e `segredos.json`). Se "
         "o `.env` tinha variáveis próprias, copie as linhas para `%LOCALAPPDATA%\\Nexo\\.env`.")
 
-    d.secao("Gerar o instalador", novo=True)
+    d.secao("Gerar o instalador")
     d.p("Publicar uma release no GitHub dispara o workflow `.github/workflows/desktop.yml`, que roda num Windows do GitHub, "
         "gera o instalador e o anexa à release. Para gerar no próprio computador, com Python 3.12 e Node.js 22:")
     d.codigo("powershell -ExecutionPolicy Bypass -File desktop\\build.ps1", rotulo="PowerShell, na pasta do projeto")
@@ -308,16 +326,17 @@ def configuracao(d):
                "em %LOCALAPPDATA%\\Nexo\\.env; pelo código-fonte, na pasta do projeto.")
     d.secao("Modos prontos")
     d.tabela(["Modo", "Linhas no .env", "Quando usar"], [
-        ("Local e gratuito (padrão)", "`NEXO_LLM_PROVIDER=ollama` `NEXO_LLM_MODEL=llama3.1` "
-         "`NEXO_EMBED_PROVIDER=huggingface` `NEXO_RERANKER=huggingface`", "Documentos sigilosos que não podem sair da máquina"),
-        ("Rápido sem placa de vídeo [[novo]]", "`NEXO_LLM_PROVIDER=compativel` "
+        ("Automático (padrão)", "`NEXO_LLM_PROVIDER=auto` `NEXO_LLM_MODEL=auto` `NEXO_LOCAL_AI_AUTO=true` "
+         "`NEXO_EMBED_PROVIDER=huggingface` `NEXO_RERANKER=huggingface`", "Abrir e usar: o Nexo liga o Ollama, escolhe e "
+         "baixa um modelo leve; nada sai da máquina"),
+        ("Rápido sem placa de vídeo", "`NEXO_LLM_PROVIDER=compativel` "
          "`NEXO_OPENAI_BASE_URL=https://api.groq.com/openai/v1` `NEXO_LLM_MODEL=openai/gpt-oss-20b` `OPENAI_API_KEY=sua-chave`",
          "Respostas em poucos segundos sem pesar no computador; os trechos relevantes vão para a nuvem do Groq"),
-        ("Local e leve [[novo]]", "`NEXO_LLM_PROVIDER=ollama` `NEXO_LLM_MODEL=llama3.2:3b`",
-         "Computador sem placa de vídeo e documentos que não podem sair da máquina; respostas mais simples"),
+        ("Ollama com modelo fixo", "`NEXO_LLM_PROVIDER=ollama` `NEXO_LLM_MODEL=qwen3.5:4b`",
+         "Escolher à mão o modelo local, por exemplo um maior num computador com placa de vídeo"),
         ("OpenAI", "`NEXO_LLM_PROVIDER=openai` `NEXO_LLM_MODEL=gpt-4o-mini` `OPENAI_API_KEY=sua-chave`",
          "Respostas mais elaboradas sem precisar de GPU"),
-        ("Compatível com OpenAI [[novo]]", "`NEXO_LLM_PROVIDER=compativel` `NEXO_OPENAI_BASE_URL=https://api.groq.com/openai/v1` "
+        ("Compatível com OpenAI", "`NEXO_LLM_PROVIDER=compativel` `NEXO_OPENAI_BASE_URL=https://api.groq.com/openai/v1` "
          "`NEXO_LLM_MODEL=nome-do-modelo` `OPENAI_API_KEY=sua-chave`", "Groq, OpenRouter, Gemini, LM Studio, vLLM ou "
          "LocalAI, com qualquer nome de modelo"),
         ("Embeddings da OpenAI", "`NEXO_EMBED_PROVIDER=openai` `NEXO_EMBED_MODEL=text-embedding-3-small` "
@@ -330,10 +349,10 @@ def configuracao(d):
          "`NEXO_MIN_SIMILARITY=0.1`", "Validar a instalação e rodar os testes automatizados"),
     ], larguras=["20%", "50%", "30%"])
     d.p("Todos esses modos também se escolhem pela tela, sem editar o arquivo: o assistente de configuração e a aba Ajustes "
-        "têm os mesmos provedores, com os endereços preenchidos e um botão para testar a conexão [[novo]].")
+        "têm os mesmos provedores, com os endereços preenchidos e um botão para testar a conexão.")
     d.nota("Trocou o modelo de embeddings?", "Vetores de modelos diferentes não são comparáveis. O Nexo guarda em "
            "`data/vetores.json` qual modelo gerou os vetores; quando ele muda, pela tela ou pelo `.env`, os vetores antigos "
-           "são apagados e o acervo inteiro volta para a fila de indexação sozinho [[novo]]. Enquanto a fila anda, as "
+           "são apagados e o acervo inteiro volta para a fila de indexação sozinho. Enquanto a fila anda, as "
            "respostas ficam incompletas, por isso faça a troca fora do horário de uso.")
 
     d.secao("Todas as variáveis")
@@ -355,22 +374,27 @@ def configuracao(d):
         ("`NEXO_CORS_ORIGINS`", "vazio", "Sites liberados a chamar a API pelo navegador, separados por vírgula"),
         ("`NEXO_ALLOW_PRIVATE_URLS`", "false", "Permite importar links da rede interna (localhost, 10.x, 192.168.x)"),
         ("`NEXO_LINK_TIMEOUT`", "20", "Tempo máximo para baixar um link, em segundos"),
-        ("`NEXO_REQUIRE_PASSWORD_CHANGE` [[novo]]", "true", "Exige a troca da senha padrão do admin antes de liberar a sessão"),
-        ("`NEXO_BACKUP_HOURS` / `_KEEP` [[novo]]", "0 / 7", "Backup automático a cada N horas (0 desliga) e quantos guardar em data/backups"),
-        ("`NEXO_WIDGET_RATE_LIMIT` [[novo]]", "10", "Perguntas por minuto de cada visitante em cada widget para sites"),
+        ("`NEXO_REQUIRE_PASSWORD_CHANGE`", "true", "Exige a troca da senha padrão do admin antes de liberar a sessão"),
+        ("`NEXO_BACKUP_HOURS` / `_KEEP`", "0 / 7", "Backup automático a cada N horas (0 desliga) e quantos guardar em data/backups"),
+        ("`NEXO_WIDGET_RATE_LIMIT`", "10", "Perguntas por minuto de cada visitante em cada widget para sites"),
         "WhatsApp",
         ("`NEXO_PUBLIC_URL`", "vazio", "Endereço público do Nexo (https://…) usado na URL do webhook do WhatsApp e no código do widget"),
         ("`NEXO_WHATSAPP_HISTORY`", "6", "Mensagens anteriores do contato usadas pelo agente para entender a pergunta"),
         ("`NEXO_WHATSAPP_TIMEOUT`", "15", "Tempo máximo de cada chamada ao provedor do WhatsApp, em segundos"),
         "Modelo de linguagem",
-        ("`NEXO_LLM_PROVIDER`", "ollama", "ollama, openai, compativel [[novo]] ou extrativo"),
-        ("`NEXO_LLM_MODEL`", "llama3.1", "Nome do modelo no provedor escolhido"),
+        ("`NEXO_LLM_PROVIDER`", "auto", "auto (IA local automática), ollama, openai, compativel ou extrativo"),
+        ("`NEXO_LLM_MODEL`", "auto", "Nome do modelo no provedor escolhido. Com ollama, auto também usa a escolha "
+         "automática"),
+        ("`NEXO_LOCAL_AI_AUTO`", "true", "Liga o Ollama, escolhe e baixa o modelo sozinho. Desligado, usa só o que já "
+         "estiver instalado"),
         ("`NEXO_LLM_TEMPERATURE`", "0.1", "Criatividade do modelo (0 a 1). Mantenha baixa"),
-        ("`NEXO_LLM_TIMEOUT`", "120", "Tempo máximo de resposta do modelo, em segundos"),
-        ("`NEXO_OLLAMA_URL`", "http://localhost:11434", "Endereço do Ollama"),
-        ("`NEXO_OLLAMA_CONTEXT`", "automático", "Contexto do Ollama em tokens (num_ctx). Vazio usa de 8192 a 32768, conforme "
+        ("`NEXO_LLM_TIMEOUT`", "90", "Tempo máximo de resposta do modelo, em segundos (até 600). Passou disso, a resposta "
+         "sai dos documentos"),
+        ("`NEXO_OLLAMA_URL`", "http://localhost:11434", "Endereço do Ollama. O Nexo só liga e baixa modelos num Ollama "
+         "local"),
+        ("`NEXO_OLLAMA_CONTEXT`", "automático", "Contexto do Ollama em tokens (num_ctx). Vazio usa de 4096 a 32768, conforme "
          "o tamanho e a quantidade de trechos; o máximo do modelo pede muita memória"),
-        ("`NEXO_OLLAMA_KEEP_ALIVE` [[novo]]", "30m", "Tempo que o modelo do Ollama fica na memória depois de responder (30m, "
+        ("`NEXO_OLLAMA_KEEP_ALIVE`", "30m", "Tempo que o modelo do Ollama fica na memória depois de responder (30m, "
          "2h, 90s). -1 mantém sempre; 0 libera na hora, mas cada resposta volta a carregar o modelo"),
         ("`OPENAI_API_KEY`", "vazio", "Chave da OpenAI (também aceita NEXO_OPENAI_API_KEY)"),
         ("`NEXO_OPENAI_BASE_URL`", "vazio", "Endereço do serviço compatível (obrigatório com compativel) ou de um proxy da OpenAI"),
@@ -387,44 +411,60 @@ def configuracao(d):
         ("`NEXO_RERANKER`", "huggingface", "huggingface, cohere ou none"),
         ("`NEXO_RERANK_MODEL`", "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1", "Cross-encoder multilíngue do HuggingFace"),
         ("`NEXO_COHERE_MODEL` / `COHERE_API_KEY`", "rerank-v3.5 / vazio", "Reranking da Cohere"),
-        ("`NEXO_CHUNK_SIZE` / `_OVERLAP`", "512 / 64", "Tamanho dos trechos e sobreposição, em tokens"),
-        ("`NEXO_TOP_K`", "12", "Candidatos trazidos pela busca vetorial"),
+        ("`NEXO_CHUNK_SIZE` / `_OVERLAP`", "300 / 40", "Tamanho dos trechos e sobreposição, em tokens. Cada seção do "
+         "documento vira trechos próprios"),
+        ("`NEXO_TOP_K`", "12", "Candidatos trazidos por cada busca (por significado e por palavras)"),
         ("`NEXO_TOP_N`", "4", "Trechos enviados ao modelo depois do reranking"),
         ("`NEXO_MIN_SIMILARITY`", "0.15", "Corte 1: similaridade de cosseno mínima para um trecho ser considerado"),
         ("`NEXO_MIN_RERANK_SCORE`", "0.1", "Corte 2: nota mínima do reranker, de 0 a 1 (a chance de o trecho responder). "
-         "Abaixo dela, os 2 melhores trechos ainda vão ao modelo se tiverem ao menos um décimo do corte"),
+         "Um trecho abaixo dela ainda vale se cobrir a maior parte da pergunta"),
         ("`NEXO_HISTORY_TURNS`", "2", "Trocas anteriores que o modelo lê quando a pergunta depende delas (0 a 10)"),
         ("`NEXO_VERIFY_ANSWERS`", "false", "Liga a verificação de fidelidade, uma segunda chamada ao modelo"),
+        "Pasta do Nexo",
+        ("`NEXO_WATCH_DIR`", "auto", "Pasta vigiada. auto usa Documentos\\Nexo no aplicativo; um caminho usa essa pasta; "
+         "vazio ou desligado não vigia nada"),
     ], larguras=["37%", "24%", "39%"])
 
     d.secao("Calibrando a precisão")
     d.lista([
         "**Respostas dizendo que não encontrou, mas a informação existe:** confira as notas na aba Testar. Se o trecho certo "
         "aparece com nota baixa, baixe `NEXO_MIN_RERANK_SCORE` (0.05); se ele nem aparece, aumente `NEXO_TOP_K` ou baixe "
-        "`NEXO_MIN_SIMILARITY` (0.1).",
+        "`NEXO_MIN_SIMILARITY` (0.1). Escrever no documento a palavra que as pessoas usam (\"boleto\" ao lado de "
+        "\"fatura\") também ajuda a busca por palavras.",
         "**Respostas misturando assuntos:** suba `NEXO_MIN_RERANK_SCORE` (0.3) e reduza `NEXO_TOP_N` para 3. Separar os "
         "assuntos em bases e agentes diferentes também ajuda.",
-        "**Tabelas e listas longas cortadas:** aumente `NEXO_CHUNK_SIZE` para 768 ou 1024 e reindexe.",
+        "**Tabelas e listas longas cortadas:** aumente `NEXO_CHUNK_SIZE` para 512 ou 768 e reindexe.",
+        "**Documentos com títulos:** títulos curtos antes de cada assunto (\"Segunda via\", \"Cancelamento\") fazem "
+        "cada assunto virar trechos próprios, o que deixa as respostas mais certeiras.",
     ])
     d.nota("Antes de mexer:", "use a aba Testar da base (seção 4.6) ou a Busca nos trechos para ver as notas reais dos "
            "trechos, e o Painel de qualidade para acompanhar a taxa de resposta depois do ajuste. Para medir em vez de "
-           "adivinhar, use `scripts/avaliar.py` (seção 10.2).")
+           "adivinhar, use `scripts/avaliar.py` e `scripts/testar_chatbots.py` (seções 10.2 e 10.3).")
 
-    d.secao("Deixando as respostas mais rápidas", novo=True)
-    d.p("Quase todo o tempo de uma resposta é do modelo de linguagem. Num computador sem placa de vídeo, um modelo de 8B "
-        "pelo Ollama escreve poucas palavras por segundo e ocupa o processador inteiro. O Nexo já faz a parte dele: uma "
-        "só chamada ao modelo por pergunta, só os trechos que ajudam no prompt, o modelo do Ollama carregado antes da "
-        "primeira pergunta e mantido na memória, sem a etapa de “pensar” e com limite de 1.024 tokens por resposta. O "
-        "resto depende da escolha do modelo:")
+    d.secao("Deixando as respostas mais rápidas")
+    d.p("Quase todo o tempo de uma resposta é do modelo de linguagem, e boa parte dele vai em ler o prompt. Na 3.0, o "
+        "Llama 3.1 de 8B recebia trechos de 512 tokens num contexto de 8 mil ou mais: num computador sem placa de vídeo, "
+        f"cada resposta levava muito tempo e ocupava o processador inteiro. Na {VERSAO}, o Nexo faz a parte dele:")
+    d.lista([
+        "**Modelo pequeno por padrão:** a IA local automática usa um Qwen de 2B ou 4B, feito para rodar no processador.",
+        "**Prompt enxuto:** trechos de 300 tokens, no máximo 2.600 caracteres de contexto, cada trecho resumido nas "
+        "frases que tocam a pergunta e contexto de 4.096 tokens no Ollama.",
+        "**Uma só chamada ao modelo** por pergunta, sem a etapa de “pensar”, com limite de 512 tokens por resposta e o "
+        "modelo carregado antes da primeira pergunta e mantido na memória.",
+        "**Cache:** a mesma pergunta na mesma base volta na hora.",
+        "**Plano B:** passou de 90 segundos ou deu erro, a resposta sai das frases dos documentos, com fonte.",
+    ])
     d.tabela(["Situação", "O que fazer", "Efeito"], [
+        ("Computador comum, nada pode sair da máquina", "Nada: o modo Automático já usa um modelo leve",
+         "Respostas em poucos segundos depois que o modelo carrega"),
         ("Sem placa de vídeo e os trechos podem ir para a nuvem", "Groq com `openai/gpt-oss-20b` (plano gratuito)",
          "Respostas em poucos segundos sem pesar no computador"),
-        ("Sem placa de vídeo e nada pode sair da máquina", "`ollama pull llama3.2:3b` e esse nome em Modelo de linguagem",
-         "Mais leve que o Llama 3.1 8B, com respostas mais simples"),
-        ("Vários usuários na empresa", "Um computador com placa de vídeo NVIDIA rodando o Ollama para todos",
+        ("Computador fraco ou muito ocupado", "Provedor = sem modelo (extrativo)",
+         "Respostas em milissegundos, montadas com as frases dos documentos"),
+        ("Placa de vídeo NVIDIA", "Ollama com um modelo maior, como `qwen3.5:4b` ou `qwen3:8b`, em Modelo de linguagem",
+         "Respostas mais elaboradas sem perder velocidade"),
+        ("Vários usuários na empresa", "Um computador com placa de vídeo rodando o Ollama para todos",
          "Todos usam o mesmo modelo rápido; em cada Nexo, aponte o Endereço do Ollama para ele"),
-        ("Respostas ainda lentas", "Trechos enviados ao modelo = 3 e, se preciso, Reranking desligado",
-         "Prompt menor e menos processamento antes da resposta"),
         ("Memória apertada", "Manter o modelo do Ollama carregado = 0 ou 5m", "Libera a memória mais cedo; a próxima "
          "resposta volta a carregar o modelo"),
     ], larguras=["30%", "38%", "32%"])
@@ -455,19 +495,19 @@ NEXO_DATABASE_URL=postgresql+psycopg://nexo:SENHA@servidor-postgres:5432/nexo
         "públicos. Respostas em streaming chegam por Server-Sent Events: no proxy, desligue o buffer da rota de streaming "
         "(`proxy_buffering off` no Nginx).")
 
-    d.secao("Assistente de configuração", novo=True)
+    d.secao("Assistente de configuração")
     d.p("O assistente abre sozinho para o administrador enquanto não for concluído ou pulado, e a qualquer momento por "
         "Sistema e conta › Visão geral › **Abrir o assistente** ou pela paleta de comandos. Ele tem até quatro passos:")
     d.tabela(["Passo", "O que pede", "Onde fica guardado"], [
         ("Nova senha", "Só aparece se a conta admin ainda usa Nexo@2026", "`data/usuarios.json`, com bcrypt"),
-        ("Inteligência", "Ollama (com a lista dos modelos instalados), OpenAI, Groq, OpenRouter, Google Gemini, LM Studio, "
-         "outro serviço compatível ou sem modelo; endereço, chave e modelo; **Testar conexão**", "`data/ajustes.json` e, as "
-         "chaves, `data/segredos.json`"),
+        ("Inteligência", "**Automática** (recomendado, já escolhida, com o painel da IA local), Ollama com modelo fixo (com "
+         "a lista dos modelos instalados), OpenAI, Groq, OpenRouter, Google Gemini, LM Studio, outro serviço compatível ou "
+         "sem modelo; endereço, chave e modelo; **Testar conexão**", "`data/ajustes.json` e, as chaves, `data/segredos.json`"),
         ("Acesso e proteção", "Endereço público, backup automático todo dia e cadastro aberto", "`data/ajustes.json`"),
         ("Tudo pronto", "A lista de primeiros passos, **Criar base de teste** e o atalho para a próxima tela", "`data/instalacao.json`"),
     ], larguras=["18%", "52%", "30%"])
-    d.tela("tela-assistente-ia.png", "Passo Inteligência: cada provedor num cartão; ao escolher o Groq, o endereço vem "
-           "preenchido e o link mostra onde pegar a chave.", altura_max_mm=125)
+    d.tela("tela-assistente-ia.png", "Passo Inteligência: cada provedor num cartão, com a IA local automática primeiro e "
+           "o painel que mostra o modelo em uso, o download e o botão para instalar o Ollama.", altura_max_mm=125)
     d.p("**Testar conexão** faz uma chamada curta ao modelo com os valores do formulário, antes de salvar, e mostra a "
         "resposta e o tempo. Nada é gravado até **Salvar e continuar**. **Pular por agora** marca o assistente como visto; "
         "a lista de primeiros passos continua no menu e em Sistema e conta.")
@@ -477,25 +517,26 @@ NEXO_DATABASE_URL=postgresql+psycopg://nexo:SENHA@servidor-postgres:5432/nexo
     d.secao("Ajustes pela tela")
     d.p("Em **Sistema e conta › Ajustes**, o administrador muda a configuração com o servidor no ar. O valor vale na "
         "próxima pergunta e fica guardado em `data/ajustes.json`, que tem prioridade sobre o `.env`; as chaves ficam em "
-        "`data/segredos.json` [[novo]]. Cada campo alterado mostra o padrão do `.env` e o link **restaurar**; "
+        "`data/segredos.json`. Cada campo alterado mostra o padrão do `.env` e o link **restaurar**; "
         "**Restaurar padrões** desfaz todos. Os campos aparecem conforme o provedor escolhido: o endereço do Ollama só com "
         "o Ollama, a chave da Cohere só com o reranking da Cohere.")
     d.tabela(["Grupo", "Itens", "Observação"], [
-        ("Inteligência [[novo]]", "provedor, modelo, endereço do Ollama, tempo que o modelo do Ollama fica carregado, "
-         "endereço do serviço compatível, chave da API",
+        ("Inteligência", "provedor (Automática primeiro), modelo, endereço do Ollama, tempo que o modelo do Ollama fica "
+         "carregado, endereço do serviço compatível, chave da API",
          "**Testar o modelo** confere antes de salvar; trocar recarrega o modelo na próxima pergunta"),
-        ("Embeddings [[novo]]", "provedor e modelo de embeddings", "Trocar pede confirmação, apaga os vetores e reindexa o "
+        ("Embeddings", "provedor e modelo de embeddings", "Trocar pede confirmação, apaga os vetores e reindexa o "
          "acervo; **Testar os embeddings** mostra as dimensões do vetor"),
-        ("Reranking [[novo]]", "provedor, modelo do HuggingFace, modelo e chave da Cohere", "**Testar o reranking** reordena "
+        ("Reranking", "provedor, modelo do HuggingFace, modelo e chave da Cohere", "**Testar o reranking** reordena "
          "dois trechos de exemplo"),
         ("Modelo", "temperatura, tempo limite, verificação de fidelidade", "Valem na próxima pergunta"),
         ("Busca", "candidatos, trechos enviados ao modelo, similaridade mínima, nota mínima do reranker, turnos de histórico",
          "Trechos enviados não pode passar dos candidatos"),
-        ("Indexação", "tamanho do trecho, sobreposição, tamanho máximo do arquivo", "Mudar o trecho marca os documentos "
-         "como desatualizados; a tela oferece reindexar"),
-        ("Acesso", "endereço público [[novo]], cadastro aberto, duração da sessão, limite de perguntas por minuto, perguntas "
-         "por minuto no widget [[novo]]", "Valem para as próximas entradas e pedidos"),
-        ("Manutenção", "backup automático a cada N horas e quantos guardar [[novo]], dias de retenção das conversas",
+        ("Indexação", "tamanho do trecho, sobreposição, tamanho máximo do arquivo, IA local automática, pasta do Nexo",
+         "Mudar o trecho marca os documentos como desatualizados; a tela oferece reindexar. Mudar a pasta religa a "
+         "vigia na hora"),
+        ("Acesso", "endereço público, cadastro aberto, duração da sessão, limite de perguntas por minuto, perguntas "
+         "por minuto no widget", "Valem para as próximas entradas e pedidos"),
+        ("Manutenção", "backup automático a cada N horas e quantos guardar, dias de retenção das conversas",
          "O backup é conferido a cada 5 minutos; a retenção roda ao subir e a cada 6 horas"),
         ("WhatsApp", "histórico lido pelo agente", "Vale na próxima mensagem"),
     ], larguras=["18%", "48%", "34%"])
@@ -570,9 +611,12 @@ def usando(d):
         "fontes são renovadas e a avaliação anterior é apagada.",
         "Cada trecho mostra a página (ou a parte, em arquivos que não são PDF), a similaridade, a nota do reranker e o "
         "link para abrir o arquivo.",
-        "Perguntas seguintes podem usar \"isso\" ou \"e depois?\": o Nexo junta a pergunta anterior na busca e mostra "
-        "a conversa recente ao modelo, numa chamada só.",
-        "Cumprimentos, agradecimentos, despedidas e \"o que você faz?\" são respondidos na hora, sem busca nos documentos.",
+        "Pergunte do seu jeito: gíria, abreviação (vc, qto, pq, 2ª via), erro de digitação e palavras diferentes das do "
+        "documento são entendidos antes da busca (seção 7.4).",
+        "Perguntas seguintes podem usar \"isso\", \"e depois?\" ou \"e no sábado?\": o Nexo junta o assunto da pergunta "
+        "anterior na busca, com peso menor, e mostra a conversa recente ao modelo, numa chamada só.",
+        "Cumprimentos, agradecimentos, despedidas e \"o que você faz?\" são respondidos na hora, sem busca nos documentos, "
+        "também escritos como \"eae\", \"vlw\", \"tmj\" ou \"flw\".",
         "**Fixar**: o alfinete no topo da conversa (ou na lista) leva a conversa ao grupo **Fixadas**, no alto da "
         "lista. Conversas fixadas não são apagadas pela retenção automática.",
         "**Rascunho**: o que você digitou e não enviou fica guardado por conversa, mesmo trocando de conversa ou "
@@ -598,7 +642,9 @@ def usando(d):
         "há escopo) e **Enviar outro arquivo**. A pergunta entra nas lacunas do painel de qualidade e, se houver webhook "
         "inscrito, dispara `question.unanswered`.")
     d.p("Quando os trechos respondem só parte da pergunta, o Nexo responde essa parte, com as citações, e diz em uma "
-        "frase o que não está nos documentos [[novo]].")
+        "frase o que não está nos documentos. Nas bases dos agentes, o \"não encontrei\" vem com os assuntos que a base "
+        "cobre e que mais se parecem com a pergunta (\"Posso ajudar com assuntos como: …\"), para a pessoa saber o que "
+        "perguntar.")
 
     d.secao("Chats com agentes", quebra=True)
     d.tela("tela-chats.png", "Chats com agentes lado a lado: cada coluna conversa com um agente diferente, que responde "
@@ -653,8 +699,8 @@ def usando(d):
         "ele atendia. Só quem criou o agente ou um administrador pode editá-lo ou excluí-lo.")
 
     d.secao("Bases de conhecimento", quebra=True)
-    d.tela("tela-bases.png", "Base de conhecimento aberta: o resumo na tampa preta, as abas Arquivos, Textos, Testar e "
-           "Integrar e a lista de arquivos.", altura_max_mm=112)
+    d.tela("tela-bases.png", "Base de conhecimento aberta: o cartão da Pasta do Nexo no alto, o resumo na tampa preta, "
+           "as abas Arquivos, Textos, Testar e Integrar e a área para arrastar arquivos.", altura_max_mm=112)
     d.p("A base de conhecimento é o \"RAG\" de cada agente: o conjunto de documentos, dados e arquivos de onde ele tira as "
         "respostas. A tela mostra todas as bases à esquerda e, à direita, a base escolhida, com o resumo na tampa preta "
         "(itens, prontos, trechos, páginas e agentes que usam a base) e quatro abas.")
@@ -694,6 +740,49 @@ def usando(d):
         "**Acervo geral:** a base padrão existe sempre, recebe os documentos antigos e os envios feitos pela tela "
         "Documentos sem base escolhida. Pode ser renomeada, mas não excluída.",
         "Uma base usada por algum agente não pode ser excluída; troque a base do agente antes.",
+    ])
+    d.sub("Arrastar arquivos para a janela [[novo]]")
+    d.p("Não precisa abrir a aba Arquivos: arraste um ou mais arquivos de qualquer pasta do Windows e solte em qualquer "
+        "tela do Nexo. Aparece o aviso **Solte os arquivos aqui** com o destino, e o Nexo envia cada arquivo para:")
+    d.lista([
+        "a base aberta, na tela Bases de conhecimento;",
+        "a base do agente da conversa, na tela Chats com agentes;",
+        "a base principal (o **Acervo geral**), em qualquer outra tela.",
+    ])
+    d.tela("tela-arrastar.png", "Arquivos arrastados sobre a janela: o aviso mostra para onde eles vão.",
+           altura_max_mm=95)
+    d.p("Arquivos repetidos na mesma base são ignorados, e formatos não aceitos ou grandes demais recebem um aviso. Em "
+        "poucos segundos o item fica Pronto e o agente já responde com ele.")
+    d.sub("Pasta do Nexo [[novo]]")
+    d.p("No aplicativo, o Nexo cria a pasta **Documentos\\Nexo** e a vigia o tempo todo. É o jeito mais simples de "
+        "alimentar os agentes: salve ou copie os arquivos ali, como em qualquer pasta, e eles entram sozinhos.")
+    d.tabela(["Na pasta", "No Nexo"], [
+        ("Arquivo solto em `Documentos\\Nexo`", "Entra na base **Meus documentos**, com o agente **Assistente Meus "
+         "documentos**"),
+        ("Subpasta, como `Documentos\\Nexo\\Financeiro`", "Vira a base **Financeiro**, com o agente **Assistente "
+         "Financeiro** criado na hora, pronto para conversar"),
+        ("Arquivo alterado e salvo de novo", "É reindexado; as respostas passam a usar a versão nova"),
+        ("Arquivo apagado ou tirado da pasta", "Sai da base e deixa de ser usado nas respostas"),
+        ("Arquivos temporários (`~$…`), ocultos ou que começam com `_` ou `.`", "Ignorados"),
+        ("Subpastas dentro de subpastas", "Ignoradas: só o primeiro nível de subpasta vira base"),
+    ], larguras=["45%", "55%"])
+    d.p("A pasta é lida a cada 10 segundos, e um arquivo só entra depois de 3 segundos sem mudar, para não pegar uma "
+        "cópia pela metade. Arquivos iguais (mesmo SHA-256) não são enviados de novo. O Nexo só retira das bases os "
+        "documentos que a própria pasta enviou: o que foi enviado pela tela nunca é apagado por ela. O cartão **Pasta do "
+        "Nexo**, no alto da tela Bases, mostra o caminho e tem **Abrir a pasta** e, para administradores, **Ler agora**. "
+        "Outra pasta pode ser escolhida em Ajustes › Indexação › Pasta do Nexo, ou com `NEXO_WATCH_DIR`; vazio desliga. "
+        "Ao trocar de pasta, o que a antiga já enviou continua nas bases.")
+    d.sub("Escrevendo documentos que o agente entende [[novo]]")
+    d.lista([
+        "**Um assunto por seção, com um título curto:** \"Segunda via\", \"Cancelamento\", \"Horário de "
+        "atendimento\". Cada seção vira trechos próprios, e a resposta não mistura assuntos.",
+        "**As palavras de quem pergunta:** se os clientes dizem \"boleto\" e o documento diz \"fatura\", escreva "
+        "\"fatura (boleto)\" uma vez. O dicionário de sinônimos ajuda, mas a palavra no texto é mais certeira.",
+        "**Valores, prazos e horários por extenso na frase:** \"A segunda via sai no aplicativo, sem custo, em até 5 "
+        "minutos\" responde melhor que uma tabela solta.",
+        "**Perguntas frequentes:** um título em forma de pergunta (\"Posso pagar com Pix?\") seguido da resposta é "
+        "reconhecido como seção.",
+        "**PDF digitalizado:** passe um OCR antes; o Nexo lê o texto do PDF, não a imagem.",
     ])
     d.tela("tela-base-testar.png", "Aba Testar: busca só na base, com os trechos e as notas que o agente receberia.",
            altura_max_mm=100)
@@ -751,7 +840,7 @@ def usando(d):
         "**Aguardando atendente:** quando o agente não encontra a resposta na base, ou quando o cliente pede \"atendente\" "
         "ou \"humano\", o contato ganha essa marca, o agente pausa nele e sai o evento `whatsapp.handoff`. Cumprimentos, "
         "agradecimentos e despedidas, como \"obrigado\" e \"tchau\", são respondidos pelo agente e não passam o contato "
-        "para a equipe [[novo]].",
+        "para a equipe.",
     ])
     d.sub("Respostas prontas")
     d.tela("tela-respostas-prontas.png", "Menu de respostas prontas aberto na caixa de resposta do WhatsApp.",
@@ -851,7 +940,7 @@ def usando(d):
     d.secao("Integrações", quebra=True)
     d.tela("tela-integracoes.png", "Integrações: os atalhos para cada seção, o widget para sites, a API compatível com "
            "OpenAI, as chaves de API, a pergunta direta e, para administradores, os webhooks.", altura_max_mm=112)
-    d.sub("Colocar um agente no site [[novo]]")
+    d.sub("Colocar um agente no site")
     d.passos([
         "Em **Integrações › Widget para sites**, clique em **Novo widget** (ou no ícone de globo no cartão do agente, em Agentes).",
         "Escolha o agente, informe os sites autorizados (um por linha, como `www.suaempresa.com.br` ou `*.suaempresa.com.br`), "
@@ -882,9 +971,9 @@ def usando(d):
         "**Monitoramento** traz a rota de métricas do Prometheus e o link da documentação interativa da API.")
 
     d.secao("Sistema e conta", quebra=True)
-    d.tela("tela-sistema.png", "Sistema e conta, aba Visão geral: os primeiros passos com o progresso, o pipeline de "
-           "respostas com os provedores em uso e o acervo na tampa preta.", altura_max_mm=150)
-    d.p("Para administradores, a Visão geral começa pelos **Primeiros passos** [[novo]]: senha trocada, inteligência "
+    d.tela("tela-sistema.png", "Sistema e conta, aba Visão geral: os primeiros passos com o progresso e, logo abaixo, "
+           "o painel Inteligência das respostas; mais abaixo ficam o pipeline de respostas e o acervo.", altura_max_mm=150)
+    d.p("Para administradores, a Visão geral começa pelos **Primeiros passos**: senha trocada, inteligência "
         "escolhida, conteúdo pronto numa base, um agente, a primeira pergunta respondida, um canal para o público "
         "(widget, WhatsApp ou chave de API) e backup ligado. Cada pendência tem o botão **Abrir**, e o mesmo progresso "
         "aparece no topo do menu até tudo ficar pronto.")
@@ -892,6 +981,25 @@ def usando(d):
         "**Atividades** e **Contas** aparecem só para administradores. O endereço guarda a aba (`/sistema?aba=ajustes`), "
         "e a paleta de comandos leva direto a cada uma. Na Visão geral, o pipeline de respostas aparece na ordem em que a "
         "pergunta passa por ele, com os parâmetros de busca, e a tampa preta resume o acervo.")
+    d.sub("Inteligência das respostas [[novo]]")
+    d.tela("tela-ia-local.png", "Painel Inteligência das respostas com a IA local pronta: o modelo em uso, o "
+           "recomendado para o computador e os modelos instalados.", altura_max_mm=70)
+    d.p("Logo abaixo dos primeiros passos, o painel **Inteligência das respostas** mostra quem escreve as respostas "
+        "agora, com uma bolinha verde quando a IA está pronta. Enquanto a IA local liga, instala ou baixa o modelo, ou "
+        "quando o Ollama falta, o mesmo aviso aparece no alto do menu, em qualquer tela: bolinha azul piscando com a "
+        "barra de progresso, ou âmbar quando as respostas saem direto dos documentos. Ele some quando a IA fica pronta.")
+    d.tabela(["Item", "O que mostra ou faz"], [
+        ("Modelo em uso", "O modelo local que está respondendo, ou \"Nenhum\" enquanto ele não fica pronto"),
+        ("Recomendado para este computador", "`qwen3.5:4b` ou `qwen3.5:2b`, pela memória e pelos núcleos"),
+        ("Modelos instalados", "Tudo o que o Ollama tem baixado"),
+        ("Cuidar da IA local sozinho", "Ligado: o Nexo liga o Ollama e baixa o modelo (`NEXO_LOCAL_AI_AUTO`)"),
+        ("**Instalar a IA local**", "Só sem o Ollama e para administradores: baixa o instalador oficial, confere a "
+         "assinatura e instala. Dá para continuar usando o Nexo enquanto isso"),
+        ("**Baixar …**", "Baixa o modelo recomendado quando o atual é outro ou deu erro"),
+        ("**Verificar de novo**", "Procura o Ollama e os modelos na hora"),
+    ], larguras=["34%", "66%"])
+    d.p("Com OpenAI, Groq ou outro serviço, o painel mostra o serviço em uso; no modo sem modelo, mostra que as "
+        "respostas saem dos documentos.")
     d.sub("Sua conta")
     d.lista([
         "**Nome**: cada pessoa troca o próprio nome de exibição (`PATCH /api/auth/me`). O nome de usuário não muda.",
@@ -915,7 +1023,7 @@ def usando(d):
            "conexão de cada grupo.", altura_max_mm=120)
     d.p("Muda o provedor de IA, as chaves e os parâmetros do pipeline e do acesso com o servidor no ar. Os campos e as "
         "regras estão na seção 3.8. **Salvar** só fica ativo quando algo mudou; um erro de validação aparece no próprio "
-        "campo, e cada grupo de provedor tem o seu botão de teste [[novo]].")
+        "campo, e cada grupo de provedor tem o seu botão de teste.")
     d.sub("Diagnóstico")
     d.tela("tela-diagnostico.png", "Aba Diagnóstico: o resumo na tampa preta e cada verificação com o que fazer.",
            altura_max_mm=110)
@@ -929,7 +1037,7 @@ def usando(d):
     d.tela("tela-manutencao.png", "Aba Manutenção: o backup automático com a frequência e os arquivos guardados, o backup "
            "manual, as conversas antigas e as ações sobre o acervo.", altura_max_mm=115)
     d.tabela(["Ação", "O que faz"], [
-        ("Backup automático [[novo]]", "Frequência (6, 12 ou 24 horas, toda semana ou desligado), quantos guardar, "
+        ("Backup automático", "Frequência (6, 12 ou 24 horas, toda semana ou desligado), quantos guardar, "
          "**Fazer um agora** e **Baixar** cada arquivo de `data/backups`"),
         ("Baixar backup", "Um .zip com o banco SQLite, as contas, os ajustes, o segredo das sessões e os arquivos enviados "
          "(seção 10.5)"),
@@ -1037,7 +1145,7 @@ curl -X POST http://127.0.0.1:8000/api/ask \\
   "answer": "A faixa de operação vai de 5 °C a 40 °C [1].",
   "answered": true,
   "grounded": null,
-  "model": "llama3.1",
+  "model": "ollama:qwen3.5:2b",
   "latency_ms": 2140,
   "conversation_id": null,
   "sources": [
@@ -1254,7 +1362,7 @@ data: {"question": {...}, "answer": {...}, "conversation": {...}}
 
 
 def widget_e_openai(d):
-    d.secao("Widget para sites", novo=True, quebra=True)
+    d.secao("Widget para sites", quebra=True)
     d.p("O widget coloca um botão de conversa no canto de qualquer site. O visitante pergunta e o agente responde só com a "
         "base dele, mostrando as fontes. Não precisa de conta, de iframe nem de biblioteca: é uma linha de código.")
     d.codigo('''
@@ -1287,7 +1395,7 @@ def widget_e_openai(d):
            "imitar o cabeçalho Origin. Por isso o limite por visitante e por widget vale sempre, e o agente só responde "
            "com a base dele.")
 
-    d.secao("API compatível com OpenAI", novo=True, quebra=True)
+    d.secao("API compatível com OpenAI", quebra=True)
     d.p("As rotas `/v1/models` e `/v1/chat/completions` seguem o formato da API da OpenAI. Qualquer ferramenta que aceita "
         "um \"Base URL\" da OpenAI passa a usar os agentes do Nexo: n8n, Make, Typebot, Flowise, Dify, Open WebUI, "
         "LibreChat, LangChain e os SDKs oficiais. Cada agente vira um modelo, com o nome em minúsculas e hífens "
@@ -1450,17 +1558,21 @@ flowchart LR
   API --> J[{no("Fila de indexação", "nexo/jobs.py")}]
   API --> WH[{no("Webhooks", "nexo/webhooks.py")}]
   API --> MG[{no("Migração", "nexo/migrations.py")}]
+  PA[{no("Pasta do Nexo", "nexo/watch.py · Documentos/Nexo")}] --> J
+  R --> LG[{no("Linguagem", "nexo/rag/language.py · gíria, erro, sinônimos")}]
+  R --> LX[{no("Busca por palavras", "nexo/rag/lexical.py · BM25 em memória")}]
   R --> E[{no("Embeddings", "HuggingFace, OpenAI ou Ollama")}]
   R --> RR[{no("Reranker", "HuggingFace ou Cohere")}]
-  R --> L[{no("Modelo de linguagem", "Ollama, OpenAI ou compatíveis")}]
+  R --> IA[{no("IA local automática", "nexo/rag/local_ai.py · liga, escolhe e baixa")}]
+  IA --> L[{no("Modelo de linguagem", "Ollama (Qwen), OpenAI ou compatíveis")}]
   R --> V[{no("Banco vetorial", "ChromaDB ou Qdrant")}]
   MG --> DB[{no("Banco relacional", "SQLite, PostgreSQL, MySQL, SQL Server")}]
   class API escuro
-  class N,S,X,Z,U,R,K,WA,J,WH,MG claro
+  class N,S,X,Z,U,R,K,WA,J,WH,MG,PA,LG,LX,IA claro
   class E,RR,L,V,DB cinza
 {ESTILO_FLUXO}
 """, f"Componentes do Nexo {VERSAO[:3]}. O WhatsApp entra pelo webhook público e sai pelo provedor configurado em "
-     "cada conexão.", altura_max_mm=125)
+     "cada conexão; a Pasta do Nexo alimenta a mesma fila de indexação dos envios pela tela.", altura_max_mm=135)
 
     d.secao("Módulos do código")
     d.tabela(["Arquivo", "Responsabilidade"], [
@@ -1468,18 +1580,18 @@ flowchart LR
         ("`nexo/db.py`", "Modelos SQLAlchemy das tabelas, criação automática e sessões"),
         ("`nexo/migrations.py`", "Migração automática: bancos da 2.0 (base padrão e única de sha256 por base) e, desde a "
          "2.3, qualquer coluna nova que falte"),
-        ("`nexo/runtime.py`", "Ajustes pela tela: provedores, escolhas, endereços e chaves [[novo]], validação, gravação em "
+        ("`nexo/runtime.py`", "Ajustes pela tela: provedores, escolhas, endereços e chaves, validação, gravação em "
          "data/ajustes.json e data/segredos.json e aplicação sobre o .env"),
-        ("`nexo/onboarding.py` [[novo]]", "Estado do assistente de configuração (data/instalacao.json) e a lista de primeiros passos"),
+        ("`nexo/onboarding.py`", "Estado do assistente de configuração (data/instalacao.json) e a lista de primeiros passos"),
         ("`nexo/maintenance.py`", "Diagnóstico, ações de manutenção, retenção automática, backup automático com rotação "
-         "[[novo]], troca segura de embeddings (data/vetores.json) [[novo]], backup e restauração"),
+         ", troca segura de embeddings (data/vetores.json), backup e restauração"),
         ("`nexo/audit.py`", "Registro de atividades com a conta, a ação, o alvo, os detalhes e o IP"),
         ("`nexo/links.py`", "Download de links com bloqueio da rede interna, checagem de cada redirecionamento e limite de tamanho"),
         ("`nexo/sample.py`", "Criação da Base de teste e do Agente de teste a partir de exemplos/base-de-teste"),
-        ("`nexo/desktop.py` [[novo]]", "Aplicativo: pasta de dados, instância única, porta livre, servidor interno, janela "
+        ("`nexo/desktop.py`", "Aplicativo: pasta de dados, instância única, porta livre, servidor interno, janela "
          "WebView2, abertura de arquivos, restauração, primeira abertura configurada e a verificação do pacote"),
-        ("`nexo/cli.py`", "Linha de comando `python -m nexo`: abre o aplicativo [[novo]], configurar, senha, verificar "
-         "[[novo]], diagnostico, backup, restaurar, reindexar, base-de-teste, contas e versao"),
+        ("`nexo/cli.py`", "Linha de comando `python -m nexo`: abre o aplicativo, configurar, senha, verificar "
+         ", diagnostico, backup, restaurar, reindexar, base-de-teste, contas e versao"),
         ("`nexo/logs.py` / `nexo/context.py`", "Registros em texto ou JSON com o id do pedido, a conta e o IP"),
         ("`nexo/knowledge.py`", "Leitura de DOCX, ODT, EPUB, PPTX, XLSX, TXT, MD, CSV, JSON, HTML e textos em partes para "
          "indexar, com o limite de 50 MB por item dos pacotes zip"),
@@ -1492,23 +1604,34 @@ flowchart LR
          "a permissão e a validade da chave e o limite de perguntas"),
         ("`nexo/jobs.py`", "Fila de indexação em uma thread, retomada de pendências e eventos document.*"),
         ("`nexo/webhooks.py`", "Seleciona os webhooks do evento, assina com HMAC e entrega em segundo plano, com até 3 tentativas"),
-        ("`nexo/rag/engine.py`", "Divisão em trechos, indexação, busca, reranking, prompt do agente e resposta, inteira "
-         "ou em pedaços para o streaming"),
-        ("`nexo/rag/providers.py`", "Fábrica de LLM (inclusive o compatível com OpenAI [[novo]]), embeddings, banco "
+        ("`nexo/rag/engine.py`", "Divisão em trechos por seção, indexação, busca híbrida com fusão, cobertura da pergunta, "
+         "reranking, contexto enxuto, prompt do agente, resposta extrativa, cache e resposta inteira ou em pedaços para o "
+         "streaming"),
+        ("`nexo/rag/language.py`", "Português do dia a dia: acentos, letras repetidas, risadas, gírias e abreviações, "
+         "expressões, números por extenso, radicais (Snowball), sinônimos do atendimento, pesos das palavras, seções e "
+         "cobertura"),
+        ("`nexo/rag/lexical.py`", "Índice de palavras em memória (BM25), refeito do banco vetorial ao abrir: busca, "
+         "vocabulário, correção de erros de digitação e assuntos da base"),
+        ("`nexo/rag/local_ai.py`", "IA local automática: encontra e liga o Ollama, escolhe o modelo pelo computador, baixa "
+         "com progresso, instala o Ollama e troca de modelo depois de falhas"),
+        ("`nexo/rag/providers.py`", "Fábrica de LLM (inclusive o compatível com OpenAI e a IA local), embeddings, banco "
          "vetorial e reranker, e o teste de conexão de cada um"),
+        ("`nexo/watch.py`", "Pasta do Nexo: vigia `Documentos\\Nexo`, cria bases e assistentes pelas subpastas e envia, "
+         "atualiza e retira os arquivos"),
         ("`nexo/api/routes.py`", "Rotas REST de autenticação, sessões, documentos e ações em lote, conversas, streaming, "
          "Refazer, busca, métricas e CSV, chaves, webhooks, contas e sistema"),
         ("`nexo/api/agents.py`", "Rotas de bases de conhecimento, textos, formatos e agentes"),
         ("`nexo/api/whatsapp.py`", "Rotas das conexões, do webhook público, dos contatos, das mensagens e das respostas "
          "prontas do WhatsApp"),
         ("`nexo/api/system.py`", "Rotas de ajustes, teste dos provedores, assistente, diagnóstico, manutenção, backups "
-         "automáticos, atividades e métricas do Prometheus"),
-        ("`nexo/api/widgets.py` [[novo]]", "Cadastro dos widgets, rotas públicas com sites autorizados e limite por "
+         "automáticos, atividades, métricas do Prometheus, IA local e Pasta do Nexo"),
+        ("`nexo/api/widgets.py`", "Cadastro dos widgets, rotas públicas com sites autorizados e limite por "
          "visitante, e o arquivo widget.js"),
-        ("`nexo/api/openai_compat.py` [[novo]]", "Rotas /v1/models e /v1/chat/completions, com streaming e erros no formato da OpenAI"),
-        ("`nexo/static/widget.js` [[novo]]", "O widget para sites, em JavaScript puro e Shadow DOM, sem dependências"),
+        ("`nexo/api/openai_compat.py`", "Rotas /v1/models e /v1/chat/completions, com streaming e erros no formato da OpenAI"),
+        ("`nexo/static/widget.js`", "O widget para sites, em JavaScript puro e Shadow DOM, sem dependências"),
         ("`frontend/src`", "Interface React: páginas (Agents, Chats, Bases, WhatsApp e as da 2.0), componentes (Tutorial, "
-         "paleta, trechos), cliente da API com leitura do streaming e temas"),
+         "paleta, trechos, painel da IA local, cartão da Pasta do Nexo, arrastar e soltar em qualquer tela), cliente da API "
+         "com leitura do streaming e temas"),
     ], larguras=["27%", "73%"])
 
     d.secao("Indexação de um item")
@@ -1517,52 +1640,129 @@ flowchart LR
         "pacotes zip e o SHA-256 dentro da base; grava o arquivo em `data/uploads/<id>.<extensão>` e a linha em "
         "`nx_document` como PENDING.",
         "A fila lê o texto (pypdf para PDF, `nexo/knowledge.py` para os demais formatos e para os textos) em páginas ou partes.",
-        "O SentenceSplitter do LlamaIndex divide em trechos de `NEXO_CHUNK_SIZE` tokens com sobreposição. Cada trecho "
-        "guarda `source_id`, `title`, `filename`, `page` e `chunk_index`.",
+        "Cada página ou parte é dividida pelas seções do texto: títulos em Markdown, numerados (\"4. Cancelamento\"), em "
+        "maiúsculas ou linhas curtas seguidas de um parágrafo. Cada seção vira trechos próprios.",
+        "O SentenceSplitter do LlamaIndex divide cada seção em trechos de `NEXO_CHUNK_SIZE` tokens (300) com sobreposição "
+        "(40). Cada trecho guarda `source_id`, `title`, `filename`, `page`, `chunk_index` e `section`.",
+        "Os trechos vão para o banco vetorial e para o índice de palavras em memória, e o cache de respostas é limpo.",
         "Reindexar apaga os vetores antigos antes de gravar os novos. Ao terminar, a fila dispara `document.ready` ou "
         "`document.failed`.",
+        "Ao abrir, documentos indexados por uma versão anterior (outro tamanho de trecho ou outro formato de índice) são "
+        "reindexados em segundo plano e continuam respondendo enquanto isso.",
     ])
 
     d.secao("Respondendo uma pergunta", quebra=True)
     d.diagrama(f"""
 flowchart TB
-  P[{no("Pergunta", "conversa geral, /api/ask, agente ou Refazer")}] --> T[{no("Conversa? oi, obrigado, o que você faz", "sim: resposta na hora, sem busca")}]
-  T --> H[{no("Pergunta encadeada? junta a anterior na busca", "NEXO_HISTORY_TURNS · sem chamada ao modelo")}]
-  H --> B[{no("Busca vetorial no escopo da conversa", "NEXO_TOP_K candidatos · status searching")}]
-  B --> C1[{no("Corte 1 · similaridade mínima", "NEXO_MIN_SIMILARITY · nenhum trecho passa: resposta padrão")}]
-  C1 --> R[{no("Reranking com cross-encoder", "notas de 0 a 1 · HuggingFace ou Cohere")}]
-  R --> C2[{no("Corte 2 · nota mínima do reranker", "NEXO_MIN_RERANK_SCORE · perto do corte: 2 melhores · longe: resposta padrão")}]
-  C2 --> L[{no("LLM com regras fixas e citações [n]", "só os trechos úteis · status writing · eventos delta")}]
-  L --> V[{no("Verificação de fidelidade (opcional)", "NEXO_VERIFY_ANSWERS")}]
-  V --> F[{no("Resposta + fontes com página", "gravada no fim · evento done")}]
-  class C1,C2 escuro
-  class P,T,H,B,R,L,V,F claro
+  P[{no("Pergunta", "conversa geral, /api/ask, agente, widget, WhatsApp ou Refazer")}] --> T[{no("Conversa? oi, vlw, o que você faz", "sim: resposta na hora, sem busca")}]
+  T --> U[{no("Entender a pergunta", "gíria, abreviação, erro de digitação, sinônimos e pesos")}]
+  U --> H[{no("Pergunta encadeada? junta o assunto anterior", "peso 0,5 · sem chamada ao modelo")}]
+  H --> CA[{no("Cache", "mesma pergunta, mesma base e mesmo modelo: volta na hora")}]
+  CA --> B[{no("Busca híbrida", "por significado (NEXO_TOP_K) + por palavras BM25 (NEXO_TOP_K) · fusão RRF")}]
+  B --> R[{no("Reranking dos 10 primeiros", "cross-encoder · notas de 0 a 1")}]
+  R --> C[{no("Corte · nota do reranker ou cobertura da pergunta", "forte: segue · fraco: 2 melhores · nada: “não encontrei” com assuntos")}]
+  C --> L[{no("LLM com regras fixas e citações [n]", "contexto enxuto · status writing · eventos delta")}]
+  L -. erro, demora ou sem modelo .-> X[{no("Resposta extrativa", "as frases dos trechos que respondem, com [n]")}]
+  L --> F[{no("Resposta + fontes com página", "gravada no fim · evento done · guardada no cache")}]
+  X --> F
+  class U,B,C escuro
+  class P,T,H,CA,R,L,F claro
+  class X cinza
 {ESTILO_FLUXO}
-""", "Os dois cortes de relevância, em destaque, decidem se o modelo de linguagem é chamado. A busca nos trechos para "
-     "no reranking e devolve os candidatos sem passar pelo modelo.", altura_max_mm=175)
-    d.p("Quando nenhum trecho passa pelos cortes nem chega perto deles, o modelo de linguagem não é chamado: a resposta "
-        "padrão \"Não encontrei essa informação nos documentos selecionados.\" é gravada com `answered = false`, os "
-        "webhooks ativos recebem `question.unanswered` e a pergunta entra nas lacunas do painel. Numa conversa geral, o "
-        "escopo é a lista de documentos escolhida (ou todo o acervo pronto); numa conversa com agente, é a base dele, como "
-        "mostra a seção seguinte.")
-    d.p("**Notas do reranker [[novo]].** O cross-encoder padrão devolve notas sem escala; o Nexo as converte para a faixa "
-        "de 0 a 1 (sigmoide), a mesma do corte e das barras dos trechos. Depois do corte, só seguem os trechos com ao "
-        "menos um quinto da nota do melhor, até `NEXO_TOP_N`: o prompt fica menor e mais preciso. Se nenhum trecho passa "
-        "do corte, mas o melhor tem ao menos um décimo dele, os 2 melhores vão ao modelo, que responde ou diz que não "
-        "encontrou.")
-    d.p("**Perguntas encadeadas [[novo]].** Quando a pergunta depende da anterior (começa com \"e\" ou \"mas\", tem "
-        "\"isso\", \"ele\" ou \"dela\", ou tem até duas palavras de conteúdo), a busca usa a pergunta anterior junto, e "
-        "o prompt traz as últimas `NEXO_HISTORY_TURNS` trocas, resumidas e sem as citações antigas. Não há chamada extra "
-        "ao modelo para reescrever a pergunta. Perguntas completas seguem sozinhas.")
+""", "Em destaque, as etapas que decidem se a resposta sai: entender a pergunta, achar os trechos pelos dois caminhos "
+     "e conferir se eles cobrem a pergunta.", altura_max_mm=180)
+    d.p("Quando nenhum trecho passa pelo corte, o modelo de linguagem não é chamado: a resposta padrão \"Não encontrei "
+        "essa informação nos documentos selecionados.\" é gravada com `answered = false`, os webhooks ativos recebem "
+        "`question.unanswered` e a pergunta entra nas lacunas do painel. Numa conversa geral, o escopo é a lista de "
+        "documentos escolhida (ou todo o acervo pronto); numa conversa com agente, é a base dele.")
+    d.p("**Busca híbrida.** A busca por significado (embeddings) acha trechos com outras palavras e o mesmo sentido; a "
+        "busca por palavras (BM25) acha o termo exato, nomes, números e siglas que os embeddings pequenos confundem. As "
+        "duas listas são somadas por Reciprocal Rank Fusion (k = 60): cada trecho ganha 1 / (60 + posição) em cada lista. "
+        "Um trecho achado só pelas palavras recebe a similaridade calculada com o vetor guardado.")
+    d.p("**Cobertura da pergunta.** Para cada trecho, o Nexo mede quanto das palavras importantes da pergunta ele "
+        "contém, pesando pelo IDF (palavras raras pesam mais). A palavra exata ou da mesma família conta inteira; um "
+        "sinônimo do dicionário conta 70%; números contam como bônus. Um trecho com nota do reranker acima de "
+        "`NEXO_MIN_RERANK_SCORE` ou cobertura de 55% é forte; entre 30% e 55%, fraco. Isso evita recusar uma pergunta "
+        "escrita de um jeito que o reranker não reconhece, e evita responder com um trecho que só fala de outro assunto.")
+    d.p("**Notas do reranker.** O cross-encoder padrão devolve notas sem escala; o Nexo as converte para a faixa de 0 a 1 "
+        "(sigmoide), a mesma do corte e das barras dos trechos. Seguem os trechos com ao menos um quinto da nota do "
+        "melhor ou 60% da melhor cobertura, até `NEXO_TOP_N`. Só com trechos fracos, os 2 melhores vão ao modelo, que "
+        "responde ou diz que não encontrou; sem modelo, a resposta é \"não encontrei\".")
+    d.p("**Contexto enxuto.** Cada trecho entra no prompt com até 1.000 caracteres, resumido nas frases que tocam a "
+        "pergunta e nas vizinhas, e o contexto inteiro fica em até 2.600 caracteres. Modelos pequenos respondem melhor e "
+        "mais rápido com menos texto.")
+    d.p("**Perguntas encadeadas.** Quando a pergunta depende da anterior (começa com \"e\" ou \"mas\", tem "
+        "\"isso\", \"ele\" ou \"dela\", ou tem até duas palavras de conteúdo), as palavras da pergunta anterior entram "
+        "na busca com metade do peso, e o prompt traz as últimas `NEXO_HISTORY_TURNS` trocas, resumidas e sem as "
+        "citações antigas. Não há chamada extra ao modelo para reescrever a pergunta.")
+    d.p("**Resposta extrativa.** Sem modelo, ou quando o modelo dá erro, passa do tempo limite ou devolve vazio, o Nexo "
+        "escolhe até 3 frases dos trechos, pelas palavras da pergunta, pelo tipo de pergunta (valor, prazo, como fazer, "
+        "comparação) e pela frase vizinha quando ela completa a resposta, e cita cada uma com [n]. A resposta nunca fica "
+        "em branco.")
+    d.p("**Cache.** Perguntas iguais (depois de entendidas), no mesmo escopo, com o mesmo agente e o mesmo modelo, voltam "
+        "da memória por 30 minutos, até 256 respostas. Enviar, reindexar ou retirar um documento limpa o cache; "
+        "**Refazer** e perguntas encadeadas não usam o cache.")
     d.p("**Resposta e recusa.** O modelo responde a parte que os trechos cobrem e diz o que faltou. Só uma resposta que é "
         "basicamente a frase padrão de quando não encontra vira `answered = false`; uma resposta parcial com citações é "
         "mantida com as fontes.")
     d.p("**Streaming.** Na rota `/messages/stream`, o mesmo caminho avisa `status` `searching` antes da busca e `writing` "
-        "quando o modelo começa, manda o texto em eventos `delta` e só grava a troca no fim, no evento `done`. Se a "
-        "conexão cair ou o usuário clicar em Parar, nada é gravado.")
+        "quando o modelo começa, manda o texto em eventos `delta` e só grava a troca no fim, no evento `done`. Se o "
+        "modelo falhar antes de escrever, a resposta extrativa é enviada no lugar. Se a conexão cair ou o usuário clicar "
+        "em Parar, nada é gravado.")
     d.p("**Refazer.** `POST /api/messages/{id}/regenerate` roda o pipeline de novo com a pergunta original e só o "
-        "histórico anterior a ela, e substitui a resposta no mesmo lugar da conversa: o texto, as fontes em "
+        "histórico anterior a ela, sem cache, e substitui a resposta no mesmo lugar da conversa: o texto, as fontes em "
         "`nx_message_source` e a avaliação anterior, que é apagada.")
+
+    d.secao("Como o Nexo entende a pergunta", novo=True)
+    d.p("Pessoas comuns não escrevem como o documento. Antes da busca, `nexo/rag/language.py` transforma a pergunta numa "
+        "lista de termos com peso, sem chamar nenhum modelo, em menos de um milissegundo:")
+    d.tabela(["Etapa", "Exemplo", "Resultado"], [
+        ("Acentos, maiúsculas e letras repetidas", "\"minha net ta LENTAAA\"", "minha internet ta lenta"),
+        ("Risadas e saudações no começo", "\"oi kkkk boa tarde, qual o horario\"", "qual o horario"),
+        ("Gírias e abreviações", "\"vc\", \"qto\", \"pq\", \"net\", \"zap\", \"msg\", \"hj\"",
+         "voce, quanto, porque, internet, whatsapp, mensagem, hoje"),
+        ("Expressões do dia a dia", "\"2 via\", \"fim de semana\", \"dinheiro de volta\", \"quanto sai\", "
+         "\"não funciona\"", "segunda via, sabado domingo, reembolso, quanto custa, defeito"),
+        ("Números por extenso e valores", "\"três meses\", \"R$ 50\"", "3 meses, reais 50"),
+        ("Erros de digitação", "\"mensalidadi\", \"multta\", \"reembolço\"", "corrigidos só para palavras que "
+         "existem na base, pela distância de edição e pelo som"),
+        ("Famílias de palavras", "\"cancelar\", \"cancelamento\", \"cancelado\"", "mesmo radical (Snowball "
+         "português)"),
+        ("Sinônimos do atendimento", "\"pagar\" · \"chefe\" · \"devolver\"", "também buscam boleto e fatura · "
+         "gestor e supervisor · reembolso e estorno, com peso 0,45"),
+        ("Pesos", "\"quanto custa a mensalidade, me fala ai\"", "mensalidade pesa 1; custa, 0,5; o resto é "
+         "ignorado"),
+    ], larguras=["30%", "34%", "36%"])
+    d.p("As palavras de enquadramento (custo, valor, preço, tempo, prazo) pesam metade quando a pergunta tem outro "
+        "assunto, e verbos genéricos (fazer, ter, saber, pedir, mexer) quase não pesam. Assim, \"como pedir reembolso\" "
+        "busca reembolso, e não qualquer coisa que se peça. O dicionário de sinônimos cobre atendimento, cobrança, "
+        "internet, escola, RH, saúde e condomínio, e vale para qualquer base; o vocabulário da própria base decide para "
+        "onde os erros de digitação são corrigidos.")
+    d.nota("Medido:", "na bateria de 139 perguntas de `exemplos/avaliacao` (seção 10.3), escritas com gíria, erro e sem as "
+           "palavras dos documentos, o Nexo acerta 96% só com a busca e a resposta extrativa, em cerca de 9 ms por "
+           "pergunta. O motor da 3.0, no mesmo modo e com as mesmas perguntas, acertava 32%.")
+
+    d.secao("IA local automática", novo=True)
+    d.p("Com o provedor **Automática** (`auto`), ou com o Ollama e o modelo `auto`, quem escreve as respostas é um modelo "
+        "local escolhido pelo Nexo. `nexo/rag/local_ai.py` cuida do Ollama a partir da abertura e confere de novo a "
+        "cada 30 segundos enquanto houver perguntas:")
+    d.tabela(["Estado", "O que significa", "O que o Nexo faz"], [
+        ("verificando", "Abriu agora ou um modelo falhou", "Procura o Ollama em `NEXO_OLLAMA_URL` e lista os modelos"),
+        ("iniciando", "O Ollama está instalado, mas desligado", "Roda `ollama serve` em segundo plano, sem janela, no "
+         "máximo a cada 2 minutos e só para endereços locais"),
+        ("baixando", "Nenhum modelo leve conhecido está instalado", "Baixa `qwen3.5:4b` (16 GB e 8 núcleos) ou "
+         "`qwen3.5:2b`; se falhar, `qwen2.5:3b` ou `qwen2.5:1.5b`, com o progresso na tela"),
+        ("pronto", "Um modelo está respondendo", "Usa o modelo preferido entre os instalados"),
+        ("sem_ollama", "O Ollama não está instalado", "Responde com as frases dos documentos e mostra **Instalar a IA "
+         "local** para o administrador"),
+        ("instalando", "O administrador pediu a instalação", "Baixa o `OllamaSetup.exe` oficial, confere a assinatura "
+         "digital da Ollama e instala em modo silencioso"),
+        ("erro", "O Ollama não respondeu como esperado", "Mostra o motivo e continua respondendo pelos documentos"),
+    ], larguras=["16%", "34%", "50%"])
+    d.p("Um modelo que falha duas vezes seguidas é deixado de lado e o próximo da lista assume. O modelo roda sem a etapa "
+        "de “pensar”, com contexto de 4.096 tokens e até 512 tokens por resposta, e fica carregado por "
+        "`NEXO_OLLAMA_KEEP_ALIVE`. `NEXO_LOCAL_AI_AUTO=false` desliga o ligar e o baixar automáticos: o Nexo usa só o "
+        "que já estiver instalado.")
 
     d.secao("Como o agente responde")
     d.diagrama(f"""
@@ -1570,9 +1770,9 @@ flowchart TB
   P[{no("Pergunta ao agente", "chat, /api/ask com bot_id ou WhatsApp")}] --> C{{"<b>Conversa?</b>"}}
   C -- sim --> S[{no("Saudação do agente, agradecimento ou perguntas sugeridas", "sem busca e sem modelo")}]
   C -- não --> E[{no("Escopo = documentos prontos da base do agente", "filtro source_id IN (…) no banco vetorial")}]
-  E --> B[{no("Busca, corte 1, reranking e corte 2", "NEXO_TOP_K · NEXO_MIN_SIMILARITY · NEXO_MIN_RERANK_SCORE")}]
+  E --> B[{no("Entender, busca híbrida, reranking e corte", "NEXO_TOP_K · NEXO_MIN_RERANK_SCORE · cobertura")}]
   B --> PR[{no("Prompt: regras fixas + instruções do agente + trechos numerados", "nome e tom vêm das instruções; as regras prevalecem")}]
-  B -. sem trechos ou sem base .-> N[{no("Frase “quando não souber” do agente", "answered = false")}]
+  B -. sem trechos ou sem base .-> N[{no("Frase “quando não souber” do agente", "ou “não encontrei” com os assuntos da base · answered = false")}]
   class C escuro
   class P,E,B,PR claro
   class S,N cinza
@@ -1584,11 +1784,17 @@ flowchart TB
 
     d.secao("Como as alucinações são reduzidas")
     d.tabela(["Mecanismo", "Efeito"], [
-        ("Cortes de similaridade e de reranking", "Trechos fracos são descartados; os que ficam perto do corte vão ao "
-         "modelo, que decide. Sem trechos, o LLM não é chamado"),
+        ("Corte por reranking e por cobertura", "Trechos que não cobrem a pergunta são descartados; os que ficam perto "
+         "do corte vão ao modelo, que decide. Sem trechos, o LLM não é chamado"),
+        ("Busca por palavras", "Valores, prazos, nomes e siglas aparecem no trecho certo mesmo quando os embeddings "
+         "confundem assuntos parecidos"),
+        ("Contexto enxuto", "Só as frases que tocam a pergunta chegam ao modelo, o que reduz a mistura de assuntos"),
+        ("Resposta extrativa", "Sem modelo ou com falha, a resposta é feita com as frases dos documentos, sem texto "
+         "gerado"),
         ("Reranking com cross-encoder", "Reordena os candidatos por relevância real, com notas de 0 a 1"),
-        ("Regras fixas no prompt", "Só os trechos, sem inventar valores, prazos, nomes ou passos; respostas parciais dizem o "
-         "que faltou; citação [n] obrigatória; as instruções do agente não podem mudar essas regras"),
+        ("Regras fixas no prompt", "Só os trechos, sem inventar valores, prazos, nomes ou passos; entender gíria e erro "
+         "sem corrigir a pessoa; respostas parciais dizem o que faltou; assunto fora dos documentos recebe a frase padrão; "
+         "citação [n] obrigatória; as instruções do agente não podem mudar essas regras"),
         ("Base por agente", "Cada agente só enxerga os documentos da própria base, o que evita misturar assuntos"),
         ("Temperatura 0,1", "Respostas estáveis e próximas do texto"),
         ("Verificação de fidelidade", "Opcional: confere se a resposta é sustentada pelos trechos"),
@@ -1619,20 +1825,26 @@ flowchart TB
         "Cabeçalhos `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` e `Permissions-Policy` em todas as "
         "respostas; a API não é guardada em cache.",
         "Cada resposta leva `X-Request-ID`. Um id válido vindo do cliente ou do proxy é reaproveitado; sem ele, o Nexo gera um.",
-        "Troca obrigatória da senha padrão do admin antes de liberar a sessão (403 `PASSWORD_CHANGE_REQUIRED`) [[novo]].",
+        "Troca obrigatória da senha padrão do admin antes de liberar a sessão (403 `PASSWORD_CHANGE_REQUIRED`).",
         "Chaves dos provedores em `data/segredos.json`, com permissão só para o dono do arquivo, nunca devolvidas pela API "
-        "e registradas no histórico só como \"(alterada)\" [[novo]].",
+        "e registradas no histórico só como \"(alterada)\".",
         "Widget com chave pública própria, sites autorizados, limite por visitante e por widget, corpo limitado a 32 KB e "
-        "texto sempre tratado como texto no navegador [[novo]].",
+        "texto sempre tratado como texto no navegador.",
         "Rotas `/v1` com a mesma autenticação, permissão e limite de perguntas das demais.",
         "Painel entregue só para a janela do aplicativo, por um cookie `HttpOnly` e `SameSite=Strict` com uma chave "
-        "aleatória gerada a cada abertura e comparada em tempo constante [[novo]].",
+        "aleatória gerada a cada abertura e comparada em tempo constante.",
         "Ponte da janela restrita: abrir documento só por id válido e com a sessão do usuário (a API confere a "
         "permissão), nomes de arquivo saneados e só nos formatos aceitos, restauração só para administradores e "
-        "páginas internas de uma lista fixa [[novo]].",
+        "páginas internas de uma lista fixa.",
+        "IA local: o Nexo só liga o Ollama e baixa modelos num endereço local; as chamadas ao Ollama não passam por "
+        "proxy; nomes de modelo validados; baixar e instalar só para administradores, com registro de atividades.",
+        "Instalação do Ollama só a partir do endereço oficial e só se a assinatura digital (Authenticode) for válida e "
+        "da Ollama; o instalador baixado é apagado depois.",
+        "Pasta do Nexo: lê só os formatos aceitos, até dois níveis de subpasta, ignora arquivos temporários e ocultos, "
+        "não segue atalhos para fora da pasta e só retira do Nexo os documentos que ela mesma enviou.",
     ])
 
-    d.secao("Aplicativo para Windows", novo=True)
+    d.secao("Aplicativo para Windows")
     d.diagrama(f"""
 flowchart LR
   I[{no("Nexo.exe", "PyInstaller · instância única")}] --> W[{no("Janela", "pywebview + WebView2")}]
@@ -1655,6 +1867,8 @@ flowchart LR
         ("Restauração pendente", "Se houver um backup escolhido em Restaurar backup, ele é aplicado antes de tudo"),
         ("Primeira abertura", "Sem `instalacao.json`, cria a Base de teste e o Agente de teste na fila e conclui o assistente"),
         ("Servidor interno", "Escolhe uma porta livre a partir de `NEXO_PORT`, gera a chave da janela e sobe o FastAPI"),
+        ("Em segundo plano", "Reindexa documentos de versões anteriores, prepara a IA local (liga o Ollama e baixa o "
+         "modelo, se preciso) e começa a vigiar a Pasta do Nexo"),
         ("Janela", "Abre centralizada no monitor, no tamanho que cabe na área útil, com a barra de título no tema "
          "escolhido; entra por `/janela?chave=…`, recebe o cookie e carrega o painel com zoom de 75%"),
         ("Fechamento", "Com documentos na fila, pede confirmação; para o servidor, encerra a fila e limpa os arquivos "
@@ -1671,10 +1885,14 @@ def banco_de_dados(d):
         ("Banco relacional", "`data/nexo.db`", "Bases, documentos, agentes, conversas, mensagens, fontes, avaliações, "
          "chaves, webhooks, WhatsApp, respostas prontas e o registro de atividades"),
         ("Ajustes", "`data/ajustes.json`", "Valores alterados pela tela Ajustes, por cima do .env"),
-        ("Chaves dos provedores [[novo]]", "`data/segredos.json`", "Chaves da OpenAI, do serviço compatível e da Cohere salvas pela tela"),
-        ("Assistente [[novo]]", "`data/instalacao.json`", "Quando e por quem o assistente de configuração foi concluído"),
-        ("Espaço vetorial [[novo]]", "`data/vetores.json`", "Qual modelo de embeddings gerou os vetores atuais"),
-        ("Backups automáticos [[novo]]", "`data/backups/nexo-auto-*.zip`", "As cópias periódicas, das mais novas às mais antigas"),
+        ("Chaves dos provedores", "`data/segredos.json`", "Chaves da OpenAI, do serviço compatível e da Cohere salvas pela tela"),
+        ("Assistente", "`data/instalacao.json`", "Quando e por quem o assistente de configuração foi concluído"),
+        ("Espaço vetorial", "`data/vetores.json`", "Qual modelo de embeddings gerou os vetores atuais"),
+        ("Pasta do Nexo", "`data/pasta.json`", "Caminho vigiado e, para cada arquivo, o documento criado, a data de "
+         "alteração e o tamanho"),
+        ("Índice de palavras", "memória", "BM25 dos trechos, refeito a partir do banco vetorial a cada abertura; não "
+         "ocupa disco"),
+        ("Backups automáticos", "`data/backups/nexo-auto-*.zip`", "As cópias periódicas, das mais novas às mais antigas"),
         ("Banco vetorial", "`data/chroma/` ou `data/qdrant/`", "Trechos, embeddings e metadados de origem"),
         ("Arquivos", "`data/uploads/<id>.<extensão>`", "Arquivos originais enviados às bases"),
         ("Contas", "`data/usuarios.json`", "Usuários, perfis, hashes de senha, versão da sessão e tutorial visto"),
@@ -1710,6 +1928,7 @@ def banco_de_dados(d):
         ("`metadata.source_id`", "nx_document.id de origem; usado nos filtros de escopo, no filtro da base de cada agente e na exclusão"),
         ("`metadata.title` / `filename` / `page` / `chunk_index`", "Título, nome do arquivo, página ou parte (a partir de 1) "
          "e posição do trecho"),
+        ("`metadata.section`", "Título da seção de onde o trecho veio, quando o texto tem títulos"),
     ], larguras=["36%", "64%"])
 
     d.secao("Arquivo de usuários")
@@ -1736,10 +1955,14 @@ def banco_de_dados(d):
         "base \"Acervo geral\" e liga a ela todos os documentos existentes. No SQLite, a tabela `nx_document` é "
         "reconstruída seguindo os 12 passos oficiais (para trocar o único de sha256 pelo único por base); nos outros "
         "bancos, `ALTER TABLE`. Nenhum vetor precisa ser recalculado.")
-    d.p(f"Na {VERSAO}, a migração compara cada tabela com o modelo e acrescenta as colunas que faltam com "
+    d.p("Desde a 2.3, a migração compara cada tabela com o modelo e acrescenta as colunas que faltam com "
         "`ALTER TABLE ... ADD COLUMN` e o valor padrão: `nx_document.index_signature` e `source_url`, `nx_bot.suggestions`, "
         "`nx_conversation.pinned`, `nx_api_key.scope` e `expires_at`. As tabelas `nx_quick_reply` e `nx_audit` são criadas. "
         "Depois disso, os documentos prontos sem assinatura recebem a da configuração atual, então nada é reindexado.")
+    d.p(f"A {VERSAO} não muda tabelas nem colunas. A assinatura do índice ganha o formato 3 (trechos por seção, de 300 "
+        "tokens, com `section`), então os documentos da 3.0 aparecem como desatualizados e são reindexados sozinhos na "
+        "primeira abertura, um a um, sem sair do ar. Em `data/ajustes.json`, o Ollama com `llama3.1` vira a IA local "
+        "automática; outros modelos escolhidos à mão ficam como estão.")
 
     d.secao("Outro banco relacional")
     d.tabela(["Banco", "Driver", "NEXO_DATABASE_URL"], [
@@ -1776,14 +1999,23 @@ def api(d):
         (m("POST"), "`/api/auth/sessions/revoke`", "Sair dos outros dispositivos; devolve uma sessão nova para este"),
         (m("PUT"), "`/api/auth/tutorial`", "Marcar o tutorial como visto ({\"done\": true}) ou para rever (false)"),
         (m("GET"), "`/api/system/status`", "Configuração ativa, números do acervo (com desatualizados) e operação"),
+        (m("GET"), "`/api/system/ia`", "Quem escreve as respostas: modo, estado da IA local, modelo em uso, recomendado, "
+         "instalados, progresso e último erro"),
+        (m("POST"), "`/api/system/ia/verificar`", "Procura o Ollama e os modelos na hora"),
+        (m("GET"), "`/api/system/pasta`", "Pasta do Nexo: ligada, caminho, arquivos e último erro"),
         "Sistema (admin)",
+        (m("POST"), "`/api/system/ia/baixar`", "Baixa {\"model\"?} ou o recomendado (202); 409 `NOT_LOCAL`, `NO_OLLAMA` "
+         "ou `BUSY`"),
+        (m("POST"), "`/api/system/ia/instalar`", "Instala o Ollama no Windows (202); 409 `NOT_WINDOWS`, `ALREADY` ou `BUSY`"),
+        (m("POST"), "`/api/system/pasta/verificar`", "Lê a Pasta do Nexo agora e devolve added, updated e removed; 409 "
+         "`DISABLED`"),
         (m("GET / PUT"), "`/api/system/settings`", "Ajustes pela tela: ler com padrões, grupos, opções e chaves só como "
          "configured, ou alterar {\"values\": {...}}; a resposta traz rebuilt quando os embeddings mudaram"),
-        (m("POST"), "`/api/system/providers/test` [[novo]]", "Testa {\"target\": llm | embedding | reranker, \"values\"?} sem salvar"),
-        (m("GET"), "`/api/system/providers/ollama-models?url=` [[novo]]", "Modelos instalados no Ollama"),
-        (m("GET / POST"), "`/api/system/setup` [[novo]]", "Estado do assistente e primeiros passos; POST {\"done\"} conclui ou reabre"),
-        (m("GET / POST"), "`/api/system/backups` [[novo]]", "Backups automáticos (plano e arquivos) ou fazer um agora"),
-        (m("GET"), "`/api/system/backups/{nome}` [[novo]]", "Baixa um backup automático"),
+        (m("POST"), "`/api/system/providers/test`", "Testa {\"target\": llm | embedding | reranker, \"values\"?} sem salvar"),
+        (m("GET"), "`/api/system/providers/ollama-models?url=`", "Modelos instalados no Ollama"),
+        (m("GET / POST"), "`/api/system/setup`", "Estado do assistente e primeiros passos; POST {\"done\"} conclui ou reabre"),
+        (m("GET / POST"), "`/api/system/backups`", "Backups automáticos (plano e arquivos) ou fazer um agora"),
+        (m("GET"), "`/api/system/backups/{nome}`", "Baixa um backup automático"),
         (m("POST"), "`/api/system/settings/reset`", "Restaurar padrões do .env, todos ou só os de {\"keys\": [...]}"),
         (m("GET"), "`/api/system/diagnostics?deep=false`", "Diagnóstico rápido ou completo (deep=true)"),
         (m("POST"), "`/api/system/maintenance`", "{\"action\": reindex_failed | reindex_outdated | reindex_all | clean_orphans "
@@ -1798,13 +2030,13 @@ def api(d):
         (m("POST"), "`/api/bases/{id}/texts`", "Criar um texto {\"title\", \"content\"}"),
         (m("POST"), "`/api/bases/{id}/links`", "Importar uma página ou arquivo {\"url\", \"title\"?}"),
         (m("POST"), "`/api/bases/sample`", "Criar a Base de teste e o Agente de teste (não duplica)"),
-        "Widget para sites [[novo]]",
+        "Widget para sites",
         (m("GET / POST"), "`/api/widgets`", "Listar e criar widgets (criar: administrador)"),
         (m("PATCH / DELETE"), "`/api/widgets/{id}`", "Alterar (sites, cor, agente, pausar) e excluir"),
         (m("POST"), "`/api/widgets/{id}/rotate`", "Trocar a chave pública"),
         (m("GET"), "`/widget.js`", "O script do widget"),
         (m("GET / POST"), "`/api/public/widget/{chave}/config` · `/ask`", "Rotas públicas do widget, sem login"),
-        "Compatível com OpenAI [[novo]]",
+        "Compatível com OpenAI",
         (m("GET"), "`/v1/models`", "Agentes como modelos, mais `nexo` para o acervo inteiro"),
         (m("POST"), "`/v1/chat/completions`", "Pergunta no formato da OpenAI, com `stream` opcional"),
         (m("GET"), "`/api/formats`", "Extensões aceitas e tamanho máximo"),
@@ -1937,6 +2169,13 @@ python -m pytest
         "escopo, reranking, scripts, busca, exportação, métricas, chaves, pergunta direta, webhooks e contas; as bases, "
         "os textos, mover entre bases, agentes, conversas com agentes, a migração de um banco da 2.0, o tutorial e o "
         "WhatsApp (simulador, webhook da Meta com assinatura, Evolution com token, envio, passagem para atendente e sugestão).")
+    d.p(f"Na {VERSAO} entram `tests/test_linguagem.py` (gírias, abreviações, letras repetidas, radicais e plurais, pesos, "
+        "seções, correção de digitação só para palavras da base, cobertura, assuntos sugeridos, cache e a bateria de "
+        "chatbots com no mínimo 90% de acerto), `tests/test_ia_local.py` (um Ollama de mentira que lista, baixa e "
+        "responde: escolha do modelo, download com progresso e plano B, contexto de 4.096 tokens, sem \"pensar\", troca "
+        "de modelo depois de falhas, resposta pelos documentos sem Ollama e as rotas) e `tests/test_pasta.py` (arquivos e "
+        "subpastas que viram bases e agentes, atualização, retirada, links para fora da pasta e o que foi enviado pela "
+        "tela, que nunca é apagado).")
     d.p("Na 3.0 entram `tests/test_dialogo.py` (cumprimentos, agradecimentos, despedidas e ajuda, perguntas encadeadas, "
         "histórico resumido e respostas parciais) e `tests/test_desempenho.py` (notas do reranker de 0 a 1, Ollama "
         "mantido carregado e sem \"pensar\", raciocínio baixo no Groq e no Gemini, pré-aquecimento e agente sem conteúdo "
@@ -1957,6 +2196,49 @@ python -m pytest
     d.codigo("python scripts/avaliar.py exemplos/perguntas-exemplo.jsonl --detalhes")
     d.p("O script mostra, para a busca vetorial pura e com reranking, o acerto e o MRR. Repita depois de cada ajuste de parâmetros.")
 
+    d.secao("Testando os chatbots", novo=True)
+    d.p("`scripts/testar_chatbots.py` faz o que um cliente faria: indexa bases de exemplo, pergunta e confere se a "
+        "resposta traz o que devia, ou se recusa quando o assunto não está nos documentos. As perguntas ficam em "
+        "`exemplos/avaliacao/perguntas.jsonl`, uma por linha:")
+    d.codigo("""
+{"base": "fibramax", "nivel": "simples", "pergunta": "a instalação é de graça?", "contem": ["gratuita"]}
+{"base": "fibramax", "nivel": "conversa", "pergunta": "e o ultra?", "historico": ["quanto custa o plano turbo"],
+ "contem": ["149,90"]}
+{"base": "rx200", "nivel": "fora", "pergunta": "me passa uma receita de lasanha"}
+""")
+    d.tabela(["Base", "Arquivos", "Assunto"], [
+        ("rx200", "`exemplos/base-de-teste`", "Manual do roteador fictício RX-200, a Base de teste"),
+        ("fibramax", "`exemplos/avaliacao/fibramax`", "Provedor de internet: guia do cliente (PDF), política de cobrança "
+         "(DOCX) e canais de atendimento (TXT)"),
+        ("escola", "`exemplos/avaliacao/escola`", "Regulamento de uma escola de idiomas (MD)"),
+        ("rh", "`exemplos/avaliacao/rh`", "Manual do colaborador (TXT)"),
+    ], larguras=["14%", "34%", "52%"])
+    d.codigo("""
+python scripts/testar_chatbots.py --rapido
+python scripts/testar_chatbots.py --detalhes
+python scripts/testar_chatbots.py --perguntas minhas.jsonl --base suporte=C:\\docs\\suporte
+""")
+    d.p("`contem` lista o que a resposta precisa trazer; alternativas vão separadas por `|`, como "
+        "`\"9h às 14h|9h as 14h\"`. O nível `fora` espera a recusa, e `historico` traz as perguntas feitas antes.")
+    d.p("`--rapido` roda sem modelos (busca por palavras e resposta extrativa), em segundos. Sem ele, usa os modelos "
+        "configurados (embeddings, reranker e a IA local ou o serviço escolhido). `--base nome=pasta` testa as suas "
+        "próprias bases, e `--saida` grava o relatório em JSON.")
+    d.tabela(["Nível", "Perguntas", "Exemplo", "3.0", VERSAO], [
+        ("Simples", "27", "\"vcs atendem sabado?\"", "33%", "100%"),
+        ("Intermediárias", "69", "\"minha net ta mt lenta oq eu faço\"", "14%", "100%"),
+        ("Complexas", "23", "\"comprei faz 10 meses e a fonte pifou, ainda ta na garantia? quem paga o frete?\"",
+         "30%", "91%"),
+        ("Conversa", "6", "\"e o ultra?\" depois de \"quanto custa o plano turbo\"", "67%", "100%"),
+        ("Fora do assunto", "14", "\"me passa uma receita de lasanha\"", "100%", "79%"),
+        ("**Total**", "**139**", "", "**32%**", "**96%**"),
+    ], larguras=["20%", "13%", "41%", "12%", "14%"])
+    d.p("Medido com `--rapido`, nas mesmas perguntas e no mesmo modo, com tempo mediano de 9 ms por resposta. A 3.0 "
+        "recusava quase tudo, por isso acertava todas as perguntas fora do assunto. As falhas que sobram na "
+        f"{VERSAO} são perguntas com duas partes ou com conta, que só um modelo de linguagem junta (somar mensalidade e "
+        "material), e três perguntas fora do assunto que a resposta extrativa responde com um trecho parecido; com o "
+        "modelo ligado, a regra de recusar assuntos fora dos documentos cuida delas. Rode sem `--rapido` no seu "
+        "computador para medir com os modelos reais.")
+
     d.secao("Integração contínua")
     d.p("O workflow `.github/workflows/ci.yml` roda, a cada push e pull request, o `ruff check .`, os testes do Python e o "
         "build da interface. O `.github/workflows/desktop.yml` roda num Windows do GitHub quando uma release é publicada: "
@@ -1968,12 +2250,12 @@ python -m pytest
         "and variables › Actions** e marque **Read and write permissions** em **Settings › Actions › General**.")
 
     d.secao("Backup")
-    d.p("O jeito mais simples é o **backup automático** [[novo]]: ligue em Sistema e conta › Manutenção (ou no assistente) "
+    d.p("O jeito mais simples é o **backup automático**: ligue em Sistema e conta › Manutenção (ou no assistente) "
         "e o Nexo grava uma cópia em `data/backups` a cada 6, 12 ou 24 horas ou toda semana, guardando só as mais "
         "recentes. A tela mostra o próximo horário, a última falha, se houver, e o link para baixar cada arquivo. Copie "
         "essa pasta para outro disco ou para a nuvem de tempos em tempos.")
     d.p("Para uma cópia na hora, use **Baixar backup** em Sistema e conta › Manutenção; para voltar a uma cópia, "
-        "**Restaurar backup** [[novo]] na mesma tela. Pelo código-fonte, também pela linha de comando:")
+        "**Restaurar backup** na mesma tela. Pelo código-fonte, também pela linha de comando:")
     d.codigo("""
 python -m nexo backup --saida backups/nexo.zip
 python -m nexo restaurar backups/nexo.zip --substituir
@@ -1991,11 +2273,11 @@ python -m nexo restaurar backups/nexo.zip --substituir
 
     d.secao("Linha de comando")
     d.tabela(["Comando", "O que faz"], [
-        ("`python -m nexo` [[novo]]", "Abre o aplicativo: janela e servidor interno"),
-        ("`python -m nexo verificar [--saida arquivo.txt]` [[novo]]", "Confere o pacote: módulos, servidor interno, painel "
+        ("`python -m nexo`", "Abre o aplicativo: janela e servidor interno"),
+        ("`python -m nexo verificar [--saida arquivo.txt]`", "Confere o pacote: módulos, servidor interno, painel "
          "fechado fora da janela, login, indexação, resposta e abertura de arquivo. No instalado: `Nexo.exe verificar`"),
-        ("`python -m nexo configurar`", "Assistente no terminal: troca a senha padrão e escolhe o provedor de IA, "
-         "com teste de conexão"),
+        ("`python -m nexo configurar`", "Assistente no terminal: troca a senha padrão e escolhe o provedor de IA "
+         "(Automática primeiro), com teste de conexão"),
         ("`python -m nexo senha <usuario>`", "Redefine a senha de uma conta, encerra as sessões e libera o bloqueio"),
         ("`python -m nexo diagnostico [--completo]`", "O diagnóstico da tela no terminal; termina com erro se houver falha"),
         ("`python -m nexo backup [--saida arquivo.zip]`", "Grava o backup"),
@@ -2034,9 +2316,16 @@ cd frontend && npm update && npm run build
         ("Abrir o Nexo só traz a janela para a frente", "Ele já está aberto (instância única)", "Use a janela aberta"),
         ("\"O painel do Nexo abre só pelo aplicativo\"", "Endereço aberto num navegador", "Abra pelo menu Iniciar ou pela "
          "pesquisa do Windows"),
-        ("\"O modelo não respondeu\"", "Ollama desligado ou modelo não baixado", "Abra o Ollama e rode `ollama pull llama3.1`"),
+        ("Menu mostra \"Respostas direto dos documentos\"", "Ollama não instalado ou IA local ainda não pronta",
+         "Sistema e conta › Inteligência das respostas › **Instalar a IA local**; as respostas continuam saindo dos "
+         "documentos enquanto isso"),
+        ("\"Baixando a IA local\" não sai do lugar", "Sem internet ou conexão lenta", "Confira a internet; o download "
+         "continua de onde parou ao clicar em Verificar de novo"),
+        ("Resposta marcada \"extrativo\" ao lado do tempo", "Sem IA pronta, ou o modelo falhou ou passou de "
+         "`NEXO_LLM_TIMEOUT`", "Veja o último "
+         "problema em Inteligência das respostas; depois de duas falhas, o Nexo troca de modelo sozinho"),
         ("\"llama-server reported out-of-memory\"", "Contexto do Ollama maior que a memória livre", "Deixe NEXO_OLLAMA_CONTEXT "
-         "vazio (8192 por padrão) ou use um valor menor"),
+         "vazio (4096 por padrão) ou use um modelo menor"),
         ("\"Instale o pacote ...\"", "Provedor sem a biblioteca", "pip install do pacote indicado"),
         ("Item em Falhou: sem texto", "PDF digitalizado ou arquivo vazio", "Aplique OCR (OCRmyPDF) ou envie o texto pela aba Textos"),
         ("Formato não aceito (415)", "Extensão fora da lista", "Converta para PDF, DOCX, ODT, EPUB, PPTX, XLSX, TXT, MD, CSV, JSON ou HTML"),
@@ -2045,8 +2334,12 @@ cd frontend && npm update && npm run build
         ("Agente diz que a base não tem conteúdo", "Base vazia ou itens ainda indexando", "Envie arquivos ou textos e aguarde Pronto"),
         ("Respostas sempre \"Não encontrei\"", "Cortes de relevância altos ou o documento não foi indexado",
          "Veja as notas na aba Testar e baixe os cortes (seção 3.3); confira se o item está Pronto"),
-        ("Respostas lentas e o computador travando", "Modelo grande rodando no processador", "Use o Groq ou um modelo "
-         "pequeno, como llama3.2:3b (seção 3.4)"),
+        ("Não entende uma palavra da sua área", "Termo próprio que não está no documento nem no dicionário",
+         "Escreva a palavra no documento ao lado do termo oficial, como \"fatura (boleto)\", e salve"),
+        ("Respostas lentas e o computador travando", "Modelo grande rodando no processador", "Volte para o modo "
+         "Automática, use o Groq ou o modo sem modelo (seção 3.4)"),
+        ("Arquivo da Pasta do Nexo não entrou", "Formato não aceito, arquivo temporário ou oculto, subpasta funda ou "
+         "ainda sendo copiado", "Espere 10 segundos ou clique em Ler agora na tela Bases; confira o formato e o nome"),
         ("A primeira resposta demora mais", "Modelos sendo carregados", "Abra o chat alguns segundos antes; o Nexo carrega os "
          "modelos ao abrir a tela"),
         ("Resposta aparece só no fim, de uma vez", "Proxy guardando a resposta em buffer", "Desligue o buffer da rota de "

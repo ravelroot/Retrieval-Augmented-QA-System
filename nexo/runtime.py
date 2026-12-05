@@ -32,6 +32,7 @@ class Adjustable:
 
 
 LLM_CHOICES = (
+    ("auto", "Automática: IA local leve, instalada e escolhida pelo Nexo (recomendado)"),
     ("ollama", "Ollama, no seu computador ou servidor"),
     ("openai", "OpenAI"),
     ("compativel", "Compatível com a OpenAI (Groq, OpenRouter, Gemini…)"),
@@ -53,7 +54,11 @@ ADJUSTABLE: tuple[Adjustable, ...] = (
     Adjustable("llm_provider", "Inteligência", "Quem escreve as respostas",
                "Escolha onde o modelo de linguagem roda. Teste a conexão antes de salvar.", "choice", choices=LLM_CHOICES),
     Adjustable("llm_model", "Inteligência", "Modelo de linguagem",
-               "Nome do modelo no provedor, ex.: llama3.1, gpt-4o-mini ou o nome listado pelo serviço.", "text"),
+               "auto deixa o Nexo escolher um modelo leve e rápido para o seu computador. Também aceita o nome do modelo "
+               "no provedor, ex.: qwen3.5:2b, gpt-4o-mini ou o nome listado pelo serviço.", "text", placeholder="auto"),
+    Adjustable("local_ai_auto", "Inteligência", "Cuidar da IA local sozinho",
+               "Liga o Ollama quando ele está instalado e baixa um modelo leve se faltar. Desligado, o Nexo só usa o que "
+               "já estiver pronto.", "bool"),
     Adjustable("ollama_url", "Inteligência", "Endereço do Ollama", "Onde o Ollama responde. No mesmo computador: http://localhost:11434.",
                "url", placeholder="http://localhost:11434"),
     Adjustable("ollama_keep_alive", "Inteligência", "Manter o modelo do Ollama carregado",
@@ -101,6 +106,9 @@ ADJUSTABLE: tuple[Adjustable, ...] = (
     Adjustable("chunk_overlap", "Indexação", "Sobreposição dos trechos",
                "Em tokens, menor que o tamanho do trecho. Mudar exige reindexar.", "int", reindex=True),
     Adjustable("max_upload_mb", "Indexação", "Tamanho máximo do arquivo", "Em MB, vale para envios e links.", "int"),
+    Adjustable("watch_dir", "Indexação", "Pasta do Nexo",
+               "Arquivos colocados nesta pasta entram sozinhos na base; cada subpasta vira uma base com assistente. auto "
+               "usa Documentos\\Nexo; deixe em branco para desligar.", "text", required=False, placeholder="auto"),
     Adjustable("public_url", "Acesso", "Endereço público do Nexo",
                "Como a internet chega ao Nexo. Usado no webhook do WhatsApp e no código do widget.", "url", required=False,
                placeholder="https://nexo.suaempresa.com.br"),
@@ -128,6 +136,9 @@ class AdjustError(ValueError):
     def __init__(self, fields: dict[str, str]):
         super().__init__("; ".join(fields.values()))
         self.fields = fields
+
+
+LEGACY_MODELS = frozenset({"llama3.1", "llama3.1:latest", "llama3.1:8b"})
 
 
 def _load(path: Path) -> dict[str, Any]:
@@ -178,9 +189,19 @@ def overrides(settings: Settings) -> dict[str, Any]:
         return _read(settings)
 
 
+def _migrate(settings: Settings) -> None:
+    values = _load(settings.overrides_file)
+    model = str(values.get("llm_model", "")).strip().lower()
+    if values.get("llm_provider") == "ollama" and model in LEGACY_MODELS:
+        values.update(llm_provider="auto", llm_model="auto")
+        _save(settings.overrides_file, values, "atualização")
+        log.info("Modelo %s trocado pela IA local automática.", model)
+
+
 def apply(settings: Settings) -> list[str]:
     applied: list[str] = []
     with _lock:
+        _migrate(settings)
         for name, value in _read(settings).items():
             try:
                 setattr(settings, name, value)

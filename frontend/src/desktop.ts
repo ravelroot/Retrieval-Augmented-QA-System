@@ -13,6 +13,7 @@ interface Bridge {
   abrir_pagina(caminho: string): Promise<BridgeResult>;
   restaurar_backup(token: string): Promise<BridgeResult>;
   definir_tema(tema: "light" | "dark"): Promise<BridgeResult>;
+  abrir_pasta(token: string): Promise<BridgeResult>;
 }
 
 declare global {

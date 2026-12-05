@@ -80,6 +80,16 @@ def outdated_ids(s, signature: str) -> list[str]:
                                                          db.DocumentRow.index_signature != signature)))
 
 
+def refresh_outdated(settings: Settings) -> int:
+    with db.session() as s:
+        ids = outdated_ids(s, providers.index_signature(settings))
+        rows = s.scalars(select(db.DocumentRow).where(db.DocumentRow.id.in_(ids))).all() if ids else []
+        queued = [row.id for row in rows if row.kind == "note" or jobs.stored_file(row).exists()]
+    for document_id in queued:
+        jobs.enqueue(document_id, keep_ready=True)
+    return len(queued)
+
+
 def ollama_models(settings: Settings) -> tuple[list[str] | None, str | None]:
     request = urllib.request.Request(settings.ollama_url.rstrip("/") + "/api/tags", headers={"Accept": "application/json"})
     try:

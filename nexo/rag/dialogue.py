@@ -9,17 +9,22 @@ from nexo.rag.hash_embedding import tokens
 CITATION = re.compile(r"\[\d{1,2}\]")
 WORDS = re.compile(r"\w+")
 
-GREETING = re.compile(r"(oi+e?|ola|opa|hey|hi|hello|alo|salve|e ai|eai|bom dia|boa tarde|boa noite|saudacoes)"
-                      r"( (tudo bem|tudo bom|tudo certo|tudo joia|como vai|como vai voce|beleza|blz))?")
-THANKS = re.compile(r"((ok|certo|beleza|blz|perfeito|otimo|show|legal|entendi|ah|ta|top|ah ta) )?(muito )?"
-                    r"(obrigad[oa]|obg|brigad[oa]|valeu|vlw|grat[oa]|agradeco|thanks|thank you|thx)"
-                    r"( (pela ajuda|mesmo|demais|ajudou|ajudou muito))?")
-ACK = re.compile(r"ok|okay|certo|beleza|blz|perfeito|otimo|show|legal|entendi|top|ta bom|combinado|ah ta")
-BYE = re.compile(r"tchau|xau|ate mais|ate logo|ate amanha|ate breve|falou|flw|bye|adeus")
-HELP = re.compile(r"ajuda|help|menu|inicio|o que posso perguntar|o que eu posso perguntar|"
-                  r"o que (voce|vc) (faz|sabe|pode fazer|sabe fazer|responde|consegue fazer)|"
-                  r"como (voce|vc) funciona|quem e (voce|vc)|quem (voce|vc) e|"
-                  r"sobre o que (voce|vc) (sabe|responde|fala)")
+GREETING = re.compile(r"(oi+e?|ola+|opa+|hey|hi|hello|alo|salve|e ai|eai|eae|fala|boa|bom dia|boa tarde|boa noite|"
+                      r"saudacoes|oi+ (bom dia|boa tarde|boa noite))"
+                      r"( (tudo bem|tudo bom|tudo certo|tudo joia|td bem|td bom|tudo blz|td blz|tudo tranquilo|"
+                      r"como vai|como vai voce|como vai vc|como vc ta|como voce esta|beleza|blz|suave|de boa|joia))?")
+THANKS = re.compile(r"((ok|certo|beleza|blz|perfeito|otimo|show|legal|entendi|ah|ta|top|ah ta|massa|show de bola) )?"
+                    r"(muito )?(obrigad[oa]|obrigadao|obgd?|brigad[oa]|brigadao|valeu|vlw|grat[oa]|agradeco|agradecid[oa]|"
+                    r"thanks|thank you|thx|tmj)"
+                    r"( (pela ajuda|mesmo|demais|ajudou|ajudou muito|mano|amigo|amiga|viu))?")
+ACK = re.compile(r"ok+|okay|certo|beleza|blz|perfeito|otimo|show|legal|entendi|top|ta bom|ta|combinado|ah ta|massa|"
+                 r"suave|de boa|joia|show de bola|ta certo|tudo certo|entendido")
+BYE = re.compile(r"tchau+|tchauzinho|xau|ate mais|ate logo|ate amanha|ate breve|ate|falou|flw|fui|inte|bye|adeus|"
+                 r"(obrigad[oa]|valeu|vlw) tchau")
+HELP = re.compile(r"ajuda|help|menu|inicio|socorro|o que posso perguntar|o que eu posso perguntar|"
+                  r"(o que|oq|oque) (voce|vc) (faz|sabe|pode fazer|sabe fazer|responde|consegue fazer)|"
+                  r"como (voce|vc) funciona|quem e (voce|vc)|quem (voce|vc) e|(voce|vc) e (um )?robo|e (um )?robo|"
+                  r"sobre o que (voce|vc) (sabe|responde|fala)|(me )?ajuda (ai|aqui|por favor|pfv)|preciso de ajuda")
 KINDS = (("greeting", GREETING), ("thanks", THANKS), ("ack", ACK), ("bye", BYE), ("help", HELP))
 
 FOLLOW_UP_START = {"e", "mas", "então", "entao", "também", "tambem", "além", "alem", "and", "also", "but"}

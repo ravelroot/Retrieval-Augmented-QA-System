@@ -1,0 +1,9 @@
+Canais de atendimento FibraMax
+
+Central telefônica 0800 777 1234: todos os dias, 24 horas, para suporte técnico. Para assuntos financeiros, de segunda a sábado, das 8h às 20h.
+
+WhatsApp (21) 4000-1234: atendimento por assistente virtual 24 horas e por atendente de segunda a sexta, das 8h às 18h.
+
+Lojas físicas: Rua das Laranjeiras, 120, Laranjeiras, Rio de Janeiro, e Avenida Amaral Peixoto, 450, Centro, Niterói. Funcionam de segunda a sexta, das 9h às 18h, e aos sábados, das 9h às 13h. Não abrem aos domingos e feriados.
+
+Ouvidoria: ouvidoria@fibramax.example, com resposta em até 5 dias úteis, para reclamações não resolvidas pelos outros canais.

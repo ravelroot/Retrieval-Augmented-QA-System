@@ -11,8 +11,8 @@ from pathlib import Path
 AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parents[1]
 IMAGENS = RAIZ / "docs" / "images"
-VERSAO = "3.0.0"
-DATA = "Novembro de 2026"
+VERSAO = "3.1.0"
+DATA = "Dezembro de 2026"
 AUTOR = "Erik Pimenta"
 PRODUTO = "Nexo"
 

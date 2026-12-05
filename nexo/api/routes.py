@@ -632,14 +632,14 @@ def bot_scope(database: Session, bot: db.BotRow, question: str) -> list[str]:
 
 
 def run_bot(database: Session, settings: Settings, bot: db.BotRow, question: str,
-            history: list[tuple[str, str]]) -> Answer:
-    return _run(settings, question, history, bot_scope(database, bot, question), bot_profile(bot))
+            history: list[tuple[str, str]], cache: bool = True) -> Answer:
+    return _run(settings, question, history, bot_scope(database, bot, question), bot_profile(bot), cache)
 
 
 def _run(settings: Settings, question: str, history: list[tuple[str, str]], scope: list[str],
-         bot: BotProfile | None = None) -> Answer:
+         bot: BotProfile | None = None, cache: bool = True) -> Answer:
     try:
-        return get_engine(settings).ask(question, history, scope or None, bot)
+        return get_engine(settings).ask(question, history, scope or None, bot, cache)
     except ProviderError as e:
         raise ApiError(503, "PROVIDER", str(e))
     except Exception as e:
@@ -777,10 +777,10 @@ def regenerate(message_id: str, p: Principal = Depends(question_quota), settings
     history = [(x.role, x.content) for x in items[:asked]]
     bot = database.get(db.BotRow, c.bot_id) if c.bot_id else None
     if bot is not None:
-        result = run_bot(database, settings, bot, question, history)
+        result = run_bot(database, settings, bot, question, history, cache=False)
     else:
         _require_ready(database, "perguntar")
-        result = _run(settings, question, history, [d.id for d in c.documents])
+        result = _run(settings, question, history, [d.id for d in c.documents], cache=False)
     m.content = result.text
     m.answered = result.answered
     m.grounded = result.grounded

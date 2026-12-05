@@ -27,19 +27,21 @@ def stored_file(row: db.DocumentRow) -> Path:
     return file_path(row.id, row.extension) if row.kind == "file" else pdf_path(row.id)
 
 
-def enqueue(document_id: str) -> None:
-    _executor.submit(process, document_id)
+def enqueue(document_id: str, keep_ready: bool = False) -> None:
+    _executor.submit(process, document_id, keep_ready)
 
 
-def process(document_id: str) -> None:
+def process(document_id: str, keep_ready: bool = False) -> None:
     settings = get_settings()
     with db.session() as s:
         row = s.get(db.DocumentRow, document_id)
         if row is None:
             return
-        row.status = "PROCESSING"
-        row.error = None
-        s.commit()
+        refreshing = keep_ready and row.status == "READY"
+        if not refreshing:
+            row.status = "PROCESSING"
+            row.error = None
+            s.commit()
         title, filename, kind, extension, content = row.title, row.filename, row.kind, row.extension, row.content
     engine = get_engine(settings)
     try:
@@ -54,10 +56,15 @@ def process(document_id: str) -> None:
         else:
             pages, chunks, _ = engine.ingest(document_id, title, filename, pdf_path(document_id))
     except (IngestionError, ProviderError, knowledge.ReadError) as e:
+        if refreshing:
+            log.warning("Não foi possível atualizar o índice de %s: %s", document_id, e)
+            return
         _fail(document_id, str(e))
         return
     except Exception as e:
         log.exception("Falha ao indexar %s", document_id)
+        if refreshing:
+            return
         _fail(document_id, f"Falha ao indexar: {e}")
         return
     with db.session() as s:

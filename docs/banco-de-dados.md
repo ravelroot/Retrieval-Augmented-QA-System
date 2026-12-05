@@ -6,9 +6,10 @@ O Nexo guarda informações em **três lugares**, cada um com um papel:
 |---|---|---|
 | Banco relacional | `data/nexo.db` (SQLite) ou o banco de `NEXO_DATABASE_URL` | Bases de conhecimento, documentos e textos, agentes, conversas, mensagens, fontes citadas, avaliações, chaves de API, webhooks, WhatsApp (conexões, contatos, mensagens e respostas prontas) e o registro de atividades |
 | Banco vetorial | `data/chroma/` (ChromaDB) ou Qdrant | Trechos dos arquivos com os embeddings e os metadados de origem |
-| Arquivos | `data/usuarios.json`, `data/ajustes.json` e `data/uploads/` | Contas de acesso (com o tutorial visto e a versão das sessões), os ajustes feitos pela tela e os arquivos originais (`<id>.<extensão>`) |
+| Arquivos | `data/usuarios.json`, `data/ajustes.json`, `data/pasta.json` e `data/uploads/` | Contas de acesso (com o tutorial visto e a versão das sessões), os ajustes feitos pela tela, os arquivos da Pasta do Nexo e os arquivos originais (`<id>.<extensão>`) |
+| Memória | Índice de palavras (BM25) | Radicais e frequências dos trechos para a busca por palavras e a correção de digitação, refeito a partir do banco vetorial a cada abertura |
 
-As tabelas são criadas automaticamente na primeira execução, e bancos da 2.0 são migrados sozinhos por `nexo/migrations.py` (veja [Migração automática](#migração-automática)). Na 2.3, a migração acrescenta sozinha as colunas novas e cria `nx_quick_reply` e `nx_audit`; na 2.4, cria `nx_widget`. Os arquivos `schema-postgresql.sql` e `schema-sqlite.sql` desta pasta trazem o DDL equivalente para quem prefere criar o banco manualmente.
+As tabelas são criadas automaticamente na primeira execução, e bancos da 2.0 são migrados sozinhos por `nexo/migrations.py` (veja [Migração automática](#migração-automática)). Na 2.3, a migração acrescenta sozinha as colunas novas e cria `nx_quick_reply` e `nx_audit`; na 2.4, cria `nx_widget`. A 3.1 não muda tabelas: os trechos passam a respeitar as seções do texto (300 tokens, com `section` nos metadados) e os documentos da 3.0 são reindexados sozinhos, sem sair do ar. Os arquivos `schema-postgresql.sql` e `schema-sqlite.sql` desta pasta trazem o DDL equivalente para quem prefere criar o banco manualmente.
 
 ## Diagrama de relacionamentos
 
@@ -226,8 +227,8 @@ Um registro por arquivo enviado ou texto criado numa base.
 |---|---|---|
 | id | varchar(32) | Chave primária, UUID em hexadecimal. O arquivo fica em `data/uploads/<id>.<extensão>` |
 | base_id | varchar(32) | FK para `nx_knowledge_base`, `ON DELETE CASCADE`. Trocar o valor move o item de base sem reindexar |
-| kind | varchar(10) | `pdf`, `file` (DOCX, TXT, MD, CSV, JSON, HTML) ou `note` (texto digitado na base) |
-| extension | varchar(10) | `pdf`, `docx`, `txt`, `md`, `csv`, `json`, `html` ou `note` |
+| kind | varchar(10) | `pdf`, `file` (DOCX, ODT, EPUB, PPTX, XLSX, TXT, MD, CSV, JSON, HTML) ou `note` (texto digitado na base) |
+| extension | varchar(10) | `pdf`, `docx`, `odt`, `epub`, `pptx`, `xlsx`, `txt`, `md`, `csv`, `json`, `html` ou `note` |
 | content | text | O texto, quando `kind = note` |
 | title | varchar(200) | Título dos metadados do PDF, o nome do arquivo ou o título do texto |
 | filename | varchar(255) | Nome original, saneado |
@@ -237,8 +238,8 @@ Um registro por arquivo enviado ou texto criado numa base.
 | chunks | integer | Trechos gravados no banco vetorial |
 | status | varchar(20) | `PENDING`, `PROCESSING`, `READY` ou `FAILED` |
 | error | text | Motivo da falha, quando houver |
-| uploaded_by | varchar(32) | Usuário que enviou (ver `usuarios.json`) |
-| index_signature | varchar(64) | SHA-256 da configuração usada na indexação (modelo de embeddings, tamanho e sobreposição do trecho, banco vetorial). Diferente da atual, o item aparece como desatualizado |
+| uploaded_by | varchar(32) | Usuário que enviou (ver `usuarios.json`); `pasta` nos arquivos da Pasta do Nexo |
+| index_signature | varchar(64) | SHA-256 da configuração usada na indexação (modelo de embeddings, tamanho e sobreposição do trecho, banco vetorial e formato do índice, 3 na 3.1). Diferente da atual, o item aparece como desatualizado e é reindexado sozinho ao abrir |
 | source_url | varchar(1000) | Endereço de origem dos itens importados de um link; usado por "Atualizar do link" |
 | created_at / indexed_at | timestamp | Envio e fim da indexação, em UTC |
 | updated_at | timestamp | Última edição de um texto |
@@ -377,6 +378,7 @@ Registro de atividades. `id` é inteiro autoincremental; `actor` é a conta (ou 
 | `data/segredos.json` | Chaves dos provedores salvas pela tela (permissão 0600), nunca devolvidas pela API |
 | `data/instalacao.json` | Quando o assistente de configuração foi concluído |
 | `data/vetores.json` | Assinatura do modelo de embeddings que gerou os vetores; quando muda, a coleção é apagada e o acervo reindexado |
+| `data/pasta.json` | Pasta do Nexo: a pasta vigiada e, para cada arquivo, o `nx_document.id` criado, a data de alteração e o tamanho. Trocar de pasta recomeça a lista sem apagar o que já foi enviado |
 | `data/backups/` | Backups automáticos `nexo-auto-*.zip`, com rotação |
 
 ## Banco vetorial
@@ -393,8 +395,11 @@ Coleção padrão: `nexo_trechos` (`NEXO_COLLECTION`), com distância de cosseno
 | metadata.filename | Nome do arquivo |
 | metadata.page | Página do PDF (ou parte, nos demais formatos), começando em 1 |
 | metadata.chunk_index | Posição do trecho dentro do documento |
+| metadata.section | Título da seção de onde o trecho veio, quando o texto tem títulos |
 
-O título entra no texto usado para gerar o embedding, o que ajuda perguntas como "no manual da bomba, ...". Trocar o modelo de embeddings exige reindexar todos os documentos, porque vetores de modelos diferentes não são comparáveis. Use uma coleção nova (`NEXO_COLLECTION`) ou o botão de reindexar de cada documento.
+O título do documento e o da seção entram no texto usado para gerar o embedding, o que ajuda perguntas como "no manual da bomba, ...".
+
+Ao lado da coleção, o Nexo mantém em memória um índice de palavras (BM25) com os mesmos trechos, sem arquivo próprio: é montado a partir da coleção ao abrir e atualizado a cada indexação ou exclusão. Ele guarda os radicais de cada trecho, a frequência de cada radical no acervo (para o peso das palavras raras) e o vocabulário usado na correção de digitação. Trocar o modelo de embeddings exige reindexar todos os documentos, porque vetores de modelos diferentes não são comparáveis. Use uma coleção nova (`NEXO_COLLECTION`) ou o botão de reindexar de cada documento.
 
 ## Arquivo de usuários
 

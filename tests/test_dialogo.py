@@ -12,6 +12,9 @@ HISTORY = [("user", "Quanto custa o plano Plus?"), ("assistant", "O plano Plus c
     ("Oi, Agente de teste!", "greeting"), ("Muito obrigado!", "thanks"), ("ok, obrigada", "thanks"),
     ("valeu, ajudou muito", "thanks"), ("Entendi", "ack"), ("ok", "ack"), ("Tchau!", "bye"), ("até mais", "bye"),
     ("O que você faz?", "help"), ("ajuda", "help"), ("Quem é você?", "help"), ("menu", "help"),
+    ("oiii td bem?", "greeting"), ("eae", "greeting"), ("boa noite, tudo blz?", "greeting"), ("vlw mano", "thanks"),
+    ("obgd", "thanks"), ("tmj", "thanks"), ("flw", "bye"), ("vc é robo?", "help"), ("oq vc faz", "help"),
+    ("preciso de ajuda", "help"), ("okk", "ack"), ("show de bola", "ack"),
 ])
 def test_small_talk_is_recognized(text, kind):
     assert small_talk(text, "Agente de teste") == kind
@@ -20,6 +23,7 @@ def test_small_talk_is_recognized(text, kind):
 @pytest.mark.parametrize("text", [
     "Oi, qual o horário do suporte?", "Quanto custa o plano Plus?", "Como funciona a garantia?",
     "Obrigado, mas e a garantia estendida?", "Ok, e para resetar o roteador?", "", "   ",
+    "oi td bem, qual o valor do plano?", "fala do plano turbo", "ajuda com a segunda via",
 ])
 def test_real_questions_are_not_small_talk(text):
     assert small_talk(text) is None

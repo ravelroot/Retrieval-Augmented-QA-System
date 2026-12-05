@@ -26,7 +26,8 @@ def _settings():
 
 
 PRESETS = (
-    ("ollama", "Ollama no seu computador (gratuito, roda local)", None, "llama3.1"),
+    ("auto", "Automática: IA local gratuita, escolhida e baixada pelo Nexo (recomendado)", None, "auto"),
+    ("ollama", "Ollama com um modelo escolhido por você", None, "qwen3.5:2b"),
     ("openai", "OpenAI (precisa de uma chave de API)", None, "gpt-4o-mini"),
     ("compativel", "Groq (rápido, na nuvem, com plano gratuito)", "https://api.groq.com/openai/v1", "openai/gpt-oss-20b"),
     ("compativel", "OpenRouter", "https://openrouter.ai/api/v1", None),
@@ -75,7 +76,10 @@ def configure(_: argparse.Namespace) -> None:
     index = int(choice) - 1 if choice.isdigit() and 1 <= int(choice) <= len(PRESETS) else current - 1
     provider, label, url, model = PRESETS[index]
     values: dict = {"llm_provider": provider}
-    if provider == "ollama":
+    if provider == "auto":
+        values["llm_model"] = "auto"
+        values["local_ai_auto"] = True
+    elif provider == "ollama":
         values["ollama_url"] = _ask("Endereço do Ollama", settings.ollama_url)
         values["llm_model"] = _ask("Modelo", settings.llm_model if settings.llm_provider == "ollama" else model)
     elif provider in ("openai", "compativel"):

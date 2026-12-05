@@ -215,8 +215,11 @@ def test_primeira_abertura_ja_vem_configurada(client):
         assert s.scalar(select(func.count()).select_from(db.BotRow).where(db.BotRow.name == "Agente de teste")) == 1
     assert desktop.primeira_abertura(settings) == 0
     from nexo.config import Settings
-    assert Settings.model_fields["llm_provider"].default == "ollama"
-    assert Settings.model_fields["llm_model"].default == "llama3.1"
+    assert Settings.model_fields["llm_provider"].default == "auto"
+    assert Settings.model_fields["llm_model"].default == "auto"
+    assert Settings(llm_provider="auto").uses_local_ai is True
+    assert Settings(llm_provider="ollama", llm_model="auto").uses_local_ai is True
+    assert Settings(llm_provider="ollama", llm_model="qwen2.5:3b").uses_local_ai is False
 
 
 def test_primeira_abertura_respeita_dados_existentes(client):
@@ -256,3 +259,26 @@ def test_tema_da_janela(tmp_path):
     assert desktop.Ponte(tmp_path, "azul")._tema == "light"
     pagina = desktop.tela("Abrindo", "texto", tema="dark")
     assert 'data-tema="dark"' in pagina and 'data-tema="light"' in desktop.tela("a", "b", tema="x")
+
+
+def test_ponte_abre_a_pasta_do_nexo(client, servidor, monkeypatch, tmp_path):
+    from nexo import desktop
+    from nexo.config import get_settings
+    headers = login(client)
+    token = headers["Authorization"].split()[1]
+    sistema = []
+    monkeypatch.setattr(desktop, "abrir_no_sistema", sistema.append)
+    ponte = desktop.Ponte(tmp_path)
+    assert ponte.abrir_pasta(token)["status"] == 503
+    ponte._ligar(servidor.url, None)
+    settings = get_settings()
+    settings.watch_dir = ""
+    assert ponte.abrir_pasta(token)["status"] == 409
+    alvo = tmp_path / "Documentos" / "Nexo"
+    settings.watch_dir = str(alvo)
+    try:
+        assert ponte.abrir_pasta(token) == {"ok": True}
+        assert sistema == [alvo] and alvo.is_dir()
+        assert ponte.abrir_pasta("token\r\nX: y")["status"] == 401
+    finally:
+        settings.watch_dir = "auto"

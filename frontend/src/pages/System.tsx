@@ -6,6 +6,7 @@ import { ApiError, api, downloadAudit, downloadAutoBackup, downloadBackup, resto
 import { useAuth } from "../auth";
 import { Field } from "../components/Field";
 import { Icon } from "../components/Icon";
+import { AiPanel } from "../components/LocalAi";
 import { openTutorial } from "../components/Shell";
 import { Checklist } from "./Setup";
 import { useToast } from "../components/Toast";
@@ -998,6 +999,7 @@ export function SystemPage() {
       {tab === "geral" && (
         <>
           {admin && setup && <Onboarding state={setup} />}
+          <div className="box ai-box"><AiPanel admin={admin} /></div>
           <div className="system box">
             <section className="panel">
               <h2>Pipeline de respostas</h2>

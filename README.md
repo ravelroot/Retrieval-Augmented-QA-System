@@ -10,19 +10,40 @@
 </p>
 
 <p align="center">
-  <b>Versão 3.0.0</b><br>
-  Aplicativo para Windows (Nexo-Setup.exe) · pywebview + WebView2 · PyInstaller · Inno Setup · Python 3.11+ · FastAPI · LlamaIndex · ChromaDB ou Qdrant · Reranking HuggingFace ou Cohere · Ollama, OpenAI ou compatíveis (Groq, OpenRouter, Gemini, LM Studio) · WhatsApp (Evolution API ou Cloud API) · Widget para sites · API compatível com OpenAI · React 19 · TypeScript
+  <b>Versão 3.1.0</b><br>
+  Aplicativo para Windows (Nexo-Setup.exe) · pywebview + WebView2 · PyInstaller · Inno Setup · Python 3.11+ · FastAPI · LlamaIndex · Busca híbrida (embeddings + BM25) · Português do dia a dia (gírias, erros de digitação e sinônimos) · ChromaDB ou Qdrant · Reranking HuggingFace ou Cohere · IA local automática (Ollama + Qwen), OpenAI ou compatíveis (Groq, OpenRouter, Gemini, LM Studio) · WhatsApp (Evolution API ou Cloud API) · Widget para sites · API compatível com OpenAI · React 19 · TypeScript
 </p>
 
 ---
 
-> **Manual completo:** [`Manual-Nexo.pdf`](Manual-Nexo.pdf) explica a instalação do aplicativo para Windows, o assistente de configuração, cada tela, os agentes, as bases de conhecimento, o WhatsApp, o widget para sites, a API compatível com OpenAI, as integrações, a arquitetura, a API, a avaliação da recuperação e a solução de problemas, passo a passo (cópia em [`docs/`](docs/Manual-Nexo.pdf)).
+> **Manual completo:** [`Manual-Nexo.pdf`](Manual-Nexo.pdf) explica a instalação do aplicativo para Windows, a IA local automática, a Pasta do Nexo, como o Nexo entende as perguntas, o assistente de configuração, cada tela, os agentes, as bases de conhecimento, o WhatsApp, o widget para sites, a API compatível com OpenAI, as integrações, a arquitetura, a API, a avaliação da recuperação, o teste dos chatbots e a solução de problemas, passo a passo (cópia em [`docs/`](docs/Manual-Nexo.pdf)).
 
-> **Banco de dados:** [`Banco-de-Dados-Nexo.pdf`](Banco-de-Dados-Nexo.pdf) traz o diagrama de relacionamentos, o diagrama completo da arquitetura de dados (todas as tabelas com todas as colunas, as ligações com as contas, o banco vetorial, os arquivos e o aplicativo), todas as tabelas com campos, tipos, chaves e restrições (inclusive bases, agentes, WhatsApp e widgets), os índices, a migração automática, o banco vetorial e a troca segura de embeddings, os arquivos de contas, ajustes e segredos, as consultas do painel de qualidade e como trocar o SQLite por outro banco (cópia em [`docs/`](docs/Banco-de-Dados-Nexo.pdf)).
+> **Banco de dados:** [`Banco-de-Dados-Nexo.pdf`](Banco-de-Dados-Nexo.pdf) traz o diagrama de relacionamentos, o diagrama completo da arquitetura de dados (todas as tabelas com todas as colunas, as ligações com as contas, o banco vetorial, os arquivos e o aplicativo), todas as tabelas com campos, tipos, chaves e restrições (inclusive bases, agentes, WhatsApp e widgets), os índices, a migração automática, o banco vetorial, o índice de palavras e a troca segura de embeddings, os arquivos de contas, ajustes, segredos e da Pasta do Nexo, as consultas do painel de qualidade e como trocar o SQLite por outro banco (cópia em [`docs/`](docs/Banco-de-Dados-Nexo.pdf)).
 
 <p align="center">
   <img src="docs/images/tela-chats.png" alt="Chats com vários agentes lado a lado">
 </p>
+
+## Novidades da 3.1
+
+A 3.1.0 muda como o Nexo entende as perguntas e como alimenta os agentes. O alvo são pessoas comuns, que escrevem com gíria, abreviação e erro de digitação e não usam as palavras do documento. E a configuração ficou automática: é abrir o Nexo, soltar os arquivos e perguntar.
+
+| Novidade | Como funciona |
+|---|---|
+| **Entende o jeito de falar** | Antes da busca, a pergunta passa por `nexo/rag/language.py`: acentos e letras repetidas ("LENTAAA"), risadas e saudações, gírias e abreviações (vc, qto, pq, net, zap, msg, hj), expressões ("2 via", "fim de semana", "dinheiro de volta", "não funciona") e números por extenso. "qto custa a 2 via do boleto?" vira "quanto custa a segunda via do boleto". |
+| **Corrige erros de digitação** | "mensalidadi", "multta" e "reembolço" são corrigidos só para palavras que existem nos documentos da base, pela distância de edição e pelo som. |
+| **Sinônimos do atendimento** | Um dicionário de conceitos liga "pagar" a boleto e fatura, "cancelar" a rescisão, "chefe" a gestor, "devolver" a reembolso e estorno, cobrindo atendimento, cobrança, internet, escola, RH, saúde e condomínio. |
+| **Busca híbrida** | A busca por significado (embeddings) e a busca por palavras (BM25 com radicais do português) rodam juntas e são somadas por Reciprocal Rank Fusion. Nomes, valores e siglas aparecem mesmo quando os embeddings confundem assuntos parecidos. |
+| **Confere antes de responder** | O Nexo mede quanto da pergunta cada trecho cobre (palavras raras pesam mais) e só recusa quando o assunto de fato não está na base. Ao recusar, sugere os assuntos que a base cobre. |
+| **IA local automática** | O provedor padrão é **Automática**: o Nexo liga o Ollama em segundo plano, escolhe um modelo leve pelo computador (`qwen3.5:2b`, ou `qwen3.5:4b` com 16 GB e 8 núcleos), baixa com o progresso na tela e, sem o Ollama, instala com um clique, conferindo a assinatura digital. Quem usava o Llama 3.1 passa sozinho para ela. |
+| **Respostas rápidas** | Trechos de 300 tokens, contexto de até 2.600 caracteres com só as frases que tocam a pergunta, `num_ctx` de 4.096, até 512 tokens por resposta e cache de respostas. |
+| **Sempre responde** | Sem IA pronta, ou se o modelo falhar ou passar de 90 segundos, a resposta sai das frases certas dos documentos, com fonte, em milissegundos. Um modelo que falha duas vezes é trocado pelo próximo. |
+| **Pasta do Nexo** | Arquivos salvos em `Documentos\Nexo` entram sozinhos na base **Meus documentos**; cada subpasta vira uma base com o próprio assistente. Alterar reindexa, apagar retira. |
+| **Arrastar para a janela** | Solte arquivos em qualquer tela: vão para a base aberta, para a base do agente do chat ou para a base principal. |
+| **Trechos por seção** | A divisão respeita títulos e seções (Markdown, numerados, em maiúsculas, perguntas frequentes), e cada trecho guarda a seção de onde veio. |
+| **Perguntas de seguimento** | "e no sábado?" e "e o ultra?" usam o assunto da pergunta anterior, com metade do peso, sem chamada extra ao modelo. |
+| **Reindexa sozinho** | Documentos da 3.0 são reindexados em segundo plano na primeira abertura, sem sair do ar. |
+| **Teste de chatbots** | `scripts/testar_chatbots.py` roda 139 perguntas simples, intermediárias, complexas, de seguimento e fora do assunto, com gíria e erro, em quatro bases de exemplo. No modo sem modelos, o acerto foi de 32% (motor da 3.0) para 96%. |
 
 ## Novidades da 3.0
 
@@ -122,7 +143,10 @@ A 2.1.0 transformou o Nexo numa plataforma de agentes, com a identidade visual "
 - **Respostas em tempo real**, com botão para parar e botão para refazer a resposta.
 - **Trechos auditáveis**: ao lado da resposta aparecem o documento, a página, a similaridade, a nota do reranker, os termos da pergunta marcados e o botão para abrir o PDF na página certa.
 - **Escopo por conversa**: escolha quais documentos cada conversa consulta, ou converse com um agente, que consulta só a base dele.
-- **Contexto da conversa**: perguntas como "e o passo seguinte?" usam a pergunta anterior na busca e a conversa recente na resposta, sem chamada extra ao modelo.
+- **Entende o jeito de falar**: gíria, abreviação, erro de digitação e palavras diferentes das do documento viram a pergunta certa antes da busca.
+- **IA local automática**: o Nexo liga o Ollama, escolhe e baixa um modelo leve e, sem IA pronta, responde com as frases dos documentos.
+- **Pasta do Nexo**: arquivos salvos em `Documentos\Nexo` alimentam as bases sozinhos, e arquivos soltos em qualquer tela vão para a base certa.
+- **Contexto da conversa**: perguntas como "e o passo seguinte?" e "e no sábado?" usam o assunto da pergunta anterior na busca e a conversa recente na resposta, sem chamada extra ao modelo.
 - **Conversa natural**: "oi", "obrigado", "tchau" e "o que você faz?" são respondidos na hora, sem busca.
 - **Busca nos trechos** sem LLM, para conferir o que o acervo diz e calibrar perguntas.
 - **Painel de qualidade** com as perguntas que ficaram sem resposta, para saber qual PDF falta no acervo, e exportação das perguntas em CSV.
@@ -136,50 +160,55 @@ A 2.1.0 transformou o Nexo numa plataforma de agentes, com a identidade visual "
 
 ```mermaid
 flowchart LR
-    P[Pergunta<br/>chat, API ou WhatsApp] --> K{Conversa?<br/>oi, obrigado, tchau}
+    P[Pergunta<br/>chat, API, widget ou WhatsApp] --> K{Conversa?<br/>oi, vlw, tchau}
     K -- sim --> Q[Resposta na hora]
-    K -- não --> G{Agente?}
+    K -- não --> U[Entender a pergunta<br/>gíria, erro, sinônimos, pesos]
+    U --> G{Agente?}
     G -- sim --> E[Escopo = documentos<br/>prontos da base do agente]
-    G -- não --> C[Pergunta encadeada?<br/>junta a anterior na busca]
+    G -- não --> C[Pergunta encadeada?<br/>junta o assunto anterior]
     E --> C
-    C --> B[Busca vetorial<br/>top_k trechos]
-    B --> S{Similaridade<br/>mínima}
-    S -- nada relevante --> N[Não encontrei]
-    S --> R[Reranking<br/>notas de 0 a 1]
-    R --> T{Nota mínima<br/>do reranker}
-    T -- longe do corte --> N
-    T --> L[LLM com regras fixas,<br/>instruções do agente<br/>e citações numeradas]
-    T -- perto do corte --> W2[2 melhores trechos]
+    C --> X{Cache}
+    X -- já respondida --> A
+    X --> B[Busca híbrida<br/>embeddings + BM25 · RRF]
+    B --> R[Reranking<br/>notas de 0 a 1]
+    R --> T{Nota do reranker<br/>ou cobertura da pergunta}
+    T -- nada cobre --> N[Não encontrei<br/>+ assuntos da base]
+    T -- fraco --> W2[2 melhores trechos]
+    T -- forte --> L[LLM com regras fixas,<br/>instruções do agente<br/>e citações numeradas]
     W2 --> L
+    L -- erro ou demora --> Z[Resposta extrativa<br/>frases dos trechos]
     L --> V[Verificação de fidelidade<br/>opcional]
     V --> A[Resposta + fontes]
+    Z --> A
     N -.-> W[Webhook<br/>question.unanswered]
     N -.-> H[WhatsApp: aguardando<br/>atendente]
 ```
 
-1. **Dois cortes de relevância** (`NEXO_MIN_SIMILARITY` e `NEXO_MIN_RERANK_SCORE`, de 0 a 1). Se nenhum trecho passar nem chegar a um décimo do corte do reranker, o modelo nem é chamado; se o melhor ficar perto do corte, os 2 melhores vão ao modelo, que responde ou diz que não encontrou.
-2. **Reranking** com cross-encoder: reordena os candidatos da busca vetorial pela relação real com a pergunta. Seguem até `NEXO_TOP_N` trechos, só os que têm ao menos um quinto da nota do melhor.
-3. **Regras fixas** no prompt, em português: usar só os trechos (pode combiná-los e aplicar ao caso o que eles afirmam de forma geral), não inventar valores, prazos, nomes ou passos, citar `[n]`, responder a parte coberta dizendo o que faltou e, quando nada ajudar, responder exatamente "Não encontrei essa informação nos documentos selecionados.". As instruções de cada agente entram no prompt, mas não podem mudar essas regras; a frase de quando não souber é trocada pela do agente.
-4. **Verificação de fidelidade** opcional (`NEXO_VERIFY_ANSWERS=true`) com o `FaithfulnessEvaluator` do LlamaIndex.
-5. **Temperatura baixa** (0,1 por padrão).
-6. **Lacunas visíveis**: toda pergunta sem resposta aparece no Painel de qualidade e pode disparar um webhook; no WhatsApp, o contato passa para a equipe.
-7. **Base por agente**: cada agente só enxerga os documentos da própria base, o que evita misturar assuntos.
+1. **Pergunta entendida antes da busca**: gírias, abreviações, erros de digitação (corrigidos só para palavras da base) e sinônimos do atendimento, com peso por palavra; verbos genéricos e palavras de enquadramento pesam menos.
+2. **Busca híbrida**: embeddings e BM25 trazem `NEXO_TOP_K` candidatos cada, somados por Reciprocal Rank Fusion; valores, nomes e siglas não se perdem.
+3. **Corte por reranking ou cobertura**: o cross-encoder dá notas de 0 a 1 e o Nexo mede quanto da pergunta cada trecho cobre. Sem nenhum trecho forte ou perto do corte, o modelo nem é chamado; com trechos fracos, os 2 melhores vão ao modelo, que responde ou diz que não encontrou. Seguem até `NEXO_TOP_N` trechos.
+4. **Contexto enxuto**: só as frases dos trechos que tocam a pergunta chegam ao modelo, em até 2.600 caracteres.
+5. **Regras fixas** no prompt, em português: usar só os trechos (pode combiná-los e aplicar ao caso o que eles afirmam de forma geral), entender gíria e erro sem corrigir a pessoa, não inventar valores, prazos, nomes ou passos, citar `[n]`, responder a parte coberta dizendo o que faltou e, quando o assunto não estiver nos trechos, responder exatamente "Não encontrei essa informação nos documentos selecionados.". As instruções de cada agente entram no prompt, mas não podem mudar essas regras.
+6. **Resposta extrativa** quando o modelo falha, demora ou não existe: só frases dos documentos, com fonte.
+7. **Verificação de fidelidade** opcional (`NEXO_VERIFY_ANSWERS=true`) com o `FaithfulnessEvaluator` do LlamaIndex.
+8. **Temperatura baixa** (0,1 por padrão).
+9. **Lacunas visíveis**: toda pergunta sem resposta aparece no Painel de qualidade e pode disparar um webhook; no WhatsApp, o contato passa para a equipe.
+10. **Base por agente**: cada agente só enxerga os documentos da própria base, o que evita misturar assuntos.
 
 ## Instalar no Windows
 
-1. Baixe o `Nexo-Setup-3.0.0.exe` em [Releases](https://github.com/ravelroot/Retrieval-Augmented-QA-System/releases/latest) e abra. Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações → Executar assim mesmo** (o instalador não é assinado digitalmente).
+1. Baixe o `Nexo-Setup-3.1.0.exe` em [Releases](https://github.com/ravelroot/Retrieval-Augmented-QA-System/releases/latest) e abra. Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações → Executar assim mesmo** (o instalador não é assinado digitalmente).
 2. Siga o instalador. Ele não pede administrador e termina abrindo o Nexo.
 3. Depois, abra pela pesquisa do Windows (digite **Nexo**), pelo menu Iniciar ou por `Win + R` → `nexo`.
 4. Entre com `admin` / `Nexo@2026` e escolha uma senha nova.
 
-Para as respostas com o **Llama 3.1**, instale o [Ollama](https://ollama.com/download/windows) e baixe o modelo uma vez:
+Não precisa instalar mais nada. A **IA local automática** se configura sozinha:
 
-```powershell
-winget install --id Ollama.Ollama -e
-ollama pull llama3.1
-```
+- Com o [Ollama](https://ollama.com/download/windows) instalado, o Nexo o liga em segundo plano e baixa um modelo leve (`qwen3.5:2b`, ou `qwen3.5:4b` em computadores com 16 GB e 8 núcleos), com o progresso em **Sistema e conta → Inteligência das respostas**.
+- Sem o Ollama, clique em **Instalar a IA local** no mesmo painel: o Nexo baixa o instalador oficial, confere a assinatura digital da Ollama e instala sem perguntas.
+- Enquanto isso, e sempre que o modelo falhar, as respostas saem direto dos documentos, com fonte.
 
-A primeira abertura já deixa a **Base de teste** e o **Agente de teste** prontos: abra **Chats com agentes** e pergunte, por exemplo, "Quanto tempo dura a garantia?". O modelo de embeddings e o reranker são baixados do HuggingFace na primeira indexação e na primeira pergunta e funcionam em CPU. Requisitos: Windows 10 1809 ou mais recente, 64 bits, com o Microsoft Edge WebView2 (já vem no Windows 11 e nos Windows 10 atualizados).
+A primeira abertura já deixa a **Base de teste** e o **Agente de teste** prontos: abra **Chats com agentes** e pergunte do seu jeito, por exemplo, "qto tempo dura a garantia?". Para os seus documentos, arraste os arquivos para a janela ou salve em **Documentos\Nexo**: cada subpasta vira uma base com o próprio assistente. O modelo de embeddings e o reranker são baixados do HuggingFace na primeira indexação e na primeira pergunta e funcionam em CPU. Requisitos: Windows 10 1809 ou mais recente, 64 bits, com o Microsoft Edge WebView2 (já vem no Windows 11 e nos Windows 10 atualizados).
 
 | Pasta | Conteúdo |
 |---|---|
@@ -189,6 +218,7 @@ A primeira abertura já deixa a **Base de teste** e o **Agente de teste** pronto
 | `%LOCALAPPDATA%\Nexo\logs` | `nexo.log`, com os registros do aplicativo |
 | `%LOCALAPPDATA%\Nexo\janela.json` | Tema escolhido para a janela, a tela de abertura e a barra de título |
 | `%LOCALAPPDATA%\Nexo\.env` | Opcional: variáveis avançadas (modelo em [`.env.example`](.env.example)) |
+| `Documentos\Nexo` | Pasta do Nexo: arquivos colocados aqui entram sozinhos nas bases |
 
 > Integrações: enquanto o Nexo está aberto, a API, o widget e os webhooks respondem no servidor interno (`http://127.0.0.1:8000` ou a próxima porta livre). Para o WhatsApp ou um widget em site público, deixe esse servidor alcançável (`NEXO_HOST` no `.env` e um túnel ou proxy) e defina `NEXO_PUBLIC_URL`. O painel continua só na janela do aplicativo.
 
@@ -232,7 +262,7 @@ python -m nexo
 |---|---|
 | `python -m nexo` | Abre o aplicativo (janela e servidor interno) |
 | `python -m nexo verificar [--saida arquivo.txt]` | Confere o pacote: módulos, servidor interno, painel fechado fora da janela, login, indexação, resposta e abertura de arquivo (no instalado: `Nexo.exe verificar --saida arquivo.txt`) |
-| `python -m nexo configurar` | Assistente no terminal: senha do admin e provedor de IA, com teste de conexão |
+| `python -m nexo configurar` | Assistente no terminal: senha do admin e provedor de IA (Automática primeiro), com teste de conexão |
 | `python -m nexo senha <usuario>` | Redefine a senha de uma conta e encerra as sessões dela |
 | `python -m nexo diagnostico [--completo]` | Confere banco, modelos, acervo, segurança e integrações |
 | `python -m nexo backup [--saida arquivo.zip]` | Grava o backup |
@@ -247,10 +277,10 @@ No aplicativo instalado, o `.env` fica em `%LOCALAPPDATA%\Nexo\.env`. Tudo isso 
 
 | Modo | O que instalar | `.env` |
 |---|---|---|
-| **Local e gratuito** (padrão) | [Ollama](https://ollama.com) e `ollama pull llama3.1` | já vem configurado |
+| **Automático** (padrão) | nada: o Nexo liga o Ollama, baixa o modelo e instala o Ollama com um clique | já vem configurado (`NEXO_LLM_PROVIDER=auto`) |
 | **OpenAI** | uma chave de API | `NEXO_LLM_PROVIDER=openai`, `NEXO_LLM_MODEL=gpt-4o-mini`, `OPENAI_API_KEY=...` |
 | **Rápido sem placa de vídeo** | uma chave gratuita do [Groq](https://console.groq.com/keys) | `NEXO_LLM_PROVIDER=compativel`, `NEXO_OPENAI_BASE_URL=https://api.groq.com/openai/v1`, `NEXO_LLM_MODEL=openai/gpt-oss-20b`, `OPENAI_API_KEY=...` |
-| **Local e leve** | Ollama e `ollama pull llama3.2:3b` | `NEXO_LLM_MODEL=llama3.2:3b` |
+| **Ollama com modelo fixo** | Ollama e o modelo escolhido | `NEXO_LLM_PROVIDER=ollama`, `NEXO_LLM_MODEL=qwen3.5:4b` |
 | **Compatível com OpenAI** | uma chave do serviço (Groq, OpenRouter, Gemini) ou o LM Studio aberto | `NEXO_LLM_PROVIDER=compativel`, `NEXO_OPENAI_BASE_URL=https://api.groq.com/openai/v1`, `NEXO_LLM_MODEL=...`, `OPENAI_API_KEY=...` |
 | **Reranking Cohere** | uma chave de API | `NEXO_RERANKER=cohere`, `COHERE_API_KEY=...` |
 | **Qdrant** | Qdrant local ou em nuvem | `NEXO_VECTOR_STORE=qdrant` e, para servidor, `NEXO_QDRANT_URL=...` |
@@ -258,9 +288,9 @@ No aplicativo instalado, o `.env` fica em `%LOCALAPPDATA%\Nexo\.env`. Tudo isso 
 
 No modo padrão, o modelo de embeddings (`intfloat/multilingual-e5-small`) e o reranker (`cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`) são baixados do HuggingFace na primeira pergunta e funcionam em CPU.
 
-**Respostas lentas?** Num computador sem placa de vídeo, um modelo de 8B pelo Ollama escreve poucas palavras por segundo e ocupa o processador inteiro. Para respostas em poucos segundos, use o Groq com `openai/gpt-oss-20b` (os arquivos ficam no computador, mas os trechos relevantes de cada pergunta vão para a nuvem do Groq) ou, para não enviar nada para fora, um modelo pequeno como `llama3.2:3b`. Em **Ajustes → Busca**, 3 trechos enviados ao modelo deixam o prompt menor.
+**Respostas lentas?** Na 3.0, o Llama 3.1 de 8B com trechos de 512 tokens e contexto de 8 mil ou mais deixava cada resposta lenta num computador sem placa de vídeo. O modo Automático usa um modelo de 2B ou 4B, trechos de 300 tokens e um contexto enxuto, e a resposta sai dos documentos se o modelo passar de 90 segundos. Para ir além, use o Groq com `openai/gpt-oss-20b` (os arquivos ficam no computador, mas os trechos relevantes de cada pergunta vão para a nuvem do Groq) ou o modo sem modelo, que responde em milissegundos com as frases dos documentos.
 
-O modo de teste usa um embedding léxico e devolve as frases mais relevantes dos trechos, sem LLM. Serve para validar a instalação e rodar os testes, não para uso real. As capturas de tela deste README foram feitas nesse modo.
+O modo de teste usa um embedding léxico e devolve as frases mais relevantes dos trechos, sem LLM. Serve para validar a instalação e rodar os testes, não para uso real. As capturas de tela deste README foram feitas nesse modo, com os arquivos de exemplo; a do painel da IA local usou um Ollama simulado.
 
 ## Login
 
@@ -275,7 +305,7 @@ Esse é o login pré-definido, criado quando `usuarios.json` não existe na past
 | | |
 |---|---|
 | <img src="docs/images/tela-assistente-ia.png" alt="Assistente de configuração"> | <img src="docs/images/tela-assistente-pronto.png" alt="Primeiros passos"> |
-| **Assistente de configuração**: a inteligência escolhida num cartão, com teste de conexão | **Tudo pronto**: a lista de primeiros passos |
+| **Assistente de configuração**: a IA local automática primeiro, com o painel do modelo em uso | **Tudo pronto**: a lista de primeiros passos |
 | <img src="docs/images/tela-widget-site.png" alt="Widget num site"> | <img src="docs/images/tela-widget.png" alt="Widget para sites"> |
 | **Widget** num site, com as fontes | **Widget para sites**: o código para colar, os sites autorizados e o uso |
 | <img src="docs/images/tela-openai.png" alt="API compatível com OpenAI"> | <img src="docs/images/tela-widget-celular.png" alt="Widget no celular" width="240"> |
@@ -283,7 +313,7 @@ Esse é o login pré-definido, criado quando `usuarios.json` não existe na past
 | <img src="docs/images/tela-tutorial.png" alt="Tutorial"> | <img src="docs/images/tela-agentes.png" alt="Agentes"> |
 | **Tutorial** de primeiro acesso | **Agentes**: cor, base, conversas e situação de cada agente |
 | <img src="docs/images/tela-chats.png" alt="Chats com agentes"> | <img src="docs/images/tela-bases.png" alt="Bases de conhecimento"> |
-| **Chats com agentes** em abas ou lado a lado | **Bases de conhecimento**: resumo na tampa preta e as abas Arquivos, Textos, Testar e Integrar |
+| **Chats com agentes** em abas ou lado a lado | **Bases de conhecimento**: a Pasta do Nexo, o resumo na tampa preta e as abas Arquivos, Textos, Testar e Integrar |
 | <img src="docs/images/tela-base-textos.png" alt="Textos da base"> | <img src="docs/images/tela-base-integrar.png" alt="Integrar a base"> |
 | **Textos** escritos direto na base | **Integrar**: exemplos prontos com os ids da base e do agente |
 | <img src="docs/images/tela-whatsapp.png" alt="WhatsApp"> | <img src="docs/images/tela-whatsapp-conexoes.png" alt="Conexões do WhatsApp"> |
@@ -293,9 +323,11 @@ Esse é o login pré-definido, criado quando `usuarios.json` não existe na past
 | <img src="docs/images/tela-busca.png" alt="Busca nos trechos"> | <img src="docs/images/tela-painel.png" alt="Painel de qualidade"> |
 | **Busca nos trechos** com os termos destacados | **Painel de qualidade** com as lacunas do acervo e exportação em CSV |
 | <img src="docs/images/tela-integracoes.png" alt="Integrações"> | <img src="docs/images/tela-sistema.png" alt="Sistema e conta"> |
-| **Integrações**: widget, API compatível com OpenAI, chaves de API, exemplos e webhooks | **Sistema e conta**: primeiros passos, pipeline de respostas, acervo e contas |
+| **Integrações**: widget, API compatível com OpenAI, chaves de API, exemplos e webhooks | **Sistema e conta**: primeiros passos, inteligência das respostas, pipeline, acervo e contas |
 | <img src="docs/images/tela-nao-encontrado.png" alt="Pergunta sem resposta nos documentos"> | <img src="docs/images/tela-comandos.png" alt="Paleta de comandos"> |
 | **Sem base nos PDFs**: o Nexo diz que não encontrou e sugere o próximo passo | **Paleta de comandos** (`Ctrl + K`) |
+| <img src="docs/images/tela-ia-local.png" alt="Inteligência das respostas"> | <img src="docs/images/tela-arrastar.png" alt="Arrastar arquivos"> |
+| **Inteligência das respostas**: a IA local pronta, o modelo recomendado e os instalados | **Arrastar para a janela**: os arquivos vão para a base aberta |
 | <img src="docs/images/tela-ajustes.png" alt="Ajustes"> | <img src="docs/images/tela-diagnostico.png" alt="Diagnóstico"> |
 | **Ajustes pela tela**, com o provedor de IA e o teste de conexão | **Diagnóstico** |
 | <img src="docs/images/tela-manutencao.png" alt="Manutenção"> | <img src="docs/images/tela-atividades.png" alt="Registro de atividades"> |
@@ -384,7 +416,7 @@ curl -X POST http://127.0.0.1:8000/api/ask \
   "answer": "Aperte os parafusos da tampa traseira em cruz com torque de 45 N·m [1].",
   "answered": true,
   "grounded": null,
-  "model": "ollama:llama3.1",
+  "model": "ollama:qwen3.5:2b",
   "latency_ms": 2140,
   "conversation_id": null,
   "sources": [{ "rank": 1, "document_title": "Guia de Manutenção da Bomba Centrífuga BC-40", "page": 5, "similarity": 0.62, "rerank_score": 0.91, "excerpt": "..." }]
@@ -490,18 +522,20 @@ A configuração base fica no `.env` (modelo em [`.env.example`](.env.example));
 
 | Variável | Padrão | Função |
 |---|---|---|
-| `NEXO_LLM_PROVIDER` | `ollama` | `ollama`, `openai`, `compativel` ou `extrativo` |
-| `NEXO_LLM_MODEL` | `llama3.1` | Modelo de linguagem |
-| `NEXO_OLLAMA_CONTEXT` | automático (8192 a 32768) | Contexto do Ollama em tokens (`num_ctx`). Vazio calcula pelo tamanho e pela quantidade de trechos; valores altos pedem muita memória |
+| `NEXO_LLM_PROVIDER` | `auto` | `auto` (IA local automática), `ollama`, `openai`, `compativel` ou `extrativo` |
+| `NEXO_LLM_MODEL` | `auto` | Modelo de linguagem; com `ollama`, `auto` também usa a escolha automática |
+| `NEXO_LOCAL_AI_AUTO` | `true` | Liga o Ollama, escolhe e baixa o modelo sozinho; desligado, usa só o que já estiver instalado |
+| `NEXO_LLM_TIMEOUT` | `90` | Segundos de espera pelo modelo; passou disso, a resposta sai dos documentos |
+| `NEXO_OLLAMA_CONTEXT` | automático (4096 a 32768) | Contexto do Ollama em tokens (`num_ctx`). Vazio calcula pelo tamanho e pela quantidade de trechos; valores altos pedem muita memória |
 | `NEXO_OLLAMA_KEEP_ALIVE` | `30m` | Tempo que o modelo do Ollama fica na memória depois de responder (`30m`, `2h`, `90s`; `-1` mantém sempre, `0` libera na hora) |
 | `NEXO_EMBED_PROVIDER` | `huggingface` | `huggingface`, `openai`, `ollama` ou `hash` |
 | `NEXO_EMBED_MODEL` | `intfloat/multilingual-e5-small` | Modelo de embeddings |
 | `NEXO_VECTOR_STORE` | `chroma` | `chroma` ou `qdrant` |
 | `NEXO_RERANKER` | `huggingface` | `huggingface`, `cohere` ou `none` |
-| `NEXO_CHUNK_SIZE` / `NEXO_CHUNK_OVERLAP` | `512` / `64` | Tamanho dos trechos e sobreposição, em tokens |
-| `NEXO_TOP_K` / `NEXO_TOP_N` | `12` / `4` | Candidatos da busca e trechos que vão ao modelo |
+| `NEXO_CHUNK_SIZE` / `NEXO_CHUNK_OVERLAP` | `300` / `40` | Tamanho dos trechos e sobreposição, em tokens; cada seção do documento vira trechos próprios |
+| `NEXO_TOP_K` / `NEXO_TOP_N` | `12` / `4` | Candidatos de cada busca (significado e palavras) e trechos que vão ao modelo |
 | `NEXO_MIN_SIMILARITY` | `0.15` | Similaridade mínima de cosseno |
-| `NEXO_MIN_RERANK_SCORE` | `0.1` | Nota mínima do reranker, de 0 a 1. Abaixo dela, os 2 melhores trechos ainda vão ao modelo se tiverem ao menos um décimo do corte |
+| `NEXO_MIN_RERANK_SCORE` | `0.1` | Nota mínima do reranker, de 0 a 1. Um trecho abaixo dela ainda vale se cobrir a maior parte da pergunta |
 | `NEXO_HISTORY_TURNS` | `2` | Trocas anteriores que o modelo lê quando a pergunta depende delas (0 trata cada pergunta sozinha) |
 | `NEXO_VERIFY_ANSWERS` | `false` | Verificação de fidelidade com uma segunda chamada ao LLM |
 | `NEXO_WEBHOOK_TIMEOUT` | `5` | Segundos de espera por entrega de webhook |
@@ -521,12 +555,13 @@ A configuração base fica no `.env` (modelo em [`.env.example`](.env.example));
 | `NEXO_REQUIRE_PASSWORD_CHANGE` | `true` | Exige a troca da senha padrão do admin antes de liberar a sessão |
 | `NEXO_BACKUP_HOURS` / `NEXO_BACKUP_KEEP` | `0` / `7` | Backup automático a cada N horas (0 desliga) e quantos guardar em `data/backups` |
 | `NEXO_WIDGET_RATE_LIMIT` | `10` | Perguntas por minuto de cada visitante em cada widget |
+| `NEXO_WATCH_DIR` | `auto` | Pasta do Nexo: `auto` usa `Documentos\Nexo` no aplicativo; um caminho usa essa pasta; vazio desliga |
 
 A tela **Sistema e conta** mostra a configuração ativa e os primeiros passos, e a aba **Ajustes** indica o que foi alterado em relação ao `.env`. Trocar o modelo de embeddings apaga os vetores e reindexa o acervo sozinho: o Nexo guarda em `data/vetores.json` qual modelo gerou os vetores atuais.
 
 ## Banco de dados
 
-O Nexo cria tudo sozinho na primeira execução e migra bancos antigos sem passo manual (na 2.4, cria `nx_widget`; na 2.3, acrescentou as colunas que faltavam e criou `nx_quick_reply` e `nx_audit`). Quem for popular ou administrar os dados encontra em [`Banco-de-Dados-Nexo.pdf`](Banco-de-Dados-Nexo.pdf) (e no resumo em [`docs/banco-de-dados.md`](docs/banco-de-dados.md)) o diagrama de relacionamentos, a função de cada tabela, o formato do banco vetorial e do arquivo de usuários, e como trocar o SQLite por PostgreSQL, MySQL ou SQL Server. O DDL está em [`docs/schema-postgresql.sql`](docs/schema-postgresql.sql) e [`docs/schema-sqlite.sql`](docs/schema-sqlite.sql).
+O Nexo cria tudo sozinho na primeira execução e migra bancos antigos sem passo manual (a 3.1 não muda tabelas e reindexa sozinha os documentos da 3.0 com os trechos por seção; na 2.4, cria `nx_widget`; na 2.3, acrescentou as colunas que faltavam e criou `nx_quick_reply` e `nx_audit`). Quem for popular ou administrar os dados encontra em [`Banco-de-Dados-Nexo.pdf`](Banco-de-Dados-Nexo.pdf) (e no resumo em [`docs/banco-de-dados.md`](docs/banco-de-dados.md)) o diagrama de relacionamentos, a função de cada tabela, o formato do banco vetorial e do arquivo de usuários, e como trocar o SQLite por PostgreSQL, MySQL ou SQL Server. O DDL está em [`docs/schema-postgresql.sql`](docs/schema-postgresql.sql) e [`docs/schema-sqlite.sql`](docs/schema-sqlite.sql).
 
 ```mermaid
 erDiagram
@@ -581,6 +616,7 @@ nexo/
   db.py              tabelas SQLAlchemy
   migrations.py      migração automática (bancos da 2.0 e colunas novas)
   runtime.py         ajustes pela tela (provedores, chaves e pipeline), em data/ajustes.json e data/segredos.json
+  watch.py           Pasta do Nexo: arquivos e subpastas de Documentos\Nexo viram bases, assistentes e documentos
   onboarding.py      assistente de configuração e primeiros passos
   maintenance.py     diagnóstico, manutenção, retenção, backup automático, troca de embeddings, backup e restauração
   audit.py           registro de atividades
@@ -596,18 +632,23 @@ nexo/
   jobs.py            fila de indexação
   webhooks.py        entrega assinada dos eventos
   rag/
-    engine.py        leitura dos PDFs, indexação, busca, reranking, prompt do agente e resposta
-    providers.py     LLM (inclusive compatível com OpenAI), embeddings, banco vetorial, reranker e teste de conexão
+    engine.py        trechos por seção, indexação, busca híbrida, cobertura, reranking, contexto enxuto, resposta e cache
+    language.py      português do dia a dia: gírias, erros, radicais, sinônimos, pesos e seções
+    lexical.py       índice de palavras (BM25) em memória, vocabulário e correção de digitação
+    local_ai.py      IA local automática: liga o Ollama, escolhe, baixa e instala
+    providers.py     LLM (inclusive compatível com OpenAI e IA local), embeddings, banco vetorial, reranker e teste de conexão
     hash_embedding.py  embedding léxico para testes
   api/               rotas FastAPI, esquemas e autenticação (agents.py: bases e agentes; whatsapp.py: WhatsApp; system.py: operação;
                      widgets.py: widget para sites; openai_compat.py: rotas /v1 compatíveis com OpenAI)
   static/widget.js   widget para sites, em JavaScript puro e Shadow DOM
 frontend/            interface React + TypeScript (Vite)
   src/pages/         Entrada, Assistente, Conversas, Chats, Agents, Bases, WhatsApp, Busca, Documentos, Painel, Integrações, Sistema
-  src/components/    menu, Tutorial, paleta de comandos, atalhos, trechos indexados e termos destacados
-scripts/             avaliação da recuperação, PDF de exemplo, redefinição de senha
+  src/components/    menu, Tutorial, paleta de comandos, atalhos, trechos indexados, termos destacados, IA local, Pasta do Nexo
+                     e arrastar e soltar em qualquer tela
+scripts/             avaliação da recuperação, teste dos chatbots, PDF de exemplo, redefinição de senha
   docs/              gerador do Manual e do PDF do banco de dados
-exemplos/            PDF fictício, perguntas de avaliação e base-de-teste/ (arquivos da base de teste)
+exemplos/            PDF fictício, perguntas de avaliação, base-de-teste/ (arquivos da base de teste) e avaliacao/
+                     (bases FibraMax, escola e RH e as 139 perguntas do teste dos chatbots)
 docs/                manuais em PDF, banco de dados, DDL e imagens
 tests/               testes automatizados
 desktop/             aplicativo para Windows: nexo.spec (PyInstaller), nexo.iss (Inno Setup), build.ps1, entrada.py e nexo.ico
@@ -679,6 +720,9 @@ Documentação interativa em **Integrações → /api/docs**, que abre numa jane
 | GET | `/api/audit` · `/api/audit/export` | Registro de atividades e CSV (administrador) |
 | GET | `/api/health/metrics` | Métricas no formato do Prometheus (administrador) |
 | GET | `/api/system/status` | Configuração e números do acervo |
+| GET / POST | `/api/system/ia` · `POST /api/system/ia/verificar` | Quem escreve as respostas, estado da IA local e nova verificação |
+| POST | `/api/system/ia/baixar` · `/api/system/ia/instalar` | Baixar o modelo recomendado ou instalar o Ollama no Windows (administrador) |
+| GET / POST | `/api/system/pasta` · `POST /api/system/pasta/verificar` | Pasta do Nexo: situação e leitura na hora (administrador para ler) |
 | GET | `/api/health` · `/api/health/ready` | Versão e prontidão (confere o banco; 503 se indisponível) |
 
 ## Avaliar a recuperação
@@ -693,6 +737,27 @@ Depois de criar a base de teste, avalie com o conjunto dela: `python scripts/ava
 
 O script mostra o acerto e o MRR da busca vetorial pura e com reranking, para calibrar `NEXO_TOP_K`, `NEXO_TOP_N` e os cortes de relevância. A tela **Busca nos trechos** faz a mesma conferência pergunta a pergunta.
 
+## Testar os chatbots
+
+`scripts/testar_chatbots.py` indexa bases de exemplo, faz as perguntas de [`exemplos/avaliacao/perguntas.jsonl`](exemplos/avaliacao/perguntas.jsonl) e confere cada resposta:
+
+```bash
+python scripts/testar_chatbots.py --rapido
+python scripts/testar_chatbots.py --detalhes
+python scripts/testar_chatbots.py --perguntas minhas.jsonl --base suporte=C:\docs\suporte
+```
+
+| Nível | Perguntas | Exemplo | 3.0 | 3.1 |
+|---|---|---|---|---|
+| Simples | 27 | "vcs atendem sabado?" | 33% | 100% |
+| Intermediárias | 69 | "minha net ta mt lenta oq eu faço" | 14% | 100% |
+| Complexas | 23 | "comprei faz 10 meses e a fonte pifou, ainda ta na garantia? quem paga o frete?" | 30% | 91% |
+| Conversa | 6 | "e o ultra?" depois de "quanto custa o plano turbo" | 67% | 100% |
+| Fora do assunto | 14 | "me passa uma receita de lasanha" | 100% | 79% |
+| **Total** | **139** | | **32%** | **96%** |
+
+Medido com `--rapido` (sem modelos: busca por palavras e resposta extrativa), mediana de 9 ms por resposta. A 3.0 recusava quase tudo, por isso acertava todas as fora do assunto. Sem `--rapido`, o script usa os modelos configurados (embeddings, reranker e a IA local ou o serviço escolhido); `--base nome=pasta` testa as suas próprias bases.
+
 ## Testes
 
 ```bash
@@ -704,7 +769,7 @@ python -m pytest
 ruff check .
 ```
 
-Os testes usam o modo sem modelos e cobrem o aplicativo (painel entregue só para a janela, cookie da janela, nomes de arquivo seguros, abertura de documentos e da referência da API, restauração só por administradores, restauração pendente, instância única, primeira abertura já configurada), a troca obrigatória da senha padrão, os provedores e as chaves pela tela (com `data/segredos.json` em 0600), o teste de conexão, a troca de embeddings com reindexação automática, o assistente e os primeiros passos, o backup automático com rotação e download, o widget para sites (sites autorizados, pré-voo, limite por visitante, corpo grande, pausa, troca de chave e exclusão em cascata), a API compatível com OpenAI (modelos, resposta, streaming, erros e permissão), a linha de comando `configurar` e `senha`, a checagem da porta, ajustes pela tela, índice desatualizado, diagnóstico, manutenção, backup e restauração, registro de atividades, permissão e validade das chaves, limite de perguntas, CORS, métricas do Prometheus, conversas fixadas, comentários nas avaliações, perguntas sugeridas, duplicação de agentes, painel por agente, respostas prontas, trechos indexados, importação por link (com bloqueio da rede interna), linha de comando, logs JSON, base de teste, migração de um banco da 2.2, respostas em streaming (com um modelo simulado), refazer resposta, sessões encerradas por troca de senha, criação de contas e redefinição de senha por administradores, leitura de EPUB, PPTX, XLSX e ODT (inclusive arquivos corrompidos e grandes demais), ações em lote, busca nas conversas, exportação CSV do painel, novas tentativas dos webhooks, `X-Request-ID`, prontidão, bases de conhecimento e formatos, textos, mover entre bases, agentes, conversas com agentes, migração de um banco da 2.0, tutorial, WhatsApp (simulador, webhook da Meta com assinatura, Evolution com token, envio, passagem para atendente e sugestão), autenticação, bloqueio por tentativas, cadastro em arquivo, envio e indexação de PDF, respostas com fontes, pergunta fora do conteúdo, escopo, reranking, permissões, exclusão de vetores, busca nos trechos, exportação, painel de qualidade, chaves de API, pergunta direta, webhooks com assinatura e gestão de contas. Na 3.0 entram a conversa natural (cumprimentos, agradecimentos, despedidas e ajuda), as perguntas encadeadas com uma chamada só ao modelo, o histórico resumido, as respostas parciais, as notas do reranker de 0 a 1, a segunda chance para trechos perto do corte, o corte relativo, o Ollama mantido carregado e sem "pensar", o raciocínio baixo no Groq e no Gemini, o pré-aquecimento dos modelos e a indexação fora da trava do motor.
+Os testes usam o modo sem modelos e cobrem o aplicativo (painel entregue só para a janela, cookie da janela, nomes de arquivo seguros, abertura de documentos e da referência da API, restauração só por administradores, restauração pendente, instância única, primeira abertura já configurada), a troca obrigatória da senha padrão, os provedores e as chaves pela tela (com `data/segredos.json` em 0600), o teste de conexão, a troca de embeddings com reindexação automática, o assistente e os primeiros passos, o backup automático com rotação e download, o widget para sites (sites autorizados, pré-voo, limite por visitante, corpo grande, pausa, troca de chave e exclusão em cascata), a API compatível com OpenAI (modelos, resposta, streaming, erros e permissão), a linha de comando `configurar` e `senha`, a checagem da porta, ajustes pela tela, índice desatualizado, diagnóstico, manutenção, backup e restauração, registro de atividades, permissão e validade das chaves, limite de perguntas, CORS, métricas do Prometheus, conversas fixadas, comentários nas avaliações, perguntas sugeridas, duplicação de agentes, painel por agente, respostas prontas, trechos indexados, importação por link (com bloqueio da rede interna), linha de comando, logs JSON, base de teste, migração de um banco da 2.2, respostas em streaming (com um modelo simulado), refazer resposta, sessões encerradas por troca de senha, criação de contas e redefinição de senha por administradores, leitura de EPUB, PPTX, XLSX e ODT (inclusive arquivos corrompidos e grandes demais), ações em lote, busca nas conversas, exportação CSV do painel, novas tentativas dos webhooks, `X-Request-ID`, prontidão, bases de conhecimento e formatos, textos, mover entre bases, agentes, conversas com agentes, migração de um banco da 2.0, tutorial, WhatsApp (simulador, webhook da Meta com assinatura, Evolution com token, envio, passagem para atendente e sugestão), autenticação, bloqueio por tentativas, cadastro em arquivo, envio e indexação de PDF, respostas com fontes, pergunta fora do conteúdo, escopo, reranking, permissões, exclusão de vetores, busca nos trechos, exportação, painel de qualidade, chaves de API, pergunta direta, webhooks com assinatura e gestão de contas. Na 3.0 entram a conversa natural (cumprimentos, agradecimentos, despedidas e ajuda), as perguntas encadeadas com uma chamada só ao modelo, o histórico resumido, as respostas parciais, as notas do reranker de 0 a 1, a segunda chance para trechos perto do corte, o corte relativo, o Ollama mantido carregado e sem "pensar", o raciocínio baixo no Groq e no Gemini, o pré-aquecimento dos modelos e a indexação fora da trava do motor. Na 3.1 entram a linguagem do dia a dia (gírias, abreviações, letras repetidas, radicais e plurais, pesos, seções, correção de digitação só para palavras da base, cobertura, assuntos sugeridos e cache), a bateria de chatbots com no mínimo 90% de acerto, a IA local com um Ollama simulado (escolha do modelo, download com progresso e plano B, contexto de 4.096 tokens, sem "pensar", troca de modelo depois de falhas e resposta pelos documentos sem Ollama), a troca automática do Llama 3.1 pela IA local e a Pasta do Nexo (subpastas que viram bases e agentes, atualização, retirada, links para fora da pasta, troca de pasta e arquivos enviados pela tela, que nunca são apagados).
 
 ## Documentação em PDF
 

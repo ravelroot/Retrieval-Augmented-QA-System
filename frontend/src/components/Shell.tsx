@@ -5,6 +5,8 @@ import { useAuth } from "../auth";
 import { toggleTheme, useTheme } from "../theme";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { CommandPalette } from "./CommandPalette";
+import { DropUpload } from "./DropUpload";
+import { AiRailStatus } from "./LocalAi";
 import { Icon } from "./Icon";
 import { Brand } from "./Logo";
 import { ShortcutsDialog } from "./Shortcuts";
@@ -185,6 +187,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <small>{setup.steps.find((s) => !s.done)?.label}</small>
           </NavLink>
         )}
+        <AiRailStatus />
         <nav className="rail__nav">
           {groups.map((group) => (
             <div key={group.title} className="rail__group">
@@ -241,6 +244,7 @@ export function Shell({ children }: { children: ReactNode }) {
         onShortcuts={() => { setPalette(false); setShortcuts(true); }} />}
       {tutorial && <Tutorial name={user?.name ?? ""} onDone={finishTutorial} />}
       {shortcuts && <ShortcutsDialog onClose={() => setShortcuts(false)} />}
+      <DropUpload />
     </div>
   );
 }

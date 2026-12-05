@@ -71,6 +71,8 @@ def steps(settings: Settings, users, s: Session) -> list[dict]:
     ai = settings.llm_provider != "extrativo"
     model = {"ollama": f"Ollama com {settings.llm_model}", "openai": f"OpenAI com {settings.llm_model}",
              "compativel": f"{settings.llm_model} num serviço compatível"}.get(settings.llm_provider, "Sem modelo de linguagem")
+    if settings.uses_local_ai:
+        model = "IA local automática, cuidada pelo Nexo"
     out = [
         {"id": "password", "label": "Trocar a senha padrão", "done": not users.default_admin_active(), "to": "/configurar",
          "detail": "A conta admin não usa mais a senha pré-definida." if not users.default_admin_active()
