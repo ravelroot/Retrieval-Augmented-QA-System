@@ -10,3 +10,4 @@
 *.woff2 binary
 *.zip binary
 *.db binary
+*.exe binary

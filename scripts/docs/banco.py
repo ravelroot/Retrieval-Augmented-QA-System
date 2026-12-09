@@ -465,6 +465,12 @@ def visao_geral(d):
     ], larguras=["24%", "76%"])
 
     d.secao(f"O que mudou na {VERSAO[:3]}", novo=True)
+    d.p("Nenhuma tabela, coluna ou arquivo de dados mudou: o banco da 3.1 abre na 3.2 como está. O `Nexo.exe` da pasta do "
+        "projeto roda o Nexo pelo código-fonte, com os dados em `data/` da própria pasta (ou em `NEXO_DATA_DIR`), "
+        "separados dos dados do aplicativo instalado em `%LOCALAPPDATA%\\Nexo\\data`. Para levar um acervo de um para "
+        "o outro, use o backup e a restauração. Os únicos arquivos novos são as assinaturas do inicializador, "
+        "`.venv\\nexo-python.txt` e `frontend\\dist\\.nexo-interface`, fora da pasta de dados.")
+    d.p("**Na 3.1** mudou o seguinte:")
     d.lista([
         "Nenhuma tabela nem coluna mudou: o banco da 3.0 abre na 3.1 como está.",
         "Os trechos passam a respeitar as seções do texto e ficam menores (300 tokens, sobreposição de 40). Cada trecho "

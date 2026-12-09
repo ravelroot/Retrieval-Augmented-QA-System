@@ -1,0 +1,30 @@
+#include <windows.h>
+
+1 ICON "nexo.ico"
+1 RT_MANIFEST "iniciador.manifest"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION VERSAO_NUMEROS
+PRODUCTVERSION VERSAO_NUMEROS
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "041604B0"
+        BEGIN
+            VALUE "CompanyName", "ravelroot"
+            VALUE "FileDescription", "Nexo"
+            VALUE "FileVersion", VERSAO_TEXTO
+            VALUE "InternalName", "Nexo"
+            VALUE "LegalCopyright", "MIT License"
+            VALUE "OriginalFilename", "Nexo.exe"
+            VALUE "ProductName", "Nexo"
+            VALUE "ProductVersion", VERSAO_TEXTO
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0416, 1200
+    END
+END

@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <b>Versão 3.1.1</b><br>
+  <b>Versão 3.2.0</b><br>
   Aplicativo para Windows (Nexo-Setup.exe) · pywebview + WebView2 · PyInstaller · Inno Setup · Python 3.11+ · FastAPI · LlamaIndex · Busca híbrida (embeddings + BM25) · Português do dia a dia (gírias, erros de digitação e sinônimos) · ChromaDB ou Qdrant · Reranking HuggingFace ou Cohere · IA local automática (Ollama + Qwen), OpenAI ou compatíveis (Groq, OpenRouter, Gemini, LM Studio) · WhatsApp (Evolution API ou Cloud API) · Widget para sites · API compatível com OpenAI · React 19 · TypeScript
 </p>
 
@@ -23,6 +23,18 @@
 <p align="center">
   <img src="docs/images/tela-chats.png" alt="Chats com vários agentes lado a lado">
 </p>
+
+## Novidades da 3.2
+
+A 3.2.0 traz o `Nexo.exe` na raiz do projeto: um inicializador que abre o Nexo direto da pasta do código-fonte, sem instalador e sem digitar comandos.
+
+| Novidade | Como funciona |
+|---|---|
+| **Nexo.exe na pasta do projeto** | Dois cliques e o Nexo abre na mesma janela do aplicativo. Na primeira vez, uma janela de progresso cria o `.venv`, instala as dependências do Python e compila a interface. Nas próximas, abre direto. |
+| **Prepara só o que mudou** | O inicializador guarda uma assinatura do `requirements.txt` e outra da pasta `frontend`. Reinstala as dependências só quando o `requirements.txt` muda e recompila a interface só quando algum arquivo dela muda. |
+| **Avisos claros** | Sem Python 3.11+ (64 bits), sem Node.js ou com uma etapa que falhou, a janela diz o que falta e onde baixar. Se o Nexo fechar ao abrir, o aviso aponta o registro do erro. |
+| **Leve e seguro** | Executável nativo de 80 KB para Windows 10 ou mais recente, sem dependências extras e sem pedir administrador, com ASLR, DEP, ícone e versão. Os pacotes vêm do PyPI e do npm, pelo `pip` e pelo `npm` do próprio computador. |
+| **Build reproduzível** | O código fica em `desktop/iniciador.c`, e `scripts/gerar_iniciador.py` gera o mesmo binário em qualquer sistema com o compilador `ziglang` do PyPI. |
 
 ## Novidades da 3.1
 
@@ -199,7 +211,7 @@ flowchart LR
 
 ## Instalar no Windows
 
-1. Baixe o `Nexo-Setup-3.1.1.exe` em [Releases](https://github.com/ravelroot/Retrieval-Augmented-QA-System/releases/latest) e abra. Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações → Executar assim mesmo** (o instalador não é assinado digitalmente).
+1. Baixe o `Nexo-Setup-3.2.0.exe` em [Releases](https://github.com/ravelroot/Retrieval-Augmented-QA-System/releases/latest) e abra. Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações → Executar assim mesmo** (o instalador não é assinado digitalmente).
 2. Siga o instalador. Ele não pede administrador e termina abrindo o Nexo.
 3. Depois, abra pela pesquisa do Windows (digite **Nexo**), pelo menu Iniciar ou por `Win + R` → `nexo`.
 4. Entre com `admin` / `Nexo@2026` e escolha uma senha nova.
@@ -234,7 +246,7 @@ Publicar uma release no GitHub gera e anexa o instalador sozinho (workflow [`des
 powershell -ExecutionPolicy Bypass -File desktop\build.ps1
 ```
 
-O script cria `.venv-build`, instala as dependências, compila a interface, empacota o `dist\Nexo\Nexo.exe` com o PyInstaller, roda `Nexo.exe verificar` (módulos, servidor interno, painel fechado fora da janela, login, indexação, resposta e abertura de arquivo) e gera `desktop\saida\Nexo-Setup-3.0.0.exe` com o Inno Setup (instalado pelo `winget` se faltar). Com `-SemInstalador`, para no `Nexo.exe`.
+O script cria `.venv-build`, instala as dependências, compila a interface, empacota o `dist\Nexo\Nexo.exe` com o PyInstaller, roda `Nexo.exe verificar` (módulos, servidor interno, painel fechado fora da janela, login, indexação, resposta e abertura de arquivo) e gera `desktop\saida\Nexo-Setup-3.2.0.exe` com o Inno Setup (instalado pelo `winget` se faltar). Com `-SemInstalador`, para no `Nexo.exe`.
 
 | Arquivo | Papel |
 |---|---|
@@ -243,6 +255,33 @@ O script cria `.venv-build`, instala as dependências, compila a interface, empa
 | `desktop/nexo.iss` | Instalador do Inno Setup (menu Iniciar, pesquisa do Windows, `App Paths`, desinstalador) |
 | `desktop/build.ps1` | Build completo no Windows |
 | `desktop/nexo.ico` | Ícone do aplicativo e do instalador |
+| `desktop/iniciador.c` | Código do `Nexo.exe` da raiz, que prepara o `.venv` e a interface e abre o Nexo pelo código-fonte (recursos em `iniciador.rc` e `iniciador.manifest`) |
+| `scripts/gerar_iniciador.py` | Build reproduzível do `Nexo.exe` com o `ziglang` |
+
+### Abrir pela pasta do projeto (Nexo.exe)
+
+Para usar o Nexo direto do código-fonte, sem instalar, dê dois cliques no `Nexo.exe` da raiz do projeto. Precisa do **Python 3.11+ de 64 bits** (de preferência o 3.12) e do **Node.js 20.19+**. Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações → Executar assim mesmo** (o executável não é assinado digitalmente).
+
+1. Na primeira vez, uma janela mostra o progresso: cria o `.venv`, instala o `requirements.txt` e compila a interface em `frontend/dist`. Leva alguns minutos; não feche a janela.
+2. Em seguida, o Nexo abre na janela do aplicativo, com os dados em `data/` e o `.env` da pasta do projeto.
+3. Nas próximas vezes, abre direto. Depois de atualizar o projeto, o inicializador refaz só a etapa necessária.
+
+| Situação | O que o `Nexo.exe` faz |
+|---|---|
+| `.venv` ausente ou `requirements.txt` alterado | Cria o ambiente (procura `py -3.12`, `py -3.13`, `py -3.11` e `python`) e instala as dependências |
+| `frontend/dist` ausente ou arquivo da interface alterado | Roda `npm ci` e `npm run build` em `frontend/` |
+| Falta o Python, o Node.js ou a internet | Mostra o que falta e onde baixar, e espera o Enter para fechar |
+| O Nexo fechou ao abrir | Mostra o código de saída e aponta `.venv\nexo-inicio.log` e `%LOCALAPPDATA%\Nexo\logs\nexo.log` |
+| Está fora da raiz do projeto | Avisa que precisa ficar junto do `requirements.txt` e das pastas `nexo` e `frontend` |
+
+O Nexo instalado e o da pasta do projeto usam a mesma trava de instância única: abra um de cada vez. Para gerar o `Nexo.exe` de novo depois de alterar `desktop/iniciador.c`:
+
+```bash
+python -m pip install ziglang
+python scripts/gerar_iniciador.py
+```
+
+O script compila para Windows x64 em qualquer sistema e grava o binário na raiz, com a versão do arquivo `VERSION`.
 
 ### Rodar pelo código-fonte
 
@@ -647,13 +686,15 @@ frontend/            interface React + TypeScript (Vite)
   src/pages/         Entrada, Assistente, Conversas, Chats, Agents, Bases, WhatsApp, Busca, Documentos, Painel, Integrações, Sistema
   src/components/    menu, Tutorial, paleta de comandos, atalhos, trechos indexados, termos destacados, IA local, Pasta do Nexo
                      e arrastar e soltar em qualquer tela
-scripts/             avaliação da recuperação, teste dos chatbots, PDF de exemplo, redefinição de senha
+scripts/             avaliação da recuperação, teste dos chatbots, PDF de exemplo, redefinição de senha e build do Nexo.exe
   docs/              gerador do Manual e do PDF do banco de dados
 exemplos/            PDF fictício, perguntas de avaliação, base-de-teste/ (arquivos da base de teste) e avaliacao/
                      (bases FibraMax, escola e RH e as 139 perguntas do teste dos chatbots)
 docs/                manuais em PDF, banco de dados, DDL e imagens
 tests/               testes automatizados
-desktop/             aplicativo para Windows: nexo.spec (PyInstaller), nexo.iss (Inno Setup), build.ps1, entrada.py e nexo.ico
+desktop/             aplicativo para Windows: nexo.spec (PyInstaller), nexo.iss (Inno Setup), build.ps1, entrada.py, nexo.ico
+                     e o inicializador (iniciador.c, iniciador.rc e iniciador.manifest)
+Nexo.exe             inicializador: prepara o .venv e a interface e abre o Nexo pela pasta do projeto
 ```
 
 ## API

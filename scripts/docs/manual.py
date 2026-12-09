@@ -41,11 +41,24 @@ def visao_geral(d):
     ])
 
     d.secao(f"O que há de novo na {VERSAO}")
-    d.p(f"A {VERSAO} corrige a logo: o traço fino do N continua igual, mas agora fecha os cantos, encostando no topo "
-        "da haste esquerda e na base da direita, sem os degraus que sobravam. A haste direita também deixa de ser "
-        "cortada na tela. Vale para o aplicativo, o ícone do Windows, o favicon, a página do projeto, as capturas e "
-        "estes PDFs. O restante desta seção resume o que chegou na 3.1.")
-    d.p(f"A versão {VERSAO[:3]} muda como o Nexo entende as perguntas e como alimenta os agentes. O alvo são pessoas comuns: "
+    d.p(f"A {VERSAO} traz o `Nexo.exe` na raiz do projeto: um inicializador que abre o Nexo direto da pasta do "
+        "código-fonte, sem instalador e sem digitar comandos. Na primeira vez, ele cria o `.venv`, instala as "
+        "dependências e compila a interface numa janela de progresso; nas próximas, abre direto e só refaz a etapa "
+        "que mudou (seção 2.8).")
+    d.cartoes([
+        ("Dois cliques", "Nexo.exe na raiz",
+         "Abre a mesma janela do aplicativo pelo código-fonte, com os dados em `data/` e o `.env` da pasta do projeto."),
+        ("Prepara só o que mudou", "assinaturas",
+         "Reinstala o Python só quando o `requirements.txt` muda e recompila a interface só quando a pasta `frontend` muda."),
+        ("Avisos claros", "Python, Node.js e erros",
+         "Diz o que falta e onde baixar e, se o Nexo fechar ao abrir, aponta o registro do erro."),
+        ("Leve e reproduzível", "80 KB, nativo",
+         "Sem administrador, com ASLR e DEP; `scripts/gerar_iniciador.py` gera o mesmo binário com o `ziglang`."),
+    ])
+    d.p("Na 3.1.1, a logo foi corrigida: o traço fino do N passou a fechar os cantos, encostando no topo da haste "
+        "esquerda e na base da direita, e a haste direita deixou de ser cortada na tela. O restante desta seção resume "
+        "o que chegou na 3.1.")
+    d.p("A versão 3.1 muda como o Nexo entende as perguntas e como alimenta os agentes. O alvo são pessoas comuns: "
         "quem escreve com gíria, abreviação, erro de digitação e sem usar as palavras do documento. A configuração "
         "também ficou automática: basta abrir o Nexo, enviar os arquivos e perguntar.")
     d.cartoes([
@@ -308,6 +321,37 @@ def instalacao(d):
          "pelo winget se faltar"),
     ], larguras=["22%", "78%"])
     d.p("Com `-SemInstalador`, o script para no `Nexo.exe`, que já abre direto, sem instalar.")
+
+    d.secao("Pela pasta do projeto (Nexo.exe)", novo=True)
+    d.p("O `Nexo.exe` da raiz do projeto abre o Nexo direto do código-fonte, sem instalar e sem digitar comandos. "
+        "Precisa do Python 3.11+ de 64 bits (de preferência o 3.12) e do Node.js 20.19+. Se o Windows mostrar \"O "
+        "Windows protegeu o computador\", clique em **Mais informações › Executar assim mesmo**: o executável não é "
+        "assinado digitalmente.")
+    d.passos([
+        "Dê dois cliques no `Nexo.exe` da pasta do projeto.",
+        "Na primeira vez, uma janela mostra o progresso: cria o `.venv`, instala o `requirements.txt` e compila a "
+        "interface em `frontend/dist`. Leva alguns minutos; não feche a janela.",
+        "O Nexo abre na janela do aplicativo, com os dados em `data/` e o `.env` da pasta do projeto.",
+        "Nas próximas vezes, abre direto. Depois de atualizar o projeto, o inicializador refaz só a etapa necessária.",
+    ])
+    d.tabela(["Situação", "O que o Nexo.exe faz"], [
+        ("`.venv` ausente ou `requirements.txt` alterado", "Cria o ambiente (procura `py -3.12`, `py -3.13`, `py -3.11` e "
+         "`python`) e instala as dependências"),
+        ("`frontend/dist` ausente ou arquivo da interface alterado", "Roda `npm ci` e `npm run build` em `frontend`"),
+        ("Falta o Python, o Node.js ou a internet", "Mostra o que falta e onde baixar e espera o Enter para fechar"),
+        ("O Nexo fechou ao abrir", "Mostra o código de saída e aponta `.venv\\nexo-inicio.log` e "
+         "`%LOCALAPPDATA%\\Nexo\\logs\\nexo.log`"),
+        ("Fora da raiz do projeto", "Avisa que precisa ficar junto do `requirements.txt` e das pastas `nexo` e `frontend`"),
+    ], larguras=["38%", "62%"])
+    d.p("O inicializador guarda a assinatura do `requirements.txt` em `.venv\\nexo-python.txt` e a da pasta `frontend` "
+        "(sem `node_modules` e `dist`) em `frontend\\dist\\.nexo-interface`. O Nexo instalado e o da pasta do projeto "
+        "usam a mesma trava de instância única: abra um de cada vez.")
+    d.p("O código fica em `desktop/iniciador.c`, com o ícone, o manifesto e a versão em `desktop/iniciador.rc`. Para gerar "
+        "o binário de novo, em qualquer sistema:")
+    d.codigo("""
+python -m pip install ziglang
+python scripts/gerar_iniciador.py
+""")
 
     d.secao("Pelo código-fonte")
     d.codigo("""
@@ -1599,6 +1643,8 @@ flowchart LR
          "WebView2, abertura de arquivos, restauração, primeira abertura configurada e a verificação do pacote"),
         ("`nexo/cli.py`", "Linha de comando `python -m nexo`: abre o aplicativo, configurar, senha, verificar "
          ", diagnostico, backup, restaurar, reindexar, base-de-teste, contas e versao"),
+        ("`desktop/iniciador.c`", "O `Nexo.exe` da raiz: prepara o `.venv` e a interface quando mudam e abre o Nexo pelo "
+         "código-fonte; gerado por `scripts/gerar_iniciador.py`"),
         ("`nexo/logs.py` / `nexo/context.py`", "Registros em texto ou JSON com o id do pedido, a conta e o IP"),
         ("`nexo/knowledge.py`", "Leitura de DOCX, ODT, EPUB, PPTX, XLSX, TXT, MD, CSV, JSON, HTML e textos em partes para "
          "indexar, com o limite de 50 MB por item dos pacotes zip"),
@@ -2361,6 +2407,10 @@ cd frontend && npm update && npm run build
         ("WhatsApp não recebe mensagens", "Webhook não registrado", "Veja a seção 6.7"),
         ("Tutorial não aparece mais", "Já foi visto pela conta", "Use Ver tutorial na paleta ou em Sistema e conta"),
         ("\"A interface não foi compilada\"", "Rodando pelo código-fonte sem o build", "cd frontend, npm ci e npm run build"),
+        ("Nexo.exe diz que o Python não foi encontrado", "Python ausente, de 32 bits ou anterior ao 3.11", "Instale o "
+         "Python 3.12 de 64 bits e abra o Nexo.exe de novo"),
+        ("Nexo.exe avisa que o Nexo fechou ao abrir", "Erro na abertura pelo código-fonte", "Veja `.venv\\nexo-inicio.log` "
+         "e o nexo.log; apague o `.venv` para reinstalar"),
         ("Esqueci a senha do admin", "Senha trocada e perdida", "Outro administrador usa Redefinir senha; sem nenhum, rode "
          "`python -m nexo senha admin` pelo código-fonte"),
         ("API em outra porta", "A 8000 estava ocupada; o Nexo usou a próxima livre", "Veja a porta em nexo.log ou defina "
