@@ -75,7 +75,7 @@ function ChatPane({ tab, bot, focused, compact, onFocus, onClose, onUpdate, onAc
   const [question, setQuestion] = useState("");
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState("");
-  const [open, setOpen] = useState<Record<string, number | null>>({});
+  const [open, setOpen] = useState<Set<string>>(() => new Set());
   const [streamText, setStreamText] = useState("");
   const [redoing, setRedoing] = useState<string | null>(null);
   const aborter = useRef<AbortController | null>(null);
@@ -150,8 +150,8 @@ function ChatPane({ tab, bot, focused, compact, onFocus, onClose, onUpdate, onAc
       const updated = await api.regenerate(message.id);
       setConversation((current) => current && ({ ...current, items: current.items.map((m) => (m.id === updated.id ? updated : m)) }));
       setOpen((current) => {
-        const next = { ...current };
-        delete next[updated.id];
+        const next = new Set(current);
+        next.delete(updated.id);
         return next;
       });
       onActivity();
@@ -169,15 +169,11 @@ function ChatPane({ tab, bot, focused, compact, onFocus, onClose, onUpdate, onAc
     }
   }
 
-  function toggle(message: Message, rank: number | null) {
+  function toggle(message: Message) {
     setOpen((current) => {
-      const has = message.id in current;
-      if (has && (rank === null || current[message.id] === rank)) {
-        const next = { ...current };
-        delete next[message.id];
-        return next;
-      }
-      return { ...current, [message.id]: rank };
+      const next = new Set(current);
+      if (!next.delete(message.id)) next.add(message.id);
+      return next;
     });
   }
 
@@ -227,19 +223,18 @@ function ChatPane({ tab, bot, focused, compact, onFocus, onClose, onUpdate, onAc
         )}
         {items.map((m, index) => {
           if (m.role === "user") return <div key={m.id} className="msg msg--user"><p>{m.content}</p></div>;
-          const shown = m.id in open;
+          const shown = open.has(m.id);
           const query = items[index - 1]?.content ?? "";
           return (
             <div key={m.id} className={`msg msg--bot${m.answered === false ? " msg--missing" : ""}`}>
               {m.answered === false ? (
                 <div className="missing"><strong>{m.content}</strong></div>
               ) : (
-                <AnswerText text={m.content} sources={m.sources.length} active={shown ? open[m.id] : null}
-                  onCite={(rank) => toggle(m, rank)} />
+                <AnswerText text={m.content} />
               )}
               <footer className="msg__foot">
                 {m.sources.length > 0 && (
-                  <button className="link-button" onClick={() => toggle(m, null)} aria-expanded={shown}>
+                  <button className="link-button" onClick={() => toggle(m)} aria-expanded={shown}>
                     {shown ? "Ocultar trechos" : `Ver ${plural(m.sources.length, "trecho", "trechos")}`}
                   </button>
                 )}
@@ -256,13 +251,11 @@ function ChatPane({ tab, bot, focused, compact, onFocus, onClose, onUpdate, onAc
               {redoing === m.id && <div className="busline" aria-hidden="true"><span /></div>}
               {shown && (
                 <ol className="pane__sources">
-                  {m.sources
-                    .filter((s) => open[m.id] === null || open[m.id] === undefined || s.rank === open[m.id])
-                    .map((s) => (
-                      <li key={s.rank}>
-                        <SourceSlip source={s} query={query} active={open[m.id] === s.rank} onError={setError} />
-                      </li>
-                    ))}
+                  {m.sources.map((s) => (
+                    <li key={s.rank}>
+                      <SourceSlip source={s} query={query} active={false} onError={setError} />
+                    </li>
+                  ))}
                 </ol>
               )}
             </div>
@@ -282,7 +275,7 @@ function ChatPane({ tab, bot, focused, compact, onFocus, onClose, onUpdate, onAc
             <div className="msg msg--user"><p>{pending}</p></div>
             {streamText ? (
               <div className="msg msg--bot" aria-live="polite">
-                <AnswerText text={streamText} sources={0} active={null} onCite={() => undefined} />
+                <AnswerText text={streamText} />
                 <div className="busline" aria-hidden="true"><span /></div>
               </div>
             ) : (

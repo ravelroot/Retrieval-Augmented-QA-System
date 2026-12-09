@@ -52,6 +52,18 @@ def finish(settings: Settings, who: str, done: bool = True) -> str | None:
     return data.get("concluido_em")
 
 
+def ready_bases(settings: Settings) -> set[str]:
+    value = _read(settings).get("bases_prontas")
+    return {str(v) for v in value} if isinstance(value, list) else set()
+
+
+def mark_ready_base(settings: Settings, key: str) -> None:
+    data = _read(settings)
+    done = sorted(ready_bases(settings) | {key})
+    data["bases_prontas"] = done
+    _write(settings, data)
+
+
 def _count(s: Session, query) -> int:
     return int(s.scalar(query) or 0)
 

@@ -4,6 +4,7 @@ import ctypes
 import json
 import logging
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -25,6 +26,9 @@ LIGHT = ("qwen3.5:2b", "qwen2.5:3b", "llama3.2:3b", "qwen3:1.7b", "qwen2.5:1.5b"
 PULL = {"forte": ("qwen3.5:4b", "qwen2.5:3b"), "leve": ("qwen3.5:2b", "qwen2.5:1.5b")}
 PROFILES = {"leve": "leve", "completo": "forte"}
 UPGRADE_RETRY = 1800.0
+MIN_PROMPT_TOKENS = 16
+MIN_OUTPUT_TOKENS = 8
+SIZE = re.compile(r":e?(\d+(?:\.\d+)?)b\b")
 INSTALLER_URL = "https://ollama.com/download/OllamaSetup.exe"
 INSTALLER_FLAGS = ("/SP-", "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART")
 CHECK_EVERY = 30.0
@@ -62,6 +66,11 @@ def matches(installed: str, wanted: str) -> bool:
     if name == want or name.startswith(want + "-") or name == f"{want}:latest":
         return True
     return ":" not in want and name.split(":", 1)[0] == want
+
+
+def size(name: str | None) -> float | None:
+    found = SIZE.search((name or "").lower())
+    return float(found.group(1)) if found else None
 
 
 def choose(installed: list[str], preferred: tuple[str, ...], failed: set[str]) -> str | None:
@@ -106,6 +115,7 @@ class LocalAI:
         self._failed: dict[str, int] = {}
         self._checking = False
         self._upgrade_after = 0.0
+        self._speeds: dict[str, tuple[float, float]] = {}
 
     def _request(self, path: str, body: dict | None = None, timeout: float = 2.0):
         data = json.dumps(body).encode("utf-8") if body is not None else None
@@ -142,6 +152,7 @@ class LocalAI:
             return {"state": self.state, "model": self.model, "installed": list(self.installed), "progress": self.progress,
                     "detail": self.detail, "target": self.target, "recommended": self.recommended()[0], "tier": self.tier(),
                     "profile": self.profile(),
+                    "speed": round(self._speeds[self.model][1], 1) if self.model in self._speeds else None,
                     "can_install": os.name == "nt", "auto": self.s.local_ai_auto, "url": self.s.ollama_url}
 
     def inspect(self) -> dict:
@@ -225,9 +236,46 @@ class LocalAI:
         if time.monotonic() < self._upgrade_after:
             return None
         wanted = PULL["forte"]
-        if any(choose(installed, (name,), failed) for name in wanted):
+        if any(choose(installed, (name,), set()) for name in wanted):
             return None
         return wanted[0]
+
+    def record(self, model: str | None, prompt_tokens: float, prompt_seconds: float, output_tokens: float,
+               output_seconds: float) -> None:
+        if not model:
+            return
+        prompt = prompt_tokens / prompt_seconds if prompt_tokens >= MIN_PROMPT_TOKENS and prompt_seconds > 0 else None
+        output = output_tokens / output_seconds if output_tokens >= MIN_OUTPUT_TOKENS and output_seconds > 0 else None
+        with self._lock:
+            old = self._speeds.get(model)
+            if old:
+                prompt = (old[0] + prompt) / 2 if prompt else old[0]
+                output = (old[1] + output) / 2 if output else old[1]
+            if prompt and output:
+                self._speeds[model] = (prompt, output)
+
+    def speed(self, model: str | None) -> tuple[float, float] | None:
+        with self._lock:
+            return self._speeds.get(model or "")
+
+    def lighter(self, model: str | None) -> str | None:
+        current = size(model)
+        if current is None:
+            return None
+        with self._lock:
+            failed = {name for name, count in self._failed.items() if count >= FAILURES}
+            installed = [name for name in self.installed if name not in failed and name != model]
+        options = [(size(name), name) for name in installed
+                   if any(matches(name, known) for known in LIGHT) and (size(name) or current) < current]
+        return max(options)[1] if options else None
+
+    def estimate(self, model: str | None, reference: str | None) -> tuple[float, float] | None:
+        rates = self.speed(reference)
+        small, large = size(model), size(reference)
+        if not rates or not small or not large:
+            return None
+        factor = large / small
+        return rates[0] * factor, rates[1] * factor
 
     def report_failure(self, model: str | None, error: Exception | str) -> None:
         if not model:

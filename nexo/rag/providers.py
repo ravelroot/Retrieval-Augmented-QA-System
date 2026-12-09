@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import logging
 import math
 import re
 import time
+from collections.abc import Iterator
 from typing import Any
 
 from llama_index.core.bridge.pydantic import PrivateAttr
@@ -13,10 +15,21 @@ from llama_index.core.schema import MetadataMode, NodeWithScore, QueryBundle
 
 from nexo.config import Settings
 
+log = logging.getLogger("nexo.providers")
 
 CONTEXT_WINDOW = 32768
 MAX_ANSWER_TOKENS = 512
+COMPLETE_ANSWER_TOKENS = 768
+REASONING_TOKENS = 2048
+COMPLETE_CONTEXT = 8192
 COMPLETE_TIMEOUT = 180.0
+THINKING_FAMILIES = ("qwen3", "deepseek-r1", "magistral")
+RAW_FAMILIES = ("qwen3",)
+NO_THINK_TEMPLATE = "<|im_start|>user\n{prompt}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+NO_THINK_STOP = ("<|im_end|>", "<|endoftext|>")
+PROBE_TOKENS = 32
+PROBE = "Leia o trecho e responda em uma frase curta. " + "O Nexo responde dúvidas com base nos documentos enviados e cita " \
+        "o trecho e a página de onde tirou cada informação, sem inventar valores, prazos ou nomes. " * 8
 INDEX_FORMAT = "3"
 
 LLM_PROVIDERS = {"auto": "IA local automática", "ollama": "Ollama", "openai": "OpenAI", "compativel": "Compatível com OpenAI",
@@ -59,11 +72,20 @@ def build_embedding(s: Settings):
     raise ProviderError(f"Provedor de embeddings desconhecido: {s.embed_provider}")
 
 
+def complete(s: Settings) -> bool:
+    return s.uses_local_ai and s.local_ai_profile == "completo"
+
+
+def answer_tokens(s: Settings) -> int:
+    return COMPLETE_ANSWER_TOKENS if complete(s) else MAX_ANSWER_TOKENS
+
+
 def ollama_context(s: Settings) -> int:
     if s.ollama_context:
         return s.ollama_context
     needed = min(s.top_n * s.chunk_size, 900) * 1.3 + 1024 + MAX_ANSWER_TOKENS
-    return min(32768, max(4096, math.ceil(needed / 1024) * 1024))
+    size = min(32768, max(4096, math.ceil(needed / 1024) * 1024))
+    return max(size, COMPLETE_CONTEXT) if complete(s) else size
 
 
 def keep_alive(value: str) -> int | str:
@@ -84,21 +106,63 @@ def reasoning_effort(s: Settings) -> str | None:
     return None
 
 
+def can_think(model: str | None) -> bool:
+    return bool(model) and _family(model).startswith(THINKING_FAMILIES)
+
+
+def raw_no_think(model: str | None) -> bool:
+    return bool(model) and _family(model).startswith(RAW_FAMILIES)
+
+
 def llm_timeout(s: Settings) -> float:
-    if s.uses_local_ai and s.local_ai_profile == "completo":
-        return max(s.llm_timeout, COMPLETE_TIMEOUT)
-    return s.llm_timeout
+    return max(s.llm_timeout, COMPLETE_TIMEOUT) if complete(s) else s.llm_timeout
 
 
-def build_ollama(s: Settings, model: str):
+def build_ollama(s: Settings, model: str, reasoning: bool = False):
     try:
         from llama_index.llms.ollama import Ollama
     except ImportError as e:
         raise _need("llama-index-llms-ollama", "o Ollama") from e
+    thinks = reasoning and can_think(model)
     return Ollama(model=model, base_url=s.ollama_url, temperature=s.llm_temperature,
                   request_timeout=llm_timeout(s), context_window=ollama_context(s), keep_alive=keep_alive(s.ollama_keep_alive),
-                  thinking="low" if _family(model).startswith("gpt-oss") else False,
-                  additional_kwargs={"num_predict": MAX_ANSWER_TOKENS})
+                  thinking="low" if _family(model).startswith("gpt-oss") else thinks,
+                  additional_kwargs={"num_predict": REASONING_TOKENS if thinks else answer_tokens(s)})
+
+
+def stats(raw: Any) -> tuple[float, float, float, float] | None:
+    def value(key: str):
+        try:
+            return raw[key]
+        except (KeyError, TypeError, IndexError):
+            return getattr(raw, key, None)
+
+    found = [value(k) for k in ("prompt_eval_count", "prompt_eval_duration", "eval_count", "eval_duration")]
+    if not all(isinstance(x, (int, float)) and not isinstance(x, bool) and x > 0 for x in found):
+        return None
+    return float(found[0]), found[1] / 1e9, float(found[2]), found[3] / 1e9
+
+
+def stream_without_thinking(llm: Any, prompt: str) -> Iterator[tuple[str, int, Any]]:
+    options = {"num_ctx": llm.context_window, "temperature": llm.temperature, "stop": list(NO_THINK_STOP),
+               **(llm.additional_kwargs or {})}
+    for part in llm.client.generate(model=llm.model, prompt=NO_THINK_TEMPLATE.format(prompt=prompt), raw=True,
+                                    stream=True, keep_alive=llm.keep_alive, options=options):
+        yield getattr(part, "response", None) or "", 0, part
+
+
+def measure(llm: Any) -> tuple[float, float, float, float] | None:
+    if llm is None:
+        return None
+    try:
+        extra = {"think": False} if can_think(llm.model) else {}
+        raw = llm.client.generate(model=llm.model, prompt=PROBE, keep_alive=llm.keep_alive,
+                                  options={"num_ctx": llm.context_window, "num_predict": PROBE_TOKENS, "temperature": 0},
+                                  **extra)
+    except Exception as e:
+        log.info("Não foi possível medir a velocidade da IA local: %s", e)
+        return None
+    return stats(raw)
 
 
 def build_llm(s: Settings, model: str | None = None):

@@ -67,6 +67,7 @@ class Settings(BaseSettings):
     backup_keep: int = Field(7, ge=1, le=90)
     widget_rate_limit: int = Field(10, ge=1, le=600)
     watch_dir: str | None = "auto"
+    ready_bases: bool = True
 
     llm_provider: Literal["auto", "ollama", "openai", "compativel", "extrativo"] = "auto"
     llm_model: str = "auto"
@@ -74,6 +75,8 @@ class Settings(BaseSettings):
     llm_timeout: float = Field(90.0, gt=0, le=600)
     local_ai_auto: bool = True
     local_ai_profile: Literal["auto", "leve", "completo"] = "auto"
+    local_ai_reasoning: bool = True
+    local_ai_target: float = Field(35.0, ge=5, le=600)
     ollama_url: str = "http://localhost:11434"
     ollama_context: int | None = Field(None, ge=2048, le=131072)
     ollama_keep_alive: str = "30m"

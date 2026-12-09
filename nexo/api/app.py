@@ -16,7 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.routing import APIRoute
 
-from nexo import __version__, context, db, jobs, maintenance, watch
+from nexo import __version__, context, db, jobs, maintenance, sample, watch
 from nexo.api.agents import router as agents_router
 from nexo.api.deps import ApiError, get_users
 from nexo.api.openai_compat import router as openai_router
@@ -103,6 +103,8 @@ async def lifespan(app: FastAPI):
     pending = jobs.resume_pending()
     if pending:
         log.info("Retomando a indexação de %d documento(s).", pending)
+    for nome in sample.ensure_ready(settings, get_users()):
+        log.info("Base pronta %s criada; a indexação segue em segundo plano.", nome)
     if settings.uses_local_ai:
         local_ai.manager(settings).refresh(background=True)
     folder = watch.folder_sync(settings)

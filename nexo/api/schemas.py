@@ -721,6 +721,9 @@ class LocalAIOut(BaseModel):
     last_error: str | None = None
     profile: str = "auto"
     tier: str | None = None
+    reasoning: bool = False
+    speed: float | None = None
+    target_seconds: float = 35.0
 
 
 class LocalAIPullIn(BaseModel):

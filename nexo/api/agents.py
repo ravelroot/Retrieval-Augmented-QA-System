@@ -88,12 +88,16 @@ def create_base(body: sc.BaseIn, p: Principal = Depends(current_user), database:
 
 
 @router.post("/bases/sample", response_model=sc.SampleOut, status_code=201)
-def create_sample(p: Principal = Depends(current_user), database: Session = Depends(db.get_db)):
+def create_sample(preset: str = Query(sample.TESTE, pattern="^[a-z]{1,30}$"), p: Principal = Depends(current_user),
+                  database: Session = Depends(db.get_db)):
+    if preset not in sample.PRESETS:
+        raise ApiError(404, "NO_SAMPLE", f"Base pronta desconhecida: {preset}.")
     try:
-        result = sample.create(database, p.username)
+        result = sample.create(database, p.username, key=preset)
     except sample.SampleError as e:
         raise ApiError(404, "NO_SAMPLE", str(e))
-    audit.record("base.sample", "base", result.base.id, {"added": len(result.added), "bot_id": result.bot.id}, actor=p.username)
+    audit.record("base.sample", "base", result.base.id,
+                 {"added": len(result.added), "bot_id": result.bot.id, "preset": preset}, actor=p.username)
     return sc.SampleOut(base=_base_out(database, result.base, p), bot=_bot_out(database, result.bot, p),
                         added=len(result.added), existed=result.existed)
 

@@ -8,20 +8,29 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import pytest
 
 from nexo.config import Settings
-from nexo.rag import local_ai
+from nexo.rag import local_ai, providers
 from nexo.rag.engine import RagEngine
 from tests.conftest import FIXTURES, login
 
 
+TIMING = {"prompt_eval_count": 400, "prompt_eval_duration": 200_000_000, "eval_count": 50,
+          "eval_duration": 500_000_000}
+
+
 class FakeOllama:
     def __init__(self, models: list[str] | None = None, reply: str = "Fica vermelho fixo e entra em recuperação [1].",
-                 refuse: set[str] | None = None, chat_error: bool = False):
+                 refuse: set[str] | None = None, chat_error: bool = False, delay: float = 0.0,
+                 pieces: list[str] | None = None, leak_thinking: bool = False):
         self.models = list(models or [])
         self.reply = reply
+        self.delay = delay
+        self.pieces = pieces
+        self.leak_thinking = leak_thinking
         self.refuse = refuse or set()
         self.chat_error = chat_error
         self.chats: list[dict] = []
         self.pulls: list[str] = []
+        self.generates: list[dict] = []
         fake = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -70,18 +79,37 @@ class FakeOllama:
                         self.send_response(200)
                         self.send_header("Content-Type", "application/x-ndjson")
                         self.end_headers()
-                        for piece in (fake.reply[:10], fake.reply[10:]):
-                            chunk = {"model": body["model"], "message": {"role": "assistant", "content": piece}, "done": False}
-                            self.wfile.write(json.dumps(chunk).encode() + b"\n")
-                        last = {"model": body["model"], "message": {"role": "assistant", "content": ""}, "done": True,
-                                "done_reason": "stop"}
-                        self.wfile.write(json.dumps(last).encode() + b"\n")
+                        try:
+                            for piece in fake.pieces or (fake.reply[:10], fake.reply[10:]):
+                                time.sleep(fake.delay)
+                                message = {"role": "assistant", "content": piece}
+                                if fake.leak_thinking:
+                                    message = {"role": "assistant", "content": "", "thinking": piece}
+                                chunk = {"model": body["model"], "message": message, "done": False}
+                                self.wfile.write(json.dumps(chunk).encode() + b"\n")
+                                self.wfile.flush()
+                            last = {"model": body["model"], "message": {"role": "assistant", "content": ""}, "done": True,
+                                    "done_reason": "stop", **TIMING}
+                            self.wfile.write(json.dumps(last).encode() + b"\n")
+                        except OSError:
+                            pass
                         return
                     self._json(200, {"model": body["model"], "message": message, "done": True, "done_reason": "stop",
-                                     "prompt_eval_count": 10, "eval_count": 5})
+                                     **TIMING})
                     return
                 if self.path == "/api/generate":
-                    self._json(200, {"model": body.get("model"), "response": "", "done": True})
+                    fake.generates.append(body)
+                    if body.get("raw") and body.get("stream"):
+                        self.send_response(200)
+                        self.send_header("Content-Type", "application/x-ndjson")
+                        self.end_headers()
+                        for piece in (fake.reply[:10], fake.reply[10:]):
+                            chunk = {"model": body["model"], "response": piece, "done": False}
+                            self.wfile.write(json.dumps(chunk).encode() + b"\n")
+                        last = {"model": body["model"], "response": "", "done": True, "done_reason": "stop", **TIMING}
+                        self.wfile.write(json.dumps(last).encode() + b"\n")
+                        return
+                    self._json(200, {"model": body.get("model"), "response": "", "done": True, **TIMING})
                     return
                 self._json(404, {"error": "not found"})
 
@@ -98,6 +126,7 @@ class FakeOllama:
 def fake_ollama(monkeypatch):
     monkeypatch.setattr(local_ai, "executable", lambda: None)
     monkeypatch.setattr(local_ai, "tier", lambda: "leve")
+    monkeypatch.setattr(providers, "RAW_FAMILIES", ())
     local_ai.reset()
     servers: list[FakeOllama] = []
 
@@ -202,12 +231,106 @@ def test_failed_complete_download_keeps_the_current_model(fake_ollama, tmp_path)
     assert server.pulls == ["qwen3.5:4b", "qwen2.5:3b"]
 
 
-def test_complete_profile_waits_longer_for_the_model(tmp_path):
+def test_answers_aim_for_35_seconds_without_a_hard_cut(tmp_path):
     from nexo.rag import providers
-    assert providers.llm_timeout(auto_settings(tmp_path, "http://127.0.0.1:9")) == 90.0
-    assert providers.llm_timeout(auto_settings(tmp_path, "http://127.0.0.1:9", local_ai_profile="completo")) == 180.0
-    assert providers.llm_timeout(auto_settings(tmp_path, "http://127.0.0.1:9", local_ai_profile="completo",
-                                               llm_timeout=300)) == 300.0
+    for profile, timeout in (("auto", 90.0), ("completo", 180.0)):
+        s = auto_settings(tmp_path, "http://127.0.0.1:9", local_ai_profile=profile)
+        assert s.local_ai_target == 35.0
+        assert providers.build_ollama(s, "qwen3.5:4b", reasoning=True).request_timeout == timeout
+
+
+def test_speed_is_measured_when_warming_up(fake_ollama, tmp_path):
+    from nexo.rag import providers
+    assert providers.stats({"prompt_eval_count": 300, "prompt_eval_duration": 1_000_000_000, "eval_count": 32,
+                            "eval_duration": 2_000_000_000}) == (300.0, 1.0, 32.0, 2.0)
+    assert providers.stats({"prompt_eval_count": 10, "eval_count": 5}) is None
+    server = fake_ollama(models=["qwen3.5:2b"])
+    s = auto_settings(tmp_path, server.url)
+    e = RagEngine(s)
+    e._warm_up()
+    assert local_ai.manager(s).speed("qwen3.5:2b") == (2000.0, 100.0)
+    assert server.generates[-1]["prompt"] == providers.PROBE
+    assert local_ai.manager(s).status()["speed"] == 100.0
+
+
+def test_slow_computers_get_shorter_answers_lighter_models_or_the_documents(fake_ollama, tmp_path):
+    server = fake_ollama(models=["qwen3.5:4b", "qwen3.5:2b"])
+    s = auto_settings(tmp_path, server.url, local_ai_profile="completo")
+    ai = local_ai.manager(s)
+    assert ai.refresh()["model"] == "qwen3.5:4b" and ai.lighter("qwen3.5:4b") == "qwen3.5:2b"
+    e = RagEngine(s)
+    e.ingest("d1", "Manual", "manual.pdf", FIXTURES / "manual-exemplo.pdf")
+    ai.record("qwen3.5:4b", 1000, 100.0, 100, 100.0)
+    slow = e.ask("como reseto o roteador?", [], None, cache=False)
+    assert slow.answered and slow.model == "ollama:qwen3.5:2b" and server.chats[-1]["model"] == "qwen3.5:2b"
+    assert server.chats[-1]["options"]["num_predict"] == 120
+    ai.record("qwen3.5:2b", 2000, 2.0, 1000, 10.0)
+    light = e.ask("como reseto o roteador?", [], None, cache=False)
+    assert light.model == "ollama:qwen3.5:2b" and server.chats[-1]["model"] == "qwen3.5:2b"
+    assert server.chats[-1]["options"]["num_predict"] == 768
+    ai.record("qwen3.5:4b", 2000, 2.0, 300, 10.0)
+    hard = e.ask("qual a diferença entre resetar o roteador e atualizar o firmware?", [], None, cache=False)
+    sent = server.chats[-1]
+    assert hard.model == "ollama:qwen3.5:4b" and sent["model"] == "qwen3.5:4b" and sent["think"] is False
+    assert 120 <= sent["options"]["num_predict"] < 768
+
+
+def test_slow_answers_go_past_the_target_without_being_cut(fake_ollama, tmp_path):
+    pieces = ["Segure o botão RESET por 15 segundos para voltar ao padrão de fábrica [1].", " Depois aguarde o reinício [1]."]
+    server = fake_ollama(models=["qwen3.5:2b"], delay=0.6, pieces=pieces)
+    s = auto_settings(tmp_path, server.url, local_ai_target=5)
+    local_ai.manager(s).refresh()
+    e = RagEngine(s)
+    e.ingest("d1", "Manual", "manual.pdf", FIXTURES / "manual-exemplo.pdf")
+    whole = e.ask("como reseto o roteador?", [], None, cache=False)
+    assert whole.model == "ollama:qwen3.5:2b" and whole.text == "".join(pieces)
+
+
+def test_complete_profile_reasons_on_hard_questions_with_more_context(fake_ollama, tmp_path):
+    server = fake_ollama(models=["qwen3.5:4b"])
+    s = auto_settings(tmp_path, server.url, local_ai_profile="completo")
+    local_ai.manager(s).refresh()
+    e = RagEngine(s)
+    e.ingest("d1", "Manual", "manual.pdf", FIXTURES / "manual-exemplo.pdf")
+    simple = e.ask("como reseto o roteador?", [], None, cache=False)
+    sent = server.chats[-1]
+    assert simple.model == "ollama:qwen3.5:4b" and sent["think"] is False
+    assert sent["options"]["num_ctx"] == 8192 and sent["options"]["num_predict"] == 768
+    assert "passos numerados" in sent["messages"][-1]["content"]
+    hard = e.ask("qual a diferença entre resetar o roteador e atualizar o firmware?", [], None, cache=False)
+    sent = server.chats[-1]
+    assert hard.answered and hard.model == "ollama:qwen3.5:4b · raciocínio"
+    assert sent["think"] is True and sent["options"]["num_predict"] == 2048
+    assert "Compare lado a lado" in sent["messages"][-1]["content"]
+
+
+def test_light_model_or_reasoning_off_never_thinks(fake_ollama, tmp_path):
+    server = fake_ollama(models=["qwen3.5:2b", "qwen3.5:4b"])
+    question = "qual a diferença entre resetar o roteador e atualizar o firmware?"
+    for folder, extra in (("leve", {}), ("sem", {"local_ai_profile": "completo", "local_ai_reasoning": False})):
+        local_ai.reset()
+        s = auto_settings(tmp_path / folder, server.url, **extra)
+        local_ai.manager(s).refresh()
+        e = RagEngine(s)
+        e.ingest("d1", "Manual", "manual.pdf", FIXTURES / "manual-exemplo.pdf")
+        answer = e.ask(question, [], None, cache=False)
+        assert answer.answered and "raciocínio" not in answer.model and server.chats[-1]["think"] is False
+
+
+def test_invented_values_fall_back_to_the_documents(fake_ollama, tmp_path):
+    server = fake_ollama(models=["qwen3.5:2b"], reply="Segure o botão RESET por 45 segundos [1].")
+    s = auto_settings(tmp_path, server.url)
+    local_ai.manager(s).refresh()
+    e = RagEngine(s)
+    e.ingest("d1", "Manual", "manual.pdf", FIXTURES / "manual-exemplo.pdf")
+    checked = e.ask("como reseto o roteador?", [], None, cache=False)
+    assert checked.answered and checked.model == "extrativo · conferido"
+    assert "15 segundos" in checked.text and "45" not in checked.text
+    server.reply = "Segure o botão RESET por 15 segundos [1][9]."
+    kept = e.ask("como reseto o roteador?", [], None, cache=False)
+    assert kept.model == "ollama:qwen3.5:2b" and kept.text == "Segure o botão RESET por 15 segundos [1]."
+    pieces = list(e.ask_stream("como reseto o roteador?", [], None, cache=False))
+    assert pieces[-1].text == "Segure o botão RESET por 15 segundos [1]."
 
 
 def test_without_ollama_answers_come_straight_from_the_documents(fake_ollama, tmp_path):
@@ -232,7 +355,7 @@ def test_engine_answers_with_the_local_model(fake_ollama, tmp_path):
     assert sent["model"] == "qwen2.5:3b" and sent["think"] is False
     assert sent["options"]["num_ctx"] == 4096 and sent["options"]["num_predict"] == 512
     prompt = sent["messages"][-1]["content"]
-    assert "gírias, abreviações ou erros de digitação" in prompt and "Trechos:" in prompt
+    assert "gírias, abreviações e erros de digitação" in prompt and "Trechos:" in prompt
     assert "modo de recuperação" in prompt
     assert len(prompt) < 6000
     pieces = list(e.ask_stream("e se a atualização falhar?", [], None, cache=False))
@@ -285,8 +408,99 @@ def test_local_ai_api_in_auto_mode(client, fake_ollama):
         assert r.status_code == 200 and "local_ai_profile" in r.json()["changed"]
         body = client.post("/api/system/ia/verificar", headers=headers).json()
         assert body["profile"] == "completo" and body["tier"] == "forte" and body["model"] in ("qwen2.5:3b", "qwen3.5:4b")
+        assert body["reasoning"] is (body["model"] == "qwen3.5:4b") and body["target_seconds"] == 35.0
         r = client.put("/api/system/settings", headers=headers, json={"values": {"local_ai_profile": "turbo"}})
         assert r.status_code == 400
     finally:
         settings.llm_provider = "extrativo"
         settings.local_ai_profile = "auto"
+        settings.local_ai_reasoning = True
+
+
+def test_indexacao_espera_a_resposta_terminar(tmp_path):
+    from nexo.rag.engine import FOREGROUND
+    e = RagEngine(Settings(data_dir=tmp_path, embed_provider="hash", reranker="none", llm_provider="extrativo"))
+    done = threading.Event()
+
+    def indexar():
+        e.ingest("d1", "Manual", "manual.pdf", FIXTURES / "manual-exemplo.pdf")
+        done.set()
+
+    with FOREGROUND.busy():
+        worker = threading.Thread(target=indexar)
+        worker.start()
+        assert not done.wait(0.6)
+    worker.join(30)
+    assert done.is_set() and not FOREGROUND.active()
+
+
+def test_resposta_segura_a_indexacao_enquanto_responde(fake_ollama, tmp_path):
+    from nexo.rag.engine import FOREGROUND
+    server = fake_ollama(models=["qwen3.5:2b"])
+    s = auto_settings(tmp_path, server.url)
+    local_ai.manager(s).refresh()
+    e = RagEngine(s)
+    e.ingest("d1", "Manual", "manual.pdf", FIXTURES / "manual-exemplo.pdf")
+    seen = []
+    original = e._stream_plan
+
+    def observar(plan):
+        seen.append(FOREGROUND.active())
+        yield from original(plan)
+
+    e._stream_plan = observar
+    assert e.ask("como reseto o roteador?", [], None, cache=False).answered
+    assert seen == [True] and not FOREGROUND.active()
+
+
+def test_completo_so_amplia_o_contexto_nas_perguntas_dificeis(fake_ollama, tmp_path):
+    from nexo.rag.engine import COMPLETE_EXTRA_NODES
+    server = fake_ollama(models=["qwen3.5:4b"])
+    s = auto_settings(tmp_path, server.url, local_ai_profile="completo")
+    e = RagEngine(s)
+    simples = e.interpret("o que é uma linguagem de programação?")
+    dificil = e.interpret("qual a diferença entre resetar o roteador e atualizar o firmware?")
+    assert not e._rich(simples) and e._keep(simples) == s.top_n
+    assert e._rich(dificil) and e._keep(dificil) == s.top_n + COMPLETE_EXTRA_NODES
+    leve = RagEngine(auto_settings(tmp_path / "leve", server.url))
+    assert not leve._rich(dificil)
+
+
+def test_modelo_que_pensa_mesmo_desligado_responde_sem_cair_no_extrativo(fake_ollama, tmp_path):
+    server = fake_ollama(models=["qwen3.5:4b"], leak_thinking=True)
+    s = auto_settings(tmp_path, server.url)
+    local_ai.manager(s).refresh()
+    e = RagEngine(s)
+    e.ingest("d1", "Manual", "manual.pdf", FIXTURES / "manual-exemplo.pdf")
+    first = e.ask("o que acontece se a atualização de firmware falhar?", [], None, cache=False)
+    assert first.answered and first.model == "ollama:qwen3.5:4b" and "recuperação" in first.text
+    assert server.chats[-1]["think"] is False
+    sent = server.generates[-1]
+    assert sent["raw"] is True and sent["prompt"].endswith("<think>\n\n</think>\n\n")
+    assert "<|im_end|>" in sent["options"]["stop"]
+    chats = len(server.chats)
+    again = e.ask("como reseto o roteador?", [], None, cache=False)
+    assert again.answered and len(server.chats) == chats and server.generates[-1]["raw"] is True
+
+
+def test_qwen3_responde_com_o_pensamento_desligado_no_proprio_prompt(fake_ollama, tmp_path, monkeypatch):
+    monkeypatch.setattr(providers, "RAW_FAMILIES", ("qwen3",))
+    server = fake_ollama(models=["qwen3.5:2b"])
+    s = auto_settings(tmp_path, server.url)
+    local_ai.manager(s).refresh()
+    e = RagEngine(s)
+    e.ingest("d1", "Manual", "manual.pdf", FIXTURES / "manual-exemplo.pdf")
+    answer = e.ask("o firmware travou e a luz ficou vermelha, oq eu faço?", [], None)
+    assert answer.answered and answer.text == server.reply and answer.model == "ollama:qwen3.5:2b"
+    raw = [g for g in server.generates if g.get("raw")]
+    assert raw and raw[-1]["prompt"].endswith("<think>\n\n</think>\n\n") and not server.chats
+
+
+def test_resposta_simples_tem_limite_menor_de_tokens(fake_ollama, tmp_path):
+    server = fake_ollama(models=["qwen2.5:3b"])
+    s = auto_settings(tmp_path, server.url)
+    local_ai.manager(s).refresh()
+    e = RagEngine(s)
+    e.ingest("d1", "Manual", "manual.pdf", FIXTURES / "manual-exemplo.pdf")
+    assert e.ask("qual a temperatura de operação?", [], None).answered
+    assert server.chats[-1]["options"]["num_predict"] <= 400

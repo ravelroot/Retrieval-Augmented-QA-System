@@ -1,0 +1,49 @@
+{"base": "programacao", "nivel": "simples", "pergunta": "o que é uma linguagem de programação?", "contem": ["sintaxe|regras"]}
+{"base": "programacao", "nivel": "simples", "pergunta": "pra que serve o docker?", "contem": ["conteiner|container"]}
+{"base": "programacao", "nivel": "simples", "pergunta": "o que é kubernetes", "contem": ["orquestr"]}
+{"base": "programacao", "nivel": "simples", "pergunta": "o que faz o terraform plan?", "contem": ["plan"], "nao_contem": ["ansible"]}
+{"base": "programacao", "nivel": "simples", "pergunta": "o que é uma fixture no pytest", "contem": ["fixture"]}
+{"base": "programacao", "nivel": "simples", "pergunta": "quais sao os pilares da poo?", "contem": ["encapsulamento", "heranca", "polimorfismo"]}
+{"base": "programacao", "nivel": "simples", "pergunta": "o que significa SOLID", "contem": ["responsabilidade unica|single responsibility"]}
+{"base": "programacao", "nivel": "simples", "pergunta": "o que é o teorema CAP", "contem": ["consistencia", "disponibilidade"]}
+{"base": "programacao", "nivel": "simples", "pergunta": "pra que serve o insomnia", "contem": ["insomnia"], "nao_contem": ["postman e a plataforma"]}
+{"base": "programacao", "nivel": "simples", "pergunta": "o que é o borrow checker do rust?", "contem": ["emprestimo|borrow"]}
+{"base": "programacao", "nivel": "simples", "pergunta": "o que é um JWT", "contem": ["token"]}
+{"base": "programacao", "nivel": "simples", "pergunta": "qual o código http de recurso criado?", "contem": ["201"]}
+{"base": "programacao", "nivel": "simples", "pergunta": "quantos diagramas a uml tem?", "contem": ["14"]}
+{"base": "programacao", "nivel": "simples", "pergunta": "o que é virtual thread no java", "contem": ["virtual"]}
+{"base": "programacao", "nivel": "simples", "pergunta": "oq é crashloopbackoff", "contem": ["reinici"]}
+{"base": "programacao", "nivel": "intermediaria", "pergunta": "qual a diferença de uma linguagem de programação pra um framework?", "contem": ["framework", "linguagem"], "nao_contem": ["dart foi criado", "c# (le-se"]}
+{"base": "programacao", "nivel": "intermediaria", "pergunta": "diferença entre put e patch", "contem": ["put", "patch"]}
+{"base": "programacao", "nivel": "intermediaria", "pergunta": "qual a diferença entre cmd e entrypoint no docker?", "contem": ["entrypoint", "cmd"]}
+{"base": "programacao", "nivel": "intermediaria", "pergunta": "rest e restful sao a mesma coisa?", "contem": ["restful"]}
+{"base": "programacao", "nivel": "intermediaria", "pergunta": "qual a diferença entre security group e nacl na aws", "contem": ["estado"]}
+{"base": "programacao", "nivel": "intermediaria", "pergunta": "diferença entre agregação e composição na uml", "contem": ["agregacao", "composicao"]}
+{"base": "programacao", "nivel": "intermediaria", "pergunta": "como evitar sql injection", "contem": ["parametriz"]}
+{"base": "programacao", "nivel": "intermediaria", "pergunta": "qual a diferença entre deployment e statefulset", "contem": ["statefulset"]}
+{"base": "programacao", "nivel": "intermediaria", "pergunta": "quando usar nosql em vez de banco relacional?", "contem": ["escala|esquema"]}
+{"base": "programacao", "nivel": "intermediaria", "pergunta": "qual a diferença entre 401 e 403", "contem": ["401", "403"]}
+{"base": "programacao", "nivel": "intermediaria", "pergunta": "como rodar só um teste no pytest?", "contem": ["::|-k"]}
+{"base": "programacao", "nivel": "intermediaria", "pergunta": "quais as categorias do owasp top 10 2025", "contem": ["broken access control"]}
+{"base": "programacao", "nivel": "intermediaria", "pergunta": "qual a diferença entre docker compose e docker-compose", "contem": ["v2|v1"]}
+{"base": "programacao", "nivel": "complexa", "pergunta": "qual a diferença entre monolito e microsservicos e quando usar cada um?", "contem": ["microsservic", "monolito"]}
+{"base": "programacao", "nivel": "complexa", "pergunta": "compare tipagem estatica e dinamica", "contem": ["estatica", "dinamica"]}
+{"base": "programacao", "nivel": "complexa", "pergunta": "qual a diferença entre terraform e ansible?", "contem": ["terraform", "ansible"]}
+{"base": "programacao", "nivel": "complexa", "pergunta": "o que é rag e qual a diferença pra fine tuning?", "contem": ["rag", "fine"]}
+{"base": "programacao", "nivel": "complexa", "pergunta": "e no python, como funciona?", "historico": ["como funciona a concorrência em go?"], "contem": ["gil|asyncio|thread"]}
+{"base": "programacao", "nivel": "complexa", "pergunta": "e qual a diferença pra classe abstrata?", "historico": ["o que é uma interface em java?"], "contem": ["abstrat"]}
+{"base": "programacao", "nivel": "conversa", "pergunta": "opa, bom dia! tudo certo?", "contem": ["bom dia"]}
+{"base": "programacao", "nivel": "conversa", "pergunta": "valeu, ajudou demais", "contem": []}
+{"base": "programacao", "nivel": "fora", "pergunta": "quem ganhou a copa do mundo de 2022?"}
+{"base": "programacao", "nivel": "fora", "pergunta": "qual a receita de bolo de cenoura?"}
+{"base": "programacao", "nivel": "fora", "pergunta": "qual o preço do bitcoin hoje?"}
+{"base": "programacao", "nivel": "simples", "pergunta": "qual são os frameworks pra linguagem java?", "contem": ["spring boot", "quarkus"], "nao_contem": [".net", "asp.net"]}
+{"base": "programacao", "nivel": "simples", "pergunta": "quais os principais frameworks python?", "contem": ["django", "fastapi"]}
+{"base": "programacao", "nivel": "intermediaria", "pergunta": "se eu quiser montar uma aplicação de e-commerce, qual melhor linguagem e framework me indica?", "contem": ["next.js|typescript|shopify|spring"], "nao_contem": ["arduino", "nao encontrei"]}
+{"base": "programacao", "nivel": "intermediaria", "pergunta": "qual banco de dados usar num e-commerce?", "contem": ["postgresql"]}
+{"base": "programacao", "nivel": "simples", "pergunta": "qual a melhor linguagem pra fazer app mobile?", "contem": ["kotlin|swift|flutter"]}
+{"base": "programacao", "nivel": "simples", "pergunta": "qual linguagem aprender primeiro?", "contem": ["python"]}
+{"base": "programacao", "nivel": "intermediaria", "pergunta": "qual stack usar num mvp?", "contem": ["next.js|django|rails|laravel"]}
+{"base": "programacao", "nivel": "complexa", "pergunta": "e no python?", "historico": ["quais são os frameworks do java?"], "contem": ["django|fastapi|flask"], "nao_contem": ["spring"]}
+{"base": "programacao", "nivel": "intermediaria", "pergunta": "vale a pena usar plataforma pronta ou fazer a loja virtual do zero?", "contem": ["plataforma"]}
+{"base": "programacao", "nivel": "simples", "pergunta": "quais os frameworks do c#?", "contem": ["asp.net"], "nao_contem": ["spring boot"]}

@@ -5,7 +5,8 @@ import math
 import re
 import threading
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from functools import lru_cache
 from operator import itemgetter
 
 from rapidfuzz import process
@@ -16,6 +17,10 @@ from nexo.rag import language
 K1 = 1.2
 B = 0.75
 MIN_WORD = 3
+WORD = re.compile(r"[^\W\d_][\w#+]*")
+SENTENCE_START = frozenset(".!?:;•-–—(\"“'»*")
+PROPER_SHARE = 0.6
+PROPER_MIN = 3
 PHONETIC_RULES = (
     (re.compile(r"[sc]h"), "x"), (re.compile(r"lh"), "li"), (re.compile(r"nh"), "ni"), (re.compile(r"ph"), "f"),
     (re.compile(r"qu(?=[ei])"), "k"), (re.compile(r"gu(?=[ei])"), "g"), (re.compile(r"qu"), "ku"),
@@ -25,6 +30,30 @@ PHONETIC_RULES = (
     (re.compile(r"l$"), "u"), (re.compile(r"o$"), "u"), (re.compile(r"e$"), "i"), (re.compile(r"am$"), "ao"),
     (re.compile(r"n$"), "m"), (re.compile(r"(.)\1+"), r"\1"),
 )
+
+
+@lru_cache(maxsize=100_000)
+def _term(word: str) -> str | None:
+    terms = language.index_terms(word)
+    return terms[0] if terms else None
+
+
+def casing(text: str) -> tuple[Counter, Counter]:
+    capital: Counter = Counter()
+    middle: Counter = Counter()
+    for line in text.splitlines():
+        for match in WORD.finditer(line):
+            before = line[:match.start()].rstrip()
+            if not before or before[-1] in SENTENCE_START:
+                continue
+            word = match.group(0)
+            term = _term(word)
+            if term is None:
+                continue
+            middle[term] += 1
+            if word[0].isupper():
+                capital[term] += 1
+    return capital, middle
 
 
 def phonetic(word: str) -> str:
@@ -41,6 +70,8 @@ class _Chunk:
     terms: tuple[str, ...]
     words: Counter
     section: str | None
+    capital: Counter = field(default_factory=Counter)
+    middle: Counter = field(default_factory=Counter)
 
 
 class LexicalIndex:
@@ -50,6 +81,8 @@ class LexicalIndex:
         self._chunks: dict[str, _Chunk] = {}
         self._sources: dict[str, list[str]] = {}
         self._words: Counter = Counter()
+        self._capital: Counter = Counter()
+        self._middle: Counter = Counter()
         self._total = 0
         self._vocab: list[str] | None = None
         self._phonetic: dict[str, str] | None = None
@@ -62,6 +95,8 @@ class LexicalIndex:
             self._chunks.clear()
             self._sources.clear()
             self._words.clear()
+            self._capital.clear()
+            self._middle.clear()
             self._total = 0
             self._changed()
 
@@ -78,14 +113,17 @@ class LexicalIndex:
         terms = language.index_terms(full)
         words = Counter(w for w in language.raw_tokens(full) if not w[0].isdigit() and len(w) >= MIN_WORD)
         tf = Counter(terms)
+        capital, middle = casing(full)
         with self._lock:
             if chunk_id in self._chunks:
                 self._drop(chunk_id)
             for term, count in tf.items():
                 self._postings.setdefault(term, {})[chunk_id] = count
-            self._chunks[chunk_id] = _Chunk(source_id, max(len(terms), 1), tuple(tf), words, section)
+            self._chunks[chunk_id] = _Chunk(source_id, max(len(terms), 1), tuple(tf), words, section, capital, middle)
             self._sources.setdefault(source_id, []).append(chunk_id)
             self._words.update(words)
+            self._capital.update(capital)
+            self._middle.update(middle)
             self._total += max(len(terms), 1)
             self._changed()
 
@@ -102,6 +140,10 @@ class LexicalIndex:
         self._words.subtract(chunk.words)
         for word in [w for w in chunk.words if self._words[w] <= 0]:
             del self._words[word]
+        for counts, removed in ((self._capital, chunk.capital), (self._middle, chunk.middle)):
+            counts.subtract(removed)
+            for term in [t for t in removed if counts[t] <= 0]:
+                del counts[term]
         self._total -= chunk.length
         ids = self._sources.get(chunk.source)
         if ids is not None:
@@ -123,6 +165,12 @@ class LexicalIndex:
         chunk = self._chunks.get(chunk_id)
         return chunk.source if chunk else None
 
+    def section_chunks(self, source_id: str | None, section: str | None) -> list[str]:
+        if not source_id or not section:
+            return []
+        with self._lock:
+            return [chunk_id for chunk_id in self._sources.get(source_id, []) if self._chunks[chunk_id].section == section]
+
     def section_of(self, chunk_id: str) -> str | None:
         chunk = self._chunks.get(chunk_id)
         return chunk.section if chunk else None
@@ -135,6 +183,10 @@ class LexicalIndex:
     def present(self, chunk_id: str, term: str) -> bool:
         posting = self._postings.get(term)
         return posting is not None and chunk_id in posting
+
+    def proper(self, term: str) -> bool:
+        middle = self._middle.get(term, 0)
+        return middle >= PROPER_MIN and self._capital.get(term, 0) >= PROPER_SHARE * middle
 
     def known(self, word: str) -> bool:
         return word in self._words or language.stem(word) in self._postings

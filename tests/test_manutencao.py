@@ -5,6 +5,7 @@ import io
 import json
 import sqlite3
 import zipfile
+from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
 
@@ -498,3 +499,83 @@ def test_sample_base_cli(client, capsys):
     assert "Indexando 6 arquivo(s)" in out and out.count(": ok") == 6
     cli.main(["base-de-teste"])
     assert "já existe" in capsys.readouterr().out
+
+
+def test_guia_de_programacao(client):
+    from nexo import jobs
+    headers = login(client)
+    r = client.post("/api/bases/sample?preset=programacao", headers=headers)
+    assert r.status_code == 201, r.text
+    out = r.json()
+    assert out["base"]["name"] == "Programação" and out["bot"]["name"] == "Agente de Programação"
+    assert out["added"] == 1 and out["existed"] is False and len(out["bot"]["suggestions"]) == 4
+    jobs.wait_idle(timeout=600)
+    docs = client.get(f"/api/bases/{out['base']['id']}/documents", headers=headers).json()
+    assert [d["title"] for d in docs] == ["Guia de Programação"]
+    assert docs[0]["status"] == "READY" and docs[0]["pages"] > 100, docs[0]["error"]
+    conv = client.post("/api/conversations", headers=headers, json={"bot_id": out["bot"]["id"]}).json()
+    answer = client.post(f"/api/conversations/{conv['id']}/messages", headers=headers,
+                         json={"content": "Qual a diferença entre REST e RESTful?"}).json()["answer"]
+    assert answer["answered"] is True and "RESTful" in answer["content"] and "Richardson" in answer["content"]
+    again = client.post("/api/bases/sample?preset=programacao", headers=headers).json()
+    assert again["existed"] is True and again["added"] == 0
+    assert client.post("/api/bases/sample?preset=nada", headers=headers).status_code == 404
+    assert client.post("/api/bases/sample?preset=Nada!", headers=headers).status_code == 422
+
+
+def test_bases_prontas_na_abertura(client):
+    from nexo import jobs, onboarding
+    from nexo.api.app import create_app
+    from nexo.config import get_settings
+    headers = login(client)
+    settings = get_settings()
+    settings.ready_bases = True
+    try:
+        with TestClient(create_app()):
+            pass
+        jobs.wait_idle(timeout=600)
+        bases = client.get("/api/bases", headers=headers).json()
+        guia = [b for b in bases if b["name"] == "Programação"]
+        assert len(guia) == 1 and onboarding.ready_bases(settings) == {"programacao"}
+        with TestClient(create_app()):
+            pass
+        assert [b["name"] for b in client.get("/api/bases", headers=headers).json()].count("Programação") == 1
+        bot = next(b for b in client.get("/api/bots", headers=headers).json() if b["base_id"] == guia[0]["id"])
+        assert client.delete(f"/api/bots/{bot['id']}", headers=headers).status_code == 204
+        assert client.delete(f"/api/bases/{guia[0]['id']}", headers=headers).status_code == 204
+        with TestClient(create_app()):
+            pass
+        assert "Programação" not in [b["name"] for b in client.get("/api/bases", headers=headers).json()]
+    finally:
+        settings.ready_bases = False
+
+
+def test_guia_de_programacao_cli(client, capsys):
+    from nexo import cli
+    login(client)
+    cli.main(["guia-de-programacao"])
+    out = capsys.readouterr().out
+    assert "Indexando 1 arquivo(s)" in out and "Guia de Programação: ok" in out
+    cli.main(["guia-de-programacao"])
+    assert "já existe" in capsys.readouterr().out
+
+
+def test_base_pronta_recebe_a_versao_nova_do_guia(client, tmp_path, monkeypatch):
+    from nexo import jobs, sample
+    headers = login(client)
+    pasta = tmp_path / "guia"
+    pasta.mkdir()
+    original = sample.PRESETS["programacao"]
+    arquivo = pasta / original.files[0]
+    arquivo.write_bytes((FIXTURES / "manual-exemplo.pdf").read_bytes())
+    monkeypatch.setitem(sample.PRESETS, "programacao", replace(original, folder=pasta))
+    out = client.post("/api/bases/sample?preset=programacao", headers=headers).json()
+    jobs.wait_idle()
+    antes = client.get(f"/api/bases/{out['base']['id']}/documents", headers=headers).json()[0]
+    assert sample.refresh("programacao") == []
+    arquivo.write_bytes(arquivo.read_bytes() + b"\n%% nova versao\n")
+    assert sample.refresh("programacao") == [antes["id"]]
+    jobs.wait_idle()
+    depois = client.get(f"/api/bases/{out['base']['id']}/documents", headers=headers).json()
+    assert [d["id"] for d in depois] == [antes["id"]] and depois[0]["status"] == "READY"
+    assert depois[0]["size_bytes"] == antes["size_bytes"] + len(b"\n%% nova versao\n")

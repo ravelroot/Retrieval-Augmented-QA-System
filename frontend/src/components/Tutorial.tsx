@@ -21,7 +21,7 @@ function ArtWelcome() {
       </div>
       <div className="tut-card">
         <div className="tut-bubble tut-bubble--user">Qual o torque dos parafusos da tampa?</div>
-        <div className="tut-bubble tut-bubble--bot">Aperte em cruz com 45 N·m <span className="tut-cite">1</span></div>
+        <div className="tut-bubble tut-bubble--bot">Aperte em cruz com 45 N·m</div>
         <div className="tut-slip"><b>1</b><span>Guia de manutenção · página 5</span></div>
       </div>
     </div>
@@ -83,7 +83,7 @@ function ArtWhatsApp() {
         </div>
         <div className="tut-inbox__chat">
           <div className="tut-bubble tut-bubble--in">Vocês consertam o CA-150?</div>
-          <div className="tut-bubble tut-bubble--out">Sim! A assistência atende de segunda a sexta. <span className="tut-cite">1</span></div>
+          <div className="tut-bubble tut-bubble--out">Sim! A assistência atende de segunda a sexta.</div>
           <div className="tut-take"><Icon name="user2" size={14} />Assumir conversa</div>
         </div>
       </div>

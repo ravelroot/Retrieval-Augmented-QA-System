@@ -1093,27 +1093,9 @@
   border-radius: 12px 12px 4px 12px;
 }
 
-.tut-bubble--out .tut-cite {
-  background: #ffffff;
-  color: #000000;
-}
-
 .tut-bubble--sm {
   font-size: 11px;
   padding: 6px 9px;
-}
-
-.tut-cite {
-  display: inline-grid;
-  place-items: center;
-  min-width: 16px;
-  height: 16px;
-  margin-left: 4px;
-  border-radius: 4px;
-  background: #000000;
-  color: #ffffff;
-  font-size: 10px;
-  font-weight: 600;
 }
 
 .tut-slip {

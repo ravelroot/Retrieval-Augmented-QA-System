@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ApiError, api, askStream, downloadExport, warmUp, type Conversation, type ConversationSummary, type Message, type StreamStage } from "../api";
-import { AnswerText } from "../components/AnswerText";
+import { AnswerText, withoutCitations } from "../components/AnswerText";
 import { Icon } from "../components/Icon";
 import { SourcesPanel } from "../components/SourcesPanel";
 import { useToast } from "../components/Toast";
@@ -37,8 +37,9 @@ function writeDraft(key: string, value: string): void {
 }
 
 function plainAnswer(m: Message): string {
-  const refs = m.sources.map((s) => `[${s.rank}] ${s.document_title}, página ${s.page}`).join("\n");
-  return refs ? `${m.content}\n\nFontes:\n${refs}` : m.content;
+  const text = withoutCitations(m.content);
+  const refs = m.sources.map((s) => `- ${s.document_title}, página ${s.page}`).join("\n");
+  return refs ? `${text}\n\nFontes:\n${refs}` : text;
 }
 
 export function ChatPage() {
@@ -203,7 +204,6 @@ export function ChatPage() {
         onDelta: (piece) => setStreamText((value) => value + piece),
       });
       setConversation({ ...current, ...exchange.conversation, items: [...current.items, exchange.question, exchange.answer] });
-      if (exchange.answer.sources.length) setSelection({ messageId: exchange.answer.id, rank: null });
       loadList();
     } catch (err) {
       const apiError = err as ApiError;
@@ -229,8 +229,7 @@ export function ChatPage() {
     try {
       const updated = await api.regenerate(message.id);
       setConversation((current) => current && ({ ...current, items: current.items.map((m) => (m.id === updated.id ? updated : m)) }));
-      if (updated.sources.length) setSelection({ messageId: updated.id, rank: null });
-      else if (selection?.messageId === updated.id) setSelection(null);
+      if (selection?.messageId === updated.id && !updated.sources.length) setSelection(null);
       toast(updated.answered ? "Resposta refeita." : "Refiz a busca, mas os documentos não trazem a resposta.");
       loadList();
     } catch (e) {
@@ -506,9 +505,7 @@ export function ChatPage() {
                     </div>
                   </div>
                 ) : (
-                  <AnswerText text={m.content} sources={m.sources.length}
-                    active={selection?.messageId === m.id ? selection.rank : null}
-                    onCite={(rank) => setSelection({ messageId: m.id, rank })} />
+                  <AnswerText text={m.content} />
                 )}
                 {redoing === m.id && (
                   <div className="busline" aria-hidden="true"><span /></div>
@@ -564,7 +561,7 @@ export function ChatPage() {
               <div className="msg msg--user"><p>{pending}</p></div>
               {streamText ? (
                 <div className="msg msg--bot" aria-live="polite">
-                  <AnswerText text={streamText} sources={0} active={null} onCite={() => undefined} />
+                  <AnswerText text={streamText} />
                   <div className="busline" aria-hidden="true"><span /></div>
                 </div>
               ) : (

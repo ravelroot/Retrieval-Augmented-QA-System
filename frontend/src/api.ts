@@ -138,6 +138,8 @@ export interface SystemStatus {
 
 export type LocalAiState = "verificando" | "sem_ollama" | "iniciando" | "instalando" | "baixando" | "pronto" | "erro" | "desligado";
 
+export type SamplePreset = "teste" | "programacao";
+
 export type LocalAiProfile = "auto" | "leve" | "completo";
 
 export interface LocalAi {
@@ -156,6 +158,9 @@ export interface LocalAi {
   last_error: string | null;
   profile: LocalAiProfile;
   tier: string | null;
+  reasoning: boolean;
+  speed: number | null;
+  target_seconds: number;
 }
 
 export interface FolderState {
@@ -793,7 +798,8 @@ export const api = {
     request<Contact>("PATCH", `/whatsapp/contacts/${id}`, patch),
   suggest: (id: string) => request<{ text: string; answered: boolean; sources: Source[] }>("POST", `/whatsapp/contacts/${id}/suggest`),
   duplicateBot: (id: string) => request<Bot>("POST", `/bots/${id}/duplicate`),
-  createSample: () => request<{ base: KnowledgeBase; bot: Bot; added: number; existed: boolean }>("POST", "/bases/sample"),
+  createSample: (preset: SamplePreset = "teste") =>
+    request<{ base: KnowledgeBase; bot: Bot; added: number; existed: boolean }>("POST", `/bases/sample?preset=${preset}`),
   importLink: (base_id: string, url: string, title?: string) =>
     request<DocumentItem>("POST", `/bases/${base_id}/links`, { url, title: title || null }),
   refetch: (id: string) => request<{ document: DocumentItem; changed: boolean }>("POST", `/documents/${id}/refetch`),

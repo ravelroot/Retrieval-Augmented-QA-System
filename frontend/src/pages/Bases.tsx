@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ApiError, api, openDocument, type Bot, type DocumentItem, type KnowledgeBase, type SearchResult } from "../api";
+import { ApiError, api, openDocument, type Bot, type DocumentItem, type KnowledgeBase, type SamplePreset, type SearchResult } from "../api";
 import { useAuth } from "../auth";
 import { ChunksDrawer } from "../components/ChunksDrawer";
 import { FolderCard } from "../components/FolderCard";
@@ -614,7 +614,7 @@ export function BasesPage() {
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [notice, setNotice] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
-  const [sampling, setSampling] = useState(false);
+  const [sampling, setSampling] = useState<SamplePreset | null>(null);
   const tab = (TABS.find((t) => t.id === params.get("aba"))?.id ?? "arquivos") as Tab;
 
   const loadBases = useCallback(() => api.bases().then(setBases).catch((e: ApiError) => toast(e.message, "error")), [toast]);
@@ -663,19 +663,19 @@ export function BasesPage() {
     setNotice({ kind, text });
   }
 
-  async function createSample() {
-    setSampling(true);
+  async function createSample(preset: SamplePreset) {
+    setSampling(preset);
     try {
-      const out = await api.createSample();
-      toast(out.existed && !out.added ? `A ${out.base.name} já existe. Converse com o ${out.bot.name}.`
-        : `${out.base.name} criada com ${plural(out.added, "arquivo", "arquivos")} e o ${out.bot.name}. A indexação leva alguns segundos.`);
+      const out = await api.createSample(preset);
+      toast(out.existed && !out.added ? `A base ${out.base.name} já existe. Converse com o ${out.bot.name}.`
+        : `Base ${out.base.name} criada com ${plural(out.added, "arquivo", "arquivos")} e o ${out.bot.name}. A indexação segue em segundo plano.`);
       await loadBases();
       api.bots().then(setBots).catch(() => undefined);
       navigate(`/bases/${out.base.id}`);
     } catch (e) {
       toast((e as ApiError).message, "error");
     } finally {
-      setSampling(false);
+      setSampling(null);
     }
   }
 
@@ -744,8 +744,17 @@ export function BasesPage() {
             <div className="kb-sample">
               <strong>Quer experimentar?</strong>
               <p>Crie uma base de teste com arquivos fictícios em seis formatos e um agente pronto para conversar.</p>
-              <button className="ghost-button small" onClick={createSample} disabled={sampling}>
-                <Icon name="sparkle" size={15} />{sampling ? "Criando…" : "Criar base de teste"}
+              <button className="ghost-button small" onClick={() => createSample("teste")} disabled={!!sampling}>
+                <Icon name="sparkle" size={15} />{sampling === "teste" ? "Criando…" : "Criar base de teste"}
+              </button>
+            </div>
+          )}
+          {bases && !bases.some((b) => b.name === "Programação") && (
+            <div className="kb-sample">
+              <strong>Guia de Programação</strong>
+              <p>Base pronta com o guia de linguagens, frameworks, bancos, APIs, nuvem, Docker, Kubernetes, Terraform e testes, e um agente para tirar dúvidas.</p>
+              <button className="ghost-button small" onClick={() => createSample("programacao")} disabled={!!sampling}>
+                <Icon name="sparkle" size={15} />{sampling === "programacao" ? "Criando…" : "Adicionar o guia"}
               </button>
             </div>
           )}
@@ -786,6 +795,15 @@ export function BasesPage() {
                 <div className="ops-callout ops-callout--page kb-sample-note">
                   <span><b>Esta é a base de teste.</b> Pergunte ao {tester.name}, por exemplo: “Quanto tempo dura a garantia?” ou “Quanto custa o plano Plus?”.</span>
                   <Link className="ghost-button small" to={`/chats?agente=${tester.id}`}><Icon name="chats" size={15} />Conversar</Link>
+                </div>
+              ) : null;
+            })()}
+            {base.name === "Programação" && (() => {
+              const mentor = bots.find((b) => b.base_id === base.id);
+              return mentor ? (
+                <div className="ops-callout ops-callout--page kb-sample-note">
+                  <span><b>Esta é a base pronta de programação.</b> Pergunte ao {mentor.name}, por exemplo: “Qual a diferença entre REST e RESTful?” ou “Para que serve o terraform plan?”.</span>
+                  <Link className="ghost-button small" to={`/chats?agente=${mentor.id}`}><Icon name="chats" size={15} />Conversar</Link>
                 </div>
               ) : null;
             })()}

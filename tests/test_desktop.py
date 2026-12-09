@@ -282,3 +282,12 @@ def test_ponte_abre_a_pasta_do_nexo(client, servidor, monkeypatch, tmp_path):
         assert ponte.abrir_pasta("token\r\nX: y")["status"] == 401
     finally:
         settings.watch_dir = "auto"
+
+
+def test_source_window_uses_the_nexo_icon(monkeypatch):
+    import sys
+
+    from nexo import desktop
+    assert desktop.icone() == str(Path(__file__).resolve().parents[1] / "desktop" / "nexo.ico")
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    assert desktop.icone() is None

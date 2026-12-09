@@ -44,6 +44,7 @@ SEM_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 LARGURA, ALTURA, MINIMO = 1280, 820, (960, 640)
 ZOOM = 0.75
 PREFERENCIAS = "janela.json"
+ICONE = Path(__file__).resolve().parents[1] / "desktop" / "nexo.ico"
 TEMAS = ("light", "dark")
 FUNDOS = {"light": "#F5F4F4", "dark": "#080808"}
 log = logging.getLogger("nexo.desktop")
@@ -224,6 +225,10 @@ def gravar_preferencias(raiz: Path, dados: dict) -> None:
 
 def empacotado() -> bool:
     return bool(getattr(sys, "frozen", False))
+
+
+def icone() -> str | None:
+    return str(ICONE) if not empacotado() and ICONE.is_file() else None
 
 
 def pasta_raiz() -> Path:
@@ -744,7 +749,7 @@ def abrir(reabrir: bool = False) -> None:
     janela.events.closed += lambda: _fechar_outras(janela)
     try:
         webview.start(_iniciar, (janela, ponte, estado, raiz, registro), gui="edgechromium" if os.name == "nt" else None,
-                      private_mode=False, storage_path=str(raiz / "janela"),
+                      private_mode=False, storage_path=str(raiz / "janela"), icon=icone(),
                       debug=os.environ.get("NEXO_JANELA_DEPURAR") == "1")
     except Exception:
         log.exception("Não foi possível abrir a janela")

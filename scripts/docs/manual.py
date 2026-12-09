@@ -28,8 +28,9 @@ def visao_geral(d):
                "conhecimento, e conversa com eles ou deixa que atendam clientes pelo WhatsApp. As respostas usam "
                "só o que está nos documentos, textos e arquivos da base. Cada resposta mostra os trechos usados, "
                "com documento e página. Quando a informação não está na base, o Nexo diz isso em vez de inventar.")
-    d.tela("tela-chat.png", "Conversa com citações numeradas e o painel de trechos usados, com os termos da pergunta "
-           "destacados, o link para o PDF na página e o botão Refazer no rodapé de cada resposta.", altura_max_mm=120)
+    d.tela("tela-chat.png", "Conversa com a resposta limpa e o painel de trechos usados aberto por Ver 3 trechos, com os "
+           "termos da pergunta destacados, o link para o PDF na página e o botão Refazer no rodapé de cada resposta.",
+           altura_max_mm=120)
 
     d.secao("Para que serve")
     d.lista([
@@ -41,25 +42,51 @@ def visao_geral(d):
     ])
 
     d.secao(f"O que há de novo na {VERSAO}")
-    d.p(f"A {VERSAO} deixa a conversa mais natural, a IA local mais completa e a instalação pelo `Nexo.exe` sem terminal. "
-        "Um cumprimento como \"olá bom dia\" recebe um cumprimento de volta, sem misturar assuntos dos documentos; a IA "
-        "local ganha o perfil **Completo** (seção 2.2); e a preparação da pasta do projeto ganha uma janela própria "
-        "(seção 2.8).")
+    d.p(f"A {VERSAO} deixa a conversa mais natural e a IA local mais inteligente e mais rápida. O Nexo entende gírias e "
+        "jeitos de falar de cada região e responde ao \"tudo bem?\" como gente. A IA local raciocina nas perguntas difíceis, "
+        "responde no formato que a pergunta pede, confere os valores que escreveu contra os documentos e escolhe sozinha o tamanho da "
+        "resposta, o contexto e o modelo para tentar responder em até 35 segundos (veja IA local automática, no capítulo "
+        "de arquitetura).")
     d.cartoes([
-        ("Cumprimentos de qualquer jeito", "por expressões",
-         "“olá bom dia”, “oi, boa tarde, tudo bem?”, “bom diaaa 😊” e “obrigado, bom fim de semana” são conversa: "
-         "resposta na hora, sem busca e sem modelo."),
-        ("Saudação fora da busca", "pontas da pergunta",
-         "Em “olá, bom dia! qual a garantia?”, a busca procura só “garantia”; o “dia” de “bom dia” não acha mais “dias”."),
-        ("Sem assunto, pergunta a dúvida", "“hmm, e então?”",
-         "Mensagens sem palavra de assunto recebem “Não entendi qual é a dúvida”, com exemplos de pergunta."),
-        ("Perfil da IA local", "Automático, Leve ou Completo",
-         "O Completo usa o `qwen3.5:4b`, baixado em segundo plano sem parar de responder, com tempo limite de 180 s."),
-        ("Instalação com janela própria", "sem terminal",
-         "Etapas, tempo, barra de progresso e o que está acontecendo agora, em português, no tema claro ou escuro."),
-        ("Erros com saída", "Baixar e Tentar de novo",
-         "Sem Python ou Node.js, a janela leva ao download e continua depois, relendo o `PATH` do Windows."),
+        ("Tempo-alvo de 35 s", "pela velocidade medida",
+         "Mede o computador ao abrir e a cada resposta e ajusta resposta, contexto e modelo; se não couber, passa um "
+         "pouco, sem cortar."),
+        ("Raciocínio nas difíceis", "perfil Completo",
+         "Contas, comparações e perguntas com várias partes ligam o modo de pensar do Qwen quando cabe no tempo-alvo."),
+        ("Resposta no formato certo", "por tipo de pergunta",
+         "Valor primeiro em “quanto”, Sim ou Não em “posso”, passos em “como”, lado a lado em comparações e a conta em uma "
+         "linha."),
+        ("Conferência anti-invenção", "valores e citações",
+         "Um valor que não está nos trechos troca a resposta pelas frases dos documentos; citações inexistentes saem."),
+        ("Mais contexto só quando precisa", "perfil Completo",
+         "Perguntas difíceis recebem até 2 trechos a mais e 5.200 caracteres; as simples vão enxutas, com 2.600."),
+        ("Resposta limpa", "trechos só no painel",
+         "Sem números de citação no texto; os trechos abrem na barra lateral só ao clicar em Ver N trechos."),
+        ("Pergunta primeiro", "indexação em pausa",
+         "Enquanto o Nexo responde, a indexação pausa entre lotes de 32 trechos e volta quando a resposta termina."),
+        ("Respostas focadas e completas", "listas, recomendações, definições",
+         "Listas vêm completas, recomendações trazem a opção indicada e as alternativas, e trechos de outro assunto saem."),
+        ("Continuação de verdade", "“e no Python?”",
+         "Troca só o assunto principal da pergunta anterior e busca de novo, sem ficar preso no tema antigo."),
+        ("IA local mais rápida", "Qwen sem pensar escondido",
+         "Qwen 3 e 3.5 respondem com o pensamento desligado no prompt; perguntas simples têm limite de 400 tokens."),
+        ("Reindexação incremental", "vetores reaproveitados",
+         "Ao reindexar, só os trechos novos ou alterados passam pelo modelo de embeddings."),
+        ("Leitura de PDF mais limpa", "cabeçalhos e rodapés fora",
+         "Linhas repetidas em quase todas as páginas saem do texto; C#, C++ e .NET viram termos de busca."),
+        ("Nexo no menu Iniciar", "pelo Nexo.exe",
+         "O Nexo.exe cria o atalho no menu Iniciar e o Nexo aparece na pesquisa do Windows."),
+        ("Ícone do Nexo", "pelo Nexo.exe",
+         "A janela aberta pelo código-fonte e a barra de tarefas mostram o ícone do Nexo, e não o do Python."),
+        ("Conversa como gente", "“tudo bem?”",
+         "Responde como está sem repetir a apresentação, entende insistência, não repete frases e acompanha o tom."),
+        ("Gírias e regionalismos", "“coé”, “bah”, “uai”",
+         "Cumprimentos de todo o Brasil, elogios, reclamações e risadas; “50 conto” e “busão” viram reais e ônibus."),
     ])
+    d.p("Na 3.3.0, um cumprimento como \"olá bom dia\" passou a receber um cumprimento de volta, sem busca e sem misturar "
+        "assuntos dos documentos; mensagens sem assunto passaram a pedir a dúvida; a IA local ganhou os perfis Automático, "
+        "Leve e Completo (seção 2.2), com o modelo completo baixado em segundo plano; e o `Nexo.exe` ganhou uma janela de "
+        "instalação própria, sem terminal (seção 2.8).")
     d.p("Na 3.2.0, chegou o `Nexo.exe` na raiz do projeto: um inicializador que abre o Nexo direto da pasta do "
         "código-fonte, sem instalador e sem digitar comandos. Na primeira vez, ele cria o `.venv`, instala as "
         "dependências e compila a interface numa janela de progresso; nas próximas, abre direto e só refaz a etapa "
@@ -346,6 +373,9 @@ def instalacao(d):
         "e o que está acontecendo agora. Leva alguns minutos.",
         "O Nexo abre na janela do aplicativo, com os dados em `data/` e o `.env` da pasta do projeto.",
         "Nas próximas vezes, abre direto. Depois de atualizar o projeto, o inicializador refaz só a etapa necessária.",
+        "Já na primeira abertura, o `Nexo.exe` cria o atalho **Nexo** no menu Iniciar do usuário (com o ícone do Nexo), e "
+        "o Nexo passa a aparecer na pesquisa do Windows. Se a pasta do projeto mudar de lugar, o atalho é refeito; um "
+        "atalho que já aponte para outro Nexo existente, como o instalado, é mantido.",
     ])
     d.tabela(["Situação", "O que o Nexo.exe faz"], [
         ("`.venv` ausente ou `requirements.txt` alterado", "Cria o ambiente (procura `py -3.12`, `py -3.13`, `py -3.11` e "
@@ -466,6 +496,10 @@ def configuracao(d):
          "estiver instalado"),
         ("`NEXO_LOCAL_AI_PROFILE`", "auto", "Perfil da IA local: auto (pelo computador), leve (qwen3.5:2b) ou completo "
          "(qwen3.5:4b, com tempo limite de pelo menos 180 s)"),
+        ("`NEXO_LOCAL_AI_TARGET`", "35", "Tempo-alvo de cada resposta da IA local, em segundos. O Nexo ajusta resposta, "
+         "contexto e modelo pela velocidade medida para tentar caber nele, sem cortar quando passa"),
+        ("`NEXO_LOCAL_AI_REASONING`", "true", "No perfil Completo, liga o modo de pensar do Qwen em contas, comparações e "
+         "perguntas com várias partes, quando cabe no tempo-alvo"),
         ("`NEXO_LLM_TEMPERATURE`", "0.1", "Criatividade do modelo (0 a 1). Mantenha baixa"),
         ("`NEXO_LLM_TIMEOUT`", "90", "Tempo máximo de resposta do modelo, em segundos (até 600). Passou disso, a resposta "
          "sai dos documentos"),
@@ -502,6 +536,7 @@ def configuracao(d):
         "Pasta do Nexo",
         ("`NEXO_WATCH_DIR`", "auto", "Pasta vigiada. auto usa Documentos\\Nexo no aplicativo; um caminho usa essa pasta; "
          "vazio ou desligado não vigia nada"),
+        ("`NEXO_READY_BASES`", "true", "Cria uma vez, na abertura, a base pronta Programação com o Guia de Programação"),
     ], larguras=["37%", "24%", "39%"])
 
     d.secao("Calibrando a precisão")
@@ -532,6 +567,9 @@ def configuracao(d):
         "modelo carregado antes da primeira pergunta e mantido na memória.",
         "**Cache:** a mesma pergunta na mesma base volta na hora.",
         "**Plano B:** passou de 90 segundos ou deu erro, a resposta sai das frases dos documentos, com fonte.",
+        "**Tempo-alvo de 35 segundos:** a IA local mede a velocidade do computador e escolhe o tamanho da resposta, o "
+        "contexto e o modelo para tentar caber nele (`NEXO_LOCAL_AI_TARGET`). Quando não cabe, responde do jeito mais "
+        "rápido possível, sem cortar a resposta.",
     ])
     d.tabela(["Situação", "O que fazer", "Efeito"], [
         ("Computador comum, nada pode sair da máquina", "Nada: o modo Automático já usa um modelo leve",
@@ -683,7 +721,8 @@ def usando(d):
         "`Enter` envia, `Shift + Enter` quebra a linha.",
         "A resposta aparece enquanto é escrita: primeiro a etapa de busca nos documentos, depois o texto chegando aos "
         "poucos. **Parar** cancela a resposta; nada é gravado e a pergunta volta para a caixa de texto.",
-        "Os números [n] no texto indicam de qual trecho veio cada informação. Clique para destacá-lo no painel Trechos usados.",
+        "A resposta aparece limpa, sem números de citação nem trechos [[novo]]. Os trechos e as páginas de onde ela saiu "
+        "ficam no painel lateral **Trechos usados**, que só abre quando você clica em **Ver N trechos**.",
         "Abaixo de cada resposta ficam **Ver N trechos**, **Refazer**, o ícone de copiar a resposta com as fontes e a "
         "avaliação útil / não ajudou.",
         "**Refazer** responde de novo a mesma pergunta, com o histórico anterior a ela, e troca a resposta no lugar: as "
@@ -703,6 +742,28 @@ def usando(d):
         "**Imprimir**: o ícone de impressora gera uma versão limpa da conversa, com as fontes, para imprimir ou salvar em PDF.",
         "A tecla `/` volta o cursor para a caixa de pergunta de qualquer ponto da conversa.",
     ])
+    d.sub("Conversa como gente [[novo]]")
+    d.p("O Nexo reconhece a conversa em qualquer combinação, com gírias e jeitos de falar de todo o Brasil, lembra o que "
+        "já disse, não repete a mesma frase em seguida e acompanha o tom de quem escreve. Essas respostas não buscam nos "
+        "documentos nem chamam o modelo e aparecem marcadas como `conversa`.")
+    d.tabela(["A pessoa escreve", "O Nexo responde"], [
+        ("\"opa bom dia\", \"salve\", \"bah, bom dia tchê\"", "O mesmo cumprimento (\"Bom dia!\", \"E aí!\") e, na "
+         "primeira vez, a apresentação"),
+        ("\"tudo bem?\", \"uai, tudo bão?\", \"coé, beleza?\"", "Como está e pergunta de volta: \"Estou bem, obrigado! E "
+         "você, como está?\", sem repetir a apresentação"),
+        ("\"eu perguntei se tá tudo bem\"", "\"Ah, desculpe!\" e a resposta"),
+        ("\"tudo bem\", \"tô bem, e vc?\", \"tudo certo sim\"", "\"Que bom! No que posso ajudar?\" (e \"Por aqui também\" "
+         "quando a pessoa pergunta de volta)"),
+        ("\"eae mano, suave?\" ou \"Boa tarde, como vai o senhor?\"", "Tom informal (\"E aí! Tudo tranquilo por aqui!\") ou "
+         "formal (\"Tudo ótimo por aqui, obrigado por perguntar!\")"),
+        ("\"adorei\", \"não entendi\", \"resposta errada\", \"kkkk\"", "Agradece o elogio, pede desculpas e outra forma de "
+         "perguntar, ou responde à risada"),
+        ("\"valeu, até mais\", \"flw\", \"bjs\"", "\"Por nada! Até mais!\" ou outra despedida"),
+    ], larguras=["42%", "58%"])
+    d.p("Nas perguntas, gírias de valor e do dia a dia viram as palavras dos documentos antes da busca: \"50 conto\" e "
+        "\"50 pila\" viram reais, \"busão\" vira ônibus, \"trampo\" vira trabalho, \"pgto\" vira pagamento e \"mensa\", "
+        "\"matri\" e \"facu\" viram mensalidade, matrícula e faculdade. Quando a pergunta começa com um cumprimento, o "
+        "modelo responde ao cumprimento em poucas palavras e segue direto para a resposta.")
     d.sub("Avaliando e dizendo o que faltou")
     d.tela("tela-avaliacao.png", "Depois de \"não ajudou\", o campo O que faltou nesta resposta? envia o comentário ao "
            "painel de qualidade.", altura_max_mm=105)
@@ -900,6 +961,28 @@ def usando(d):
     d.p("Pergunte, por exemplo, \"Quanto tempo dura a garantia?\" ou \"O suporte atende aos sábados?\". O arquivo "
         "`exemplos/base-de-teste/perguntas-de-teste.jsonl` traz perguntas com a resposta esperada para o `scripts/avaliar.py`. "
         "Rodar de novo não duplica nada; para remover, exclua o agente e a base.")
+    d.sub("Base pronta Programação [[novo]]")
+    d.p("Na primeira abertura da versão 3.4, o Nexo cria sozinho a base **Programação** com o **Guia de Programação** "
+        "(`exemplos/guia-de-programacao/Guia-de-Programacao.pdf`, 159 páginas) e o **Agente de Programação**, e indexa o "
+        "guia em segundo plano. O guia cobre fundamentos, C, C++, Java, Kotlin, C#, Python, JavaScript, TypeScript, Go, "
+        "Rust, Swift, Bash e PowerShell, frameworks (Node.js, React, Next.js, Angular, Vue, Spring Boot, ASP.NET Core, "
+        "Django, FastAPI), orientação a objetos, SOLID e padrões de projeto, UML, bancos relacionais e NoSQL, APIs REST e "
+        "RESTful, GraphQL e gRPC, Insomnia e Postman, computação em nuvem, AWS, Docker e Docker Compose, Kubernetes, Git, "
+        "CI/CD, Terraform, testes com pytest, segurança (OWASP Top 10 2025), redes, design de sistemas e IA.")
+    d.tabela(["Como", "O que acontece"], [
+        ("Automático", "Uma vez só, na abertura; a marca fica em `bases_prontas` no `data/instalacao.json`. Se a base for "
+         "excluída, ela não volta sozinha"),
+        ("Guia atualizado", "Quando uma versão nova traz o PDF do guia mudado, a base existente é reindexada sozinha com o "
+         "arquivo novo, no mesmo documento"),
+        ("Pela tela", "O quadro **Guia de Programação** em **Bases de conhecimento** › **Adicionar o guia** cria de novo"),
+        ("Pelo terminal", "`python -m nexo guia-de-programacao` cria e indexa na hora"),
+        ("Desligar", "`NEXO_READY_BASES=false` impede a criação automática"),
+    ], larguras=["22%", "78%"], cls="compacta")
+    d.p("O guia foi escrito para a busca do Nexo: títulos numerados, parágrafos que citam o assunto em vez de \"isso\", "
+        "perguntas frequentes no fim de cada capítulo, exemplos de código em texto pesquisável e nenhum sumário impresso, "
+        "que atrapalharia a busca (a navegação fica nos marcadores do PDF). Pergunte, por exemplo, \"Qual a diferença "
+        "entre API REST e RESTful?\" ou \"Para que serve o terraform plan?\". O texto fica em `scripts/docs/guia/` e o PDF "
+        "é gerado com os outros por `scripts/docs/gerar_pdfs.py`.")
 
     d.secao("WhatsApp", quebra=True)
     d.tela("tela-whatsapp.png", "Caixa de entrada do WhatsApp: contatos com filtros, a conversa com o cliente, o agente "
@@ -1073,6 +1156,11 @@ def usando(d):
          "**Completo** (`qwen3.5:4b`). Ao trocar para o Completo, o modelo é baixado em segundo plano, com a barra de "
          "progresso no painel, e o atual continua respondendo"),
         ("Modelo do perfil", "O modelo que o perfil pede: `qwen3.5:4b` ou `qwen3.5:2b`"),
+        ("Raciocínio nas perguntas difíceis", "Ligado no perfil Completo com um Qwen 3 ou 3.5: contas, comparações e "
+         "perguntas com várias partes, quando cabe no tempo-alvo (`NEXO_LOCAL_AI_REASONING`)"),
+        ("Tempo-alvo da resposta", "35 s por padrão (`NEXO_LOCAL_AI_TARGET`), ajustável em Ajustes › Inteligência"),
+        ("Velocidade medida", "Tokens por segundo que o modelo em uso escreve neste computador, medidos ao abrir e a cada "
+         "resposta"),
         ("Modelos instalados", "Tudo o que o Ollama tem baixado"),
         ("Cuidar da IA local sozinho", "Ligado: o Nexo liga o Ollama e baixa o modelo (`NEXO_LOCAL_AI_AUTO`)"),
         ("**Instalar a IA local**", "Só sem o Ollama e para administradores: baixa o instalador oficial, confere a "
@@ -1669,11 +1757,12 @@ flowchart LR
          ", troca segura de embeddings (data/vetores.json), backup e restauração"),
         ("`nexo/audit.py`", "Registro de atividades com a conta, a ação, o alvo, os detalhes e o IP"),
         ("`nexo/links.py`", "Download de links com bloqueio da rede interna, checagem de cada redirecionamento e limite de tamanho"),
-        ("`nexo/sample.py`", "Criação da Base de teste e do Agente de teste a partir de exemplos/base-de-teste"),
+        ("`nexo/sample.py`", "Bases prontas: a Base de teste (exemplos/base-de-teste) e a base Programação "
+         "(exemplos/guia-de-programacao), cada uma com o seu agente, e a criação automática na abertura"),
         ("`nexo/desktop.py`", "Aplicativo: pasta de dados, instância única, porta livre, servidor interno, janela "
          "WebView2, abertura de arquivos, restauração, primeira abertura configurada e a verificação do pacote"),
         ("`nexo/cli.py`", "Linha de comando `python -m nexo`: abre o aplicativo, configurar, senha, verificar "
-         ", diagnostico, backup, restaurar, reindexar, base-de-teste, contas e versao"),
+         ", diagnostico, backup, restaurar, reindexar, base-de-teste, guia-de-programacao, contas e versao"),
         ("`desktop/iniciador.c`", "O `Nexo.exe` da raiz: janela de instalação em Win32 e GDI+, sem terminal; prepara o "
          "`.venv` e a interface quando mudam, em segundo plano, e abre o Nexo pelo "
          "código-fonte; gerado por `scripts/gerar_iniciador.py`"),
@@ -1845,10 +1934,42 @@ flowchart TB
          "digital da Ollama e instala em modo silencioso"),
         ("erro", "O Ollama não respondeu como esperado", "Mostra o motivo e continua respondendo pelos documentos"),
     ], larguras=["16%", "34%", "50%"])
-    d.p("Um modelo que falha duas vezes seguidas é deixado de lado e o próximo da lista assume. O modelo roda sem a etapa "
-        "de “pensar”, com contexto de 4.096 tokens e até 512 tokens por resposta, e fica carregado por "
+    d.p("Um modelo que falha duas vezes seguidas é deixado de lado e o próximo da lista assume. Fora do raciocínio do "
+        "perfil Completo, o modelo roda sem a etapa de “pensar”, com contexto de 4.096 tokens (8.192 no Completo) e até "
+        "512 tokens por resposta (768 no Completo), e fica carregado por "
         "`NEXO_OLLAMA_KEEP_ALIVE`. `NEXO_LOCAL_AI_AUTO=false` desliga o ligar e o baixar automáticos: o Nexo usa só o "
         "que já estiver instalado.")
+    d.sub("Tempo-alvo, raciocínio e conferência [[novo]]")
+    d.p("Ao abrir, o Nexo faz uma leitura curta com o modelo para medir quantos tokens por segundo o computador lê e "
+        "escreve, e reaprende a cada resposta. Antes de chamar o modelo, ele monta a resposta para tentar caber no "
+        "tempo-alvo (`NEXO_LOCAL_AI_TARGET`, 35 s), nesta ordem:")
+    d.tabela(["Passo", "O que o Nexo faz"], [
+        ("Pergunta difícil", "Com conta, comparação ou várias partes, no perfil Completo e com um Qwen 3 ou 3.5, liga o "
+         "modo de pensar (até 2.048 tokens) se couber no tempo-alvo. A resposta mostra `· raciocínio`"),
+        ("Contexto", "Pergunta simples vai com até 2.600 caracteres de trechos; no Completo, as difíceis vão com até 5.200 "
+         "e 2 trechos a mais"),
+        ("Tamanho da resposta", "Calcula quantos tokens cabem depois de ler o prompt, de 120 até 512 (768 no Completo)"),
+        ("Menos contexto", "Se a resposta mínima não couber, manda 60% e depois 35% do texto dos trechos"),
+        ("Modelo leve", "Se ainda não couber, usa o modelo menor instalado, como o `qwen3.5:2b` no lugar do `qwen3.5:4b`"),
+        ("Passar um pouco", "Se nada couber, usa a opção mais rápida e deixa a resposta terminar, sem cortar"),
+    ], larguras=["24%", "76%"])
+    d.p("O prompt também diz o formato de cada tipo de pergunta: valor primeiro em \"quanto\", Sim ou Não primeiro em "
+        "\"posso\", passos numerados em \"como\", lado a lado em comparações, uma parte por item em perguntas duplas e a "
+        "conta em uma linha quando há cálculo.")
+    d.p("Depois da resposta, a conferência compara cada valor, prazo, porcentagem e número com tudo o que o modelo leu "
+        "(trechos, pergunta, conversa e instruções), inclusive números por extenso e contas feitas só com valores dos "
+        "trechos, como 420 + 290 = 710. Números de lista, citações e números soltos de um dígito ficam de fora. Um valor "
+        "que não está nos documentos troca a resposta pelas frases dos documentos, marcada `extrativo · conferido`, e "
+        "citações a trechos que não existem são retiradas.")
+    d.p("Enquanto uma pergunta está sendo respondida, e enquanto o Nexo prepara e mede o modelo na abertura, a fila de "
+        "indexação pausa entre um lote de 32 trechos e o seguinte e continua quando a resposta termina (a pausa dura no "
+        "máximo 3 minutos por lote, para a fila não parar com perguntas seguidas). Assim, indexar um documento grande não "
+        "disputa o processador com a IA local. Para cada resposta, o registro (`logs/nexo.log`) mostra quantos tokens o "
+        "modelo leu e escreveu e em quanto tempo, e avisa se o modelo pensou com o raciocínio desligado.")
+    d.p("Algumas versões do Ollama deixam o Qwen 3.5 pensar mesmo com o raciocínio desligado; com pouco espaço de "
+        "resposta, o pensamento ocupa tudo e o texto chega vazio. Quando isso acontece, o Nexo repete a pergunta na hora "
+        "com o pensamento desligado no próprio prompt (o bloco de pensamento vazio do modelo Qwen) e passa a usar esse "
+        "jeito para aquele modelo até fechar o Nexo, em vez de cair na resposta montada só com as frases dos documentos.")
 
     d.secao("Como o agente responde")
     d.diagrama(f"""
@@ -1870,6 +1991,8 @@ flowchart TB
 
     d.secao("Como as alucinações são reduzidas")
     d.tabela(["Mecanismo", "Efeito"], [
+        ("Conferência dos valores", "Valores, prazos, porcentagens e números da resposta são conferidos com os trechos; um "
+         "valor inventado troca a resposta pelas frases dos documentos"),
         ("Conversa fora da busca", "Cumprimentos, agradecimentos e despedidas, em qualquer combinação, são respondidos "
          "sem busca; a saudação sai das pontas da pergunta antes da busca; sem palavra de assunto, o Nexo pergunta a dúvida"),
         ("Corte por reranking e por cobertura", "Trechos que não cobrem a pergunta são descartados; os que ficam perto "
@@ -1955,8 +2078,8 @@ flowchart LR
         ("Restauração pendente", "Se houver um backup escolhido em Restaurar backup, ele é aplicado antes de tudo"),
         ("Primeira abertura", "Sem `instalacao.json`, cria a Base de teste e o Agente de teste na fila e conclui o assistente"),
         ("Servidor interno", "Escolhe uma porta livre a partir de `NEXO_PORT`, gera a chave da janela e sobe o FastAPI"),
-        ("Em segundo plano", "Reindexa documentos de versões anteriores, prepara a IA local (liga o Ollama e baixa o "
-         "modelo, se preciso) e começa a vigiar a Pasta do Nexo"),
+        ("Em segundo plano", "Reindexa documentos de versões anteriores, cria uma vez a base pronta Programação, "
+         "prepara a IA local (liga o Ollama e baixa o modelo, se preciso) e começa a vigiar a Pasta do Nexo"),
         ("Janela", "Abre centralizada no monitor, no tamanho que cabe na área útil, com a barra de título no tema "
          "escolhido; entra por `/janela?chave=…`, recebe o cookie e carrega o painel com zoom de 75%"),
         ("Fechamento", "Com documentos na fila, pede confirmação; para o servidor, encerra a fila e limpa os arquivos "
@@ -1974,7 +2097,8 @@ def banco_de_dados(d):
          "chaves, webhooks, WhatsApp, respostas prontas e o registro de atividades"),
         ("Ajustes", "`data/ajustes.json`", "Valores alterados pela tela Ajustes, por cima do .env"),
         ("Chaves dos provedores", "`data/segredos.json`", "Chaves da OpenAI, do serviço compatível e da Cohere salvas pela tela"),
-        ("Assistente", "`data/instalacao.json`", "Quando e por quem o assistente de configuração foi concluído"),
+        ("Assistente", "`data/instalacao.json`", "Quando e por quem o assistente de configuração foi concluído e quais "
+         "bases prontas já foram criadas (`bases_prontas`)"),
         ("Espaço vetorial", "`data/vetores.json`", "Qual modelo de embeddings gerou os vetores atuais"),
         ("Pasta do Nexo", "`data/pasta.json`", "Caminho vigiado e, para cada arquivo, o documento criado, a data de "
          "alteração e o tamanho"),
@@ -2117,7 +2241,8 @@ def api(d):
         (m("GET / POST"), "`/api/bases/{id}/documents`", "Listar itens ou enviar arquivos (multipart, campo files)"),
         (m("POST"), "`/api/bases/{id}/texts`", "Criar um texto {\"title\", \"content\"}"),
         (m("POST"), "`/api/bases/{id}/links`", "Importar uma página ou arquivo {\"url\", \"title\"?}"),
-        (m("POST"), "`/api/bases/sample`", "Criar a Base de teste e o Agente de teste (não duplica)"),
+        (m("POST"), "`/api/bases/sample?preset=teste|programacao`", "Criar a Base de teste ou a base Programação, com o "
+         "agente (não duplica)"),
         "Widget para sites",
         (m("GET / POST"), "`/api/widgets`", "Listar e criar widgets (criar: administrador)"),
         (m("PATCH / DELETE"), "`/api/widgets/{id}`", "Alterar (sites, cor, agente, pausar) e excluir"),
@@ -2222,7 +2347,7 @@ curl -X POST http://127.0.0.1:8000/api/auth/sessions/revoke -H "Authorization: B
         ("401", "`INVALID_SIGNATURE`", "Webhook do WhatsApp com assinatura ou token errado"),
         ("403", "`FORBIDDEN` / `REGISTRATION_DISABLED`", "Rota de administrador, ação sobre conteúdo de outra pessoa ou cadastro fechado"),
         ("403", "`KEY_SCOPE` / `PRIVATE_URL`", "Rota fora da permissão da chave; link para a rede interna"),
-        ("404", "`NO_SAMPLE`", "Os arquivos de exemplos/base-de-teste não estão no servidor"),
+        ("404", "`NO_SAMPLE`", "Base pronta desconhecida ou arquivos dela ausentes em exemplos/"),
         ("404", "`NOT_FOUND` / `FILE_MISSING`", "Registro inexistente ou de outro usuário; arquivo original ausente"),
         ("409", "`DUPLICATE` / `NO_DOCUMENTS` / `BASE_EMPTY`", "Arquivo repetido na base, pergunta sem documentos prontos ou "
          "agente com base vazia"),
@@ -2257,6 +2382,15 @@ python -m pytest
         "escopo, reranking, scripts, busca, exportação, métricas, chaves, pergunta direta, webhooks e contas; as bases, "
         "os textos, mover entre bases, agentes, conversas com agentes, a migração de um banco da 2.0, o tutorial e o "
         "WhatsApp (simulador, webhook da Meta com assinatura, Evolution com token, envio, passagem para atendente e sugestão).")
+    d.p("Também na 3.4, `tests/test_dialogo.py` ganha a conversa como gente (\"tudo bem?\", insistência, \"tô bem, e vc?\", "
+        "tom informal e formal, respostas que não se repetem, elogio, reclamação e risada) e as gírias e regionalismos, "
+        "e `tests/test_linguagem.py`, as gírias nas perguntas.")
+    d.p("Na 3.4 entram, em `tests/test_linguagem.py`, as perguntas difíceis (contas, comparações e várias partes), o "
+        "formato de cada tipo de pergunta e a conferência dos valores (contas, números por extenso, listas e citações "
+        "inexistentes); em `tests/test_ia_local.py`, o raciocínio só no perfil Completo, a volta às frases dos documentos "
+        "quando o modelo inventa um valor, a medição de velocidade ao abrir, o tempo-alvo de 35 s (resposta mais curta, "
+        "menos contexto ou modelo leve, sem cortar quando passa); e em `tests/test_desktop.py`, o ícone do Nexo pelo "
+        "código-fonte.")
     d.p("Na 3.3 entram, em `tests/test_dialogo.py`, os cumprimentos em qualquer combinação (\"olá bom dia\", com o nome "
         "do agente, letras repetidas, emoji e risadas) e o \"Bom dia!\" devolvido; em `tests/test_linguagem.py`, a "
         "saudação retirada das pontas da pergunta e a resposta sem busca para mensagens sem assunto; e em "
@@ -2378,6 +2512,8 @@ python -m nexo restaurar backups/nexo.zip --substituir
         ("`python -m nexo reindexar [--desatualizados | --todos]`", "Reindexa no terminal, com o Nexo fechado; sem opção, "
          "só os que falharam ou ficaram na fila"),
         ("`python -m nexo base-de-teste [--conta admin]`", "Cria a Base de teste e o Agente de teste, indexando na hora"),
+        ("`python -m nexo guia-de-programacao [--conta admin]`", "Cria a base Programação com o Guia de Programação e o "
+         "Agente de Programação, indexando na hora"),
         ("`python -m nexo contas`", "Lista as contas com perfil e último acesso"),
         ("`python -m nexo versao`", "Mostra a versão"),
     ], larguras=["46%", "54%"])
@@ -2420,8 +2556,10 @@ cd frontend && npm update && npm run build
         ("\"llama-server reported out-of-memory\"", "Contexto do Ollama maior que a memória livre", "Deixe NEXO_OLLAMA_CONTEXT "
          "vazio (4096 por padrão) ou use um modelo menor"),
         ("\"Instale o pacote ...\"", "Provedor sem a biblioteca", "pip install do pacote indicado"),
-        ("Respostas lentas no perfil Completo", "O `qwen3.5:4b` roda só no processador", "Use o perfil Leve ou Automático "
-         "em Inteligência das respostas, ou um computador com placa de vídeo"),
+        ("Respostas lentas no perfil Completo", "O `qwen3.5:4b` roda só no processador", "O Nexo já encurta a resposta e "
+         "usa o modelo leve quando precisa; para ir mais rápido, use o perfil Leve ou um computador com placa de vídeo"),
+        ("Resposta marcada \"extrativo · conferido\"", "O modelo escreveu um valor que não está nos trechos", "Nada: a "
+         "resposta veio das frases dos documentos para não passar um valor errado"),
         ("Item em Falhou: sem texto", "PDF digitalizado ou arquivo vazio", "Aplique OCR (OCRmyPDF) ou envie o texto pela aba Textos"),
         ("Formato não aceito (415)", "Extensão fora da lista", "Converta para PDF, DOCX, ODT, EPUB, PPTX, XLSX, TXT, MD, CSV, JSON ou HTML"),
         ("EPUB, PPTX, XLSX ou ODT recusado (413)", "Algum item do pacote passa de 50 MB descompactado", "Divida o arquivo ou "

@@ -17,6 +17,7 @@ datas = [
     (str(RAIZ / "frontend" / "dist"), "frontend/dist"),
     (str(RAIZ / "nexo" / "static"), "nexo/static"),
     (str(RAIZ / "exemplos" / "base-de-teste"), "exemplos/base-de-teste"),
+    (str(RAIZ / "exemplos" / "guia-de-programacao"), "exemplos/guia-de-programacao"),
     (str(RAIZ / "VERSION"), "."),
 ]
 datas += collect_data_files("llama_index.core")

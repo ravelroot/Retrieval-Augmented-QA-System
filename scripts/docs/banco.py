@@ -374,6 +374,7 @@ erDiagram
     integer page
     integer chunk_index
     string section "título da seção"
+    string embed_key "hash do texto e do modelo"
     vector embedding "dimensão do modelo"
     text texto
   }
@@ -465,7 +466,17 @@ def visao_geral(d):
     ], larguras=["24%", "76%"])
 
     d.secao(f"O que mudou na {VERSAO[:3]}", novo=True)
-    d.p("Nenhuma tabela nem coluna mudou: o banco da 3.2 abre na 3.3 como está. O único dado novo é o ajuste "
+    d.p("Nenhuma tabela nem coluna mudou: o banco da 3.3 abre na 3.4 como está. Os ajustes novos `local_ai_target` "
+        "(tempo-alvo da resposta, 35 s por padrão) e `local_ai_reasoning` (raciocínio nas perguntas difíceis) vão para "
+        "`data/ajustes.json` só quando o administrador muda o padrão. A velocidade medida da IA local fica só na memória "
+        "e é medida de novo a cada abertura. As respostas trocadas pela conferência são gravadas em `nx_message` com o "
+        "modelo `extrativo · conferido`, e as que usaram raciocínio, com `· raciocínio` depois do nome do modelo.")
+    d.p("A base pronta **Programação** usa as tabelas que já existiam: na primeira abertura da 3.4 entram uma linha em "
+        "`nx_knowledge_base` (Programação), uma em `nx_document` (o Guia de Programação, com o PDF copiado para "
+        "`data/uploads`), uma em `nx_bot` (Agente de Programação) e os trechos no banco vetorial. Para não criar de novo "
+        "uma base que o usuário excluiu, a chave `bases_prontas` (lista, hoje `[\"programacao\"]`) é gravada em "
+        "`data/instalacao.json`. O ajuste `ready_bases` (`NEXO_READY_BASES`) desliga a criação automática.")
+    d.p("**Na 3.3**, nenhuma tabela nem coluna mudou: o banco da 3.2 abriu na 3.3 como estava. O único dado novo foi o ajuste "
         "`local_ai_profile` (`auto`, `leve` ou `completo`), gravado em `data/ajustes.json` quando o administrador escolhe "
         "o perfil da IA local, e só se for diferente do padrão `auto`. Os cumprimentos e as mensagens sem assunto "
         "continuam gravados em `nx_message` como antes, sem linhas em `nx_message_source` (no WhatsApp, com "
@@ -917,11 +928,13 @@ def vetorial(d):
         ("metadata.source_id", "nx_document.id de origem; usado nos filtros de escopo, de base e na exclusão"),
         ("metadata.title / filename / page / chunk_index", "Título, nome do arquivo, página ou parte (a partir de 1) e posição do trecho"),
         ("metadata.section", "Título da seção de onde o trecho veio, quando o texto tem títulos; ausente nos demais"),
+        ("metadata.embed_key", "SHA-256 (32 caracteres) do espaço de embeddings e do texto que gerou o vetor; ao reindexar, "
+         "trechos com a mesma chave reaproveitam o vetor gravado e só os novos ou alterados passam pelo modelo"),
     ], larguras=["34%", "66%"])
     d.secao("O que entra no embedding")
     d.p("O título do documento e o título da seção entram no texto usado para gerar o embedding, junto com o conteúdo do "
         "trecho. Isso ajuda perguntas como \"no manual da bomba, …\" e trechos curtos que só fazem sentido com o título "
-        "da seção. `source_id`, `filename`, `page` e `chunk_index` ficam fora do embedding "
+        "da seção. `source_id`, `filename`, `page`, `chunk_index` e `embed_key` ficam fora do embedding "
         "e servem só para filtrar e citar. A base de conhecimento não entra nos metadados: ela é resolvida no banco "
         "relacional, pelo `base_id` de cada documento. Nos formatos novos, a parte é o capítulo (EPUB), o slide (PPTX) "
         "ou o bloco de linhas de uma aba (XLSX, com o nome da aba no texto).")
@@ -1038,8 +1051,8 @@ def contas(d):
         "pela tela volta a usar a do `.env`, se houver.")
     d.secao("data/instalacao.json e data/vetores.json")
     d.tabela(["Arquivo", "Campos", "Uso"], [
-        ("instalacao.json", "versao, concluido_em, por, reaberto_por", "Se o assistente de configuração já foi concluído ou "
-         "pulado; reabrir apaga concluido_em"),
+        ("instalacao.json", "versao, concluido_em, por, reaberto_por, bases_prontas", "Se o assistente de configuração já "
+         "foi concluído ou pulado (reabrir apaga concluido_em) e quais bases prontas já foram criadas uma vez"),
         ("vetores.json", "versao, espaco, embeddings, gravado_em", "Assinatura do espaço vetorial da coleção atual "
          "(seção 8.4)"),
     ], larguras=["20%", "38%", "42%"])

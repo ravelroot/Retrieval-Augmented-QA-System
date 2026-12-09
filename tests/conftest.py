@@ -8,6 +8,11 @@ from fastapi.testclient import TestClient
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
+@pytest.fixture(autouse=True)
+def sem_bases_prontas(monkeypatch):
+    monkeypatch.setenv("NEXO_READY_BASES", "false")
+
+
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("NEXO_DATA_DIR", str(tmp_path / "data"))

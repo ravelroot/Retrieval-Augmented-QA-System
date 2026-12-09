@@ -148,7 +148,9 @@ def _local_ai(settings: Settings) -> sc.LocalAIOut:
                          installed=status["installed"], progress=status["progress"], detail=status["detail"],
                          target=status["target"], recommended=status["recommended"], can_install=status["can_install"],
                          auto=status["auto"], answering_with=f"IA local ({model})" if model else "Direto dos documentos",
-                         last_error=engine.last_llm_error, profile=status["profile"], tier=status["tier"])
+                         last_error=engine.last_llm_error, profile=status["profile"], tier=status["tier"],
+                         reasoning=settings.local_ai_reasoning and providers.complete(settings)
+                         and providers.can_think(model), speed=status["speed"], target_seconds=settings.local_ai_target)
 
 
 @router.get("/system/ia", response_model=sc.LocalAIOut)

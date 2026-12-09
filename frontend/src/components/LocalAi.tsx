@@ -9,7 +9,7 @@ const PROFILES: { value: LocalAiProfile; label: string; hint: string; done: stri
   { value: "auto", label: "Automático", hint: "Escolhe pelo computador: com 16 GB e 8 núcleos, usa o completo.",
     done: "Perfil Automático ativado." },
   { value: "leve", label: "Leve", hint: "qwen3.5:2b: respostas mais rápidas.", done: "Perfil Leve ativado." },
-  { value: "completo", label: "Completo", hint: "qwen3.5:4b: respostas mais completas, mais lentas sem placa de vídeo.",
+  { value: "completo", label: "Completo", hint: "qwen3.5:4b: mais contexto e raciocínio nas perguntas difíceis; mais lento sem placa de vídeo.",
     done: "Perfil Completo ativado. O Nexo baixa o modelo em segundo plano e continua respondendo." },
 ];
 
@@ -131,6 +131,10 @@ export function AiPanel({ admin }: { admin: boolean }) {
           <div><dt>Modelo em uso</dt><dd>{ai.model ?? "Nenhum (respostas direto dos documentos)"}</dd></div>
           {!admin && <div><dt>Perfil da IA local</dt><dd>{profile.label}</dd></div>}
           <div><dt>Modelo do perfil</dt><dd>{ai.recommended ?? "—"}</dd></div>
+          <div><dt>Raciocínio nas perguntas difíceis</dt>
+            <dd>{ai.reasoning ? "Ligado quando cabe no tempo-alvo: contas, comparações e perguntas com várias partes" : ai.profile === "completo" ? "Desligado" : "Só no perfil Completo"}</dd></div>
+          <div><dt>Tempo-alvo da resposta</dt><dd>{`Até ${ai.target_seconds.toLocaleString("pt-BR")} s, sempre que o computador permitir`}</dd></div>
+          <div><dt>Velocidade medida</dt><dd>{ai.speed ? `${ai.speed.toLocaleString("pt-BR")} tokens por segundo` : "Medida na primeira resposta"}</dd></div>
           <div><dt>Modelos instalados</dt><dd>{ai.installed.length ? ai.installed.join(", ") : "Nenhum"}</dd></div>
           <div><dt>Cuidar da IA local sozinho</dt><dd>{ai.auto ? "Ligado" : "Desligado"}</dd></div>
         </dl>

@@ -11,7 +11,7 @@ from pathlib import Path
 AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parents[1]
 IMAGENS = RAIZ / "docs" / "images"
-VERSAO = "3.3.0"
+VERSAO = "3.4.0"
 DATA = "Dezembro de 2026"
 AUTOR = "Erik Pimenta"
 PRODUTO = "Nexo"
@@ -280,6 +280,7 @@ def gerar_pdf(navegador, doc, css_modelo, mermaid_js, saida_temp):
 
     css = css_modelo.replace("{{CABECALHO}}", doc.cabecalho).replace("{{VERSAO}}", f"Versão {VERSAO}")
     paginas = {i: "00" for _, i, _, _ in doc.sumario}
+    com_sumario = "<!--SUMARIO-->" in doc.partes
     pdf = None
     for passagem in (1, 2):
         conteudo = doc.html_final(paginas, css)
@@ -299,6 +300,8 @@ def gerar_pdf(navegador, doc, css_modelo, mermaid_js, saida_temp):
             pdf = pagina.pdf(**opcoes)
         pagina.close()
         if passagem == 1:
+            if not com_sumario:
+                break
             leitor = PdfReader(io.BytesIO(pdf))
             achados = {}
             for nome, d in leitor.named_destinations.items():

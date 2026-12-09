@@ -47,7 +47,8 @@ EMBED_CHOICES = (
 PROFILE_CHOICES = (
     ("auto", "Automático: pelo computador (16 GB e 8 núcleos usam o completo)"),
     ("leve", "Leve: qwen3.5:2b, respostas mais rápidas"),
-    ("completo", "Completo: qwen3.5:4b, respostas mais completas e mais lentas sem placa de vídeo"),
+    ("completo", "Completo: qwen3.5:4b, mais contexto e raciocínio nas perguntas difíceis; mais lento sem placa de "
+                 "vídeo"),
 )
 RERANK_CHOICES = (
     ("huggingface", "HuggingFace, local e gratuito"),
@@ -66,8 +67,16 @@ ADJUSTABLE: tuple[Adjustable, ...] = (
                "já estiver pronto.", "bool"),
     Adjustable("local_ai_profile", "Inteligência", "Perfil da IA local",
                "Qual modelo a IA local automática usa. No Completo, o Nexo baixa o qwen3.5:4b em segundo plano e continua "
-               "respondendo com o modelo atual até terminar; o tempo limite sobe para pelo menos 180 segundos.", "choice",
+               "respondendo com o modelo atual até terminar. Quando o completo não cabe no tempo-alvo, a pergunta vai para "
+               "o modelo leve.", "choice",
                choices=PROFILE_CHOICES),
+    Adjustable("local_ai_reasoning", "Inteligência", "Raciocinar nas perguntas difíceis",
+               "No perfil Completo, liga o modo de pensar do Qwen em perguntas com conta, comparação ou várias partes, só "
+               "quando a velocidade medida do computador deixa caber no tempo-alvo.", "bool"),
+    Adjustable("local_ai_target", "Inteligência", "Tempo-alvo da resposta",
+               "Em segundos. A IA local escolhe o tamanho da resposta, o contexto e o modelo pela velocidade medida do "
+               "computador para tentar responder dentro desse tempo. Se não der, responde do jeito mais rápido possível, "
+               "mesmo passando um pouco.", "float"),
     Adjustable("ollama_url", "Inteligência", "Endereço do Ollama", "Onde o Ollama responde. No mesmo computador: http://localhost:11434.",
                "url", placeholder="http://localhost:11434"),
     Adjustable("ollama_keep_alive", "Inteligência", "Manter o modelo do Ollama carregado",
@@ -97,7 +106,8 @@ ADJUSTABLE: tuple[Adjustable, ...] = (
                required=False),
     Adjustable("llm_temperature", "Modelo", "Temperatura",
                "De 0 a 1. Valores baixos deixam a resposta mais fiel aos trechos.", "float"),
-    Adjustable("llm_timeout", "Modelo", "Tempo limite do modelo", "Segundos de espera por resposta do modelo.", "float"),
+    Adjustable("llm_timeout", "Modelo", "Tempo limite do modelo", "Segundos de espera por resposta do modelo. No perfil "
+               "Completo da IA local, vale pelo menos 180.", "float"),
     Adjustable("verify_answers", "Modelo", "Verificação de fidelidade",
                "Faz uma segunda chamada ao modelo para conferir a resposta.", "bool"),
     Adjustable("top_k", "Busca", "Candidatos da busca", "Quantos trechos a busca vetorial traz antes do reranking.", "int"),

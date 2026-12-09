@@ -26,7 +26,7 @@ o que oque oq qual quais quanto quanta quantos quantas como onde quando quem por
 cade kd
 acontece acontecer aconteceu ficar fica fico fiquei ficou colocar coloca coloco usar uso usa tirar tiro tira pegar pego ver
 vejo achar acho deixar deixa botar mexer mexo entender entendi vem vir veio resolver resolve possivel sempre vez vezes
-depois antes la gente pessoal galera algum alguma tipo
+depois antes la gente pessoal galera algum alguma tipo cada
 nao n sim s ok ne neh ai la aqui ali agora hoje entao assim tipo meio bem mal muito muita muitos muitas mt mto pouco
 mais menos todo toda todos todas tudo td algo alguem algum alguma alguns algumas nada nenhum nenhuma ninguem outro outra outros
 coisa coisas negocio parada treco bagulho cara mano amigo amiga moco moca senhor senhora sr sra favor pfv pfvr pls plz
@@ -34,20 +34,37 @@ oi ola opa ei eai obrigado obrigada obg vlw valeu blz beleza bom boa tchau duvid
 ajuda ajudar explica explicar diz dizer fala falar informar informa informacao forma formas modo modos meio meios opcao
 opcoes mostra mostrar ensina ensinar manda mandar sai levo trago trazer diferenca diferencas comparar comparacao versus vs
 significa significado hm hmm hum humm uhum aham ah ahn eh
+quiser quisesse queira queiram serve servem servir serviria resumo resume resuma resumir simplifica simplificar
+indica indicaria indique indicar recomenda recomendaria recomende recomendar sugere sugeriria sugira sugerir
 the of and to in is are for on with by an be this that it as at from or what how do does can
 """.split())
 
 QUESTION = frozenset("quanto quanta quantos quantas qual quais como onde quando quem porque prazo".split())
-COMPARE = re.compile(r"\b(diferenca|diferencas|diferente|comparar|compara|comparacao|versus|vs|melhor|pior)\b|"
-                     r"\bentre (o|a|os|as)?\s*\w+ e (o|a|os|as)?\s*\w+")
+COMPARE = re.compile(r"\b(diferenca|diferencas|diferente|comparar|compara|comparacao|versus|vs)\b|"
+                     r"\bentre (o|a|os|as)?\s*\w+ e (o|a|os|as)?\s*\w+|"
+                     r"\b(melhor|pior)\b.{0,60}\bou\b|\bou\b.{0,60}\b(melhor|pior)\b")
+RECOMMEND = re.compile(r"\b(melhor|melhores|indica|indicaria|indique|recomenda|recomendaria|recomende|recomendacao|"
+                       r"sugere|sugeriria|sugira|sugestao|devo (usar|escolher|aprender|comecar)|vale a pena|"
+                       r"qual (usar|escolher)|o ideal|mais indicad[oa]s?)\b")
+LISTS = re.compile(r"\b(qua(l|is) (sao|seriam|existem|tem)|quais (os|as)|liste|listar|lista de|cite|citar|enumere|"
+                   r"principais|tipos de|exemplos de)\b")
+DEFINE = re.compile(r"^(o que|oq|oque|que) (e|sao|seria|significa)\b|^(define|defina|conceito de|significado de)\b")
+PURPOSE = re.compile(r"\b(pra|para) (que|q) (serve|servem|e usad[oa]s?)\b|\bquando (usar|utilizar)\b|"
+                     r"\bpor que usar\b")
 NUMBER_ASK = re.compile(r"\b(quanto|quanta|quantos|quantas|qual (o|a) (valor|preco|prazo|numero|telefone|horario)|"
                         r"que horas|quando|prazo|tempo|preco|valor|numero|telefone|horario)\b")
 HOW_ASK = re.compile(r"\b(como|passo|passos|procedimento|o que (eu )?faco|que (eu )?faco|oq (eu )?faco|como faz|"
                      r"como que|o que fazer)\b")
+CALCULATION = re.compile(r"\b(total|totais|ao todo|no total|somar|soma|somando|somados?|somadas?|por ano|ao ano|anual|"
+                         r"anuais|calcul\w*|multiplic\w*|divid\w* por|quanto (fica|sai|da|pago|vou pagar|gasto|vou gastar) "
+                         r"(no total|ao todo|por ano|ao ano|com|somando|junto))\b")
+MULTI = re.compile(r"\S\s+(e|tambem|alem disso|mais)\s+(qual|quais|quanto|quanta|quantos|quantas|como|quando|onde|"
+                   r"quem|por que|porque|o que)\b")
 YES_NO = re.compile(r"^(posso|pode|da pra|tem|existe|aceita|funciona|cobra|cobram|precisa|e possivel|consigo|vai|"
                     r"vao|inclui|abre|abrem|atende|atendem)\b")
 
 SLANG = {
+    "poo": "poo orientacao objetos", "oop": "poo orientacao objetos",
     "vc": "voce", "vcs": "voces", "voceis": "voces", "q": "que", "oq": "o que", "oque": "o que", "pq": "porque",
     "porq": "porque", "tb": "tambem", "tbm": "tambem", "tbem": "tambem", "qnd": "quando", "qdo": "quando",
     "qndo": "quando", "qto": "quanto", "qnto": "quanto", "qt": "quanto", "qta": "quanta", "qts": "quantos",
@@ -74,40 +91,73 @@ SLANG = {
     "inss": "inss", "dr": "doutor", "dra": "doutora", "sus": "sus", "ubs": "posto de saude", "upa": "pronto socorro",
     "cond": "condominio", "apto": "apartamento", "ap": "apartamento", "aptos": "apartamentos", "prof": "professor",
     "profa": "professora", "facul": "faculdade", "fac": "faculdade", "escola": "escola", "boletim": "notas",
+    "ce": "voce", "oce": "voce", "pila": "reais", "pilas": "reais", "conto": "reais", "contos": "reais",
+    "busao": "onibus", "buzao": "onibus", "trampo": "trabalho", "trampar": "trabalhar", "pc": "computador",
+    "note": "notebook", "amn": "amanha", "tmb": "tambem", "vlr": "valor", "pgto": "pagamento", "pagto": "pagamento",
+    "mensa": "mensalidade", "matri": "matricula", "rematri": "rematricula", "facu": "faculdade", "sor": "professor",
+    "sora": "professora", "oxente": "", "bah": "", "tche": "", "visse": "", "egua": "", "affs": "", "caraca": "",
+    "putz": "", "sdds": "saudade", "obg": "obrigado", "blz": "beleza",
 }
 
 SOCIAL: dict[str, tuple[str, ...]] = {
-    "greeting": ("oi", "oie", "ola", "opa", "hey", "hi", "hello", "alo", "salve", "e ai", "eai", "eae", "ae", "ei", "fala",
-                 "saudacoes", "bom dia", "boa tarde", "boa noite", "boa madrugada", "boa", "bem vindo", "bem vinda"),
-    "courtesy": ("tudo bem", "tudo bom", "tudo certo", "tudo joia", "tudo tranquilo", "tudo otimo", "tudo em paz", "tudo blz",
-                 "tudo beleza", "td bem", "td bom", "td certo", "td blz", "td joia", "como vai", "como vai voce",
-                 "como vai vc", "como vc vai", "como voce vai", "como vc ta", "como voce ta", "como vc esta",
-                 "como voce esta", "como esta", "como estao", "como estamos", "e voce", "e vc", "e com voce", "e contigo",
-                 "prazer", "muito prazer", "espero que esteja bem", "espero que estejam bem", "firmeza", "fmz", "na paz",
-                 "tudo na paz"),
+    "greeting": ("oi", "oie", "ola", "opa", "hey", "hi", "hello", "alo", "salve", "e ai", "eai", "eae", "ae", "ei", "iae",
+                 "iai", "fala", "fala ai", "fala tu", "coe", "cole", "qual e", "quale", "saudacoes", "bom dia", "bdia",
+                 "boa tarde", "boa noite", "boa madrugada", "boa tardinha", "boa noitinha", "boa", "bem vindo", "bem vinda",
+                 "hola", "buenos dias", "buenas tardes", "buenas noches", "buenas", "good morning"),
+    "status": ("tudo bem", "tudo bom", "tudo certo", "tudo joia", "tudo tranquilo", "tudo otimo", "tudo em paz", "tudo blz",
+               "tudo beleza", "tudo bao", "tudo em cima", "tudo nos conformes", "tudo suave", "tudo de boa", "tudo na paz",
+               "td bem", "td bom", "td certo", "td blz", "td joia", "tdb", "na paz", "bao"),
+    "courtesy": ("como vai", "como vai voce", "como vai vc", "como vc vai", "como voce vai", "como ce vai", "como vc ta",
+                 "como voce ta", "como ce ta", "como vc esta", "como voce esta", "como esta", "como estao", "como estamos",
+                 "como estas", "como vao as coisas", "como anda", "como andam as coisas", "como foi seu dia",
+                 "como foi o seu dia", "voce esta bem", "voce ta bem", "vc esta bem", "vc ta bem", "ce ta bem",
+                 "ta tudo bem", "esta tudo bem", "ta tudo certo", "tudo bem com voce", "tudo bem com vc", "tudo bem contigo",
+                 "tudo certo contigo", "tudo bem ai", "tudo certo ai", "e voce", "e vc", "e ce", "e tu", "e com voce",
+                 "e com vc", "e contigo", "e ai como vai", "prazer", "muito prazer", "espero que esteja bem",
+                 "espero que estejam bem", "how are you", "que tal"),
+    "vibe": ("beleza", "blz", "firmeza", "fmz", "suave", "de boa", "tranquilo", "joia", "bao demais", "ta bem"),
+    "wellbeing": ("bem", "to bem", "tou bem", "estou bem", "vou bem", "to otimo", "to otima", "estou otimo", "estou otima",
+                  "to de boa", "to suave", "to tranquilo", "to tranquila", "tudo sim", "tudo certo sim", "sim tudo bem",
+                  "tudo bem sim", "tudo otimo por aqui", "tudo bem por aqui", "tudo certo por aqui", "por aqui tudo bem",
+                  "aqui tudo bem", "aqui tudo certo", "melhor agora", "bem obrigado", "bem obrigada", "otimo e voce",
+                  "tudo sim e voce"),
     "thanks": ("obrigado", "obrigada", "obrigadao", "obg", "obgd", "obgda", "brigado", "brigada", "brigadao", "valeu",
                "vlw", "grato", "grata", "agradeco", "agradecido", "agradecida", "thanks", "thank you", "thx", "tmj",
                "pela ajuda", "pela atencao", "pela informacao", "pelas informacoes", "ajudou", "ajudou muito",
-               "me ajudou", "ajudou bastante", "agradeco a ajuda"),
+               "me ajudou", "ajudou bastante", "ajudou demais", "agradeco a ajuda", "gracias", "muito agradecido"),
+    "praise": ("gostei", "adorei", "amei", "muito bom", "muito boa", "otima resposta", "boa resposta", "excelente resposta",
+               "voce e otimo", "voce e otima", "voce e demais", "voce e top", "vc e top", "vc e demais", "arrasou",
+               "mandou bem", "sensacional", "incrivel", "show demais", "top demais", "muito util", "salvou"),
+    "complaint": ("nao entendi", "nao ajudou", "nao era isso", "nao foi isso", "nao e isso", "nao e nada disso",
+                  "voce nao entendeu", "vc nao entendeu", "nao respondeu", "nao respondeu minha pergunta",
+                  "resposta errada", "ta errado", "esta errado", "errado", "nada a ver", "que resposta e essa",
+                  "voce e burro", "vc e burro", "inutil", "pessimo", "pessima", "horrivel", "nao serviu"),
     "bye": ("tchau", "tchauzinho", "xau", "ate mais", "ate logo", "ate amanha", "ate breve", "ate a proxima", "ate depois",
-            "ate", "falou", "flw", "fui", "inte", "bye", "adeus", "abraco", "abracos", "abs", "um abraco", "boa semana",
-            "bom fim de semana", "bom final de semana", "bom descanso", "bom trabalho", "fica com deus", "fique com deus"),
+            "ate", "te mais", "falou", "flw", "fui", "inte", "bye", "adeus", "abraco", "abracos", "abs", "um abraco", "bjs",
+            "beijos", "boa semana", "bom fim de semana", "bom final de semana", "bom descanso", "bom trabalho",
+            "fica com deus", "fique com deus", "fico por aqui", "por hoje e so", "era so isso", "so isso", "e so"),
     "ack": ("ok", "okay", "certo", "perfeito", "otimo", "show", "legal", "entendi", "top", "ta bom", "ta", "combinado",
-            "ah ta", "ah bom", "massa", "entendido", "ta certo", "show de bola", "beleza", "blz", "suave", "de boa", "joia",
-            "maravilha", "excelente", "fechado", "certinho", "uhum", "aham", "tranquilo", "bacana", "agora sim",
-            "agora entendi", "ah entendi"),
-    "neutral": ("nexo", "pessoal", "gente", "galera", "amigo", "amiga", "amigos", "mano", "mana", "moco", "moca", "senhor",
-                "senhora", "sr", "sra", "querido", "querida", "assistente", "atendente", "ai", "aqui", "entao", "bem",
-                "hum", "hm", "ah", "eh", "e", "muito", "mesmo", "demais", "viu", "por favor", "pfv", "pf", "pls",
-                "a todos", "a todas", "voce", "vc", "voces", "vcs", "novamente", "de novo", "mais uma vez", "chefe", "bro",
-                "brother"),
+            "ah ta", "ah bom", "massa", "entendido", "ta certo", "show de bola", "maravilha", "excelente", "fechado",
+            "certinho", "uhum", "aham", "bacana", "agora sim", "agora entendi", "ah entendi", "saquei", "pode crer",
+            "demorou", "fechou", "ta ok", "beleza entao", "deixa comigo"),
+    "neutral": ("nexo", "pessoal", "gente", "galera", "povo", "amigo", "amiga", "amigos", "amigao", "amigona", "mano", "mana",
+                "moco", "moca", "senhor", "senhora", "sr", "sra", "o senhor", "a senhora", "o sr", "a sra", "senhorita",
+                "a senhorita", "doutor", "doutora", "querido", "querida", "meu querido", "minha querida",
+                "meu rei", "minha rainha", "meu bem", "flor", "assistente", "atendente", "chefe", "chefia", "patrao",
+                "parceiro", "parceira", "parca", "bro", "brother", "vei", "cara", "fera", "mermao", "rapaz", "guri",
+                "guria", "pia", "bicho", "tche", "bah", "uai", "oxe", "oxente", "vixe", "eita", "visse", "egua", "nossa",
+                "poxa", "ai", "aqui", "entao", "hum", "hm", "ah", "eh", "e", "muito", "mesmo", "demais", "viu", "ne",
+                "hein", "ein", "so", "eu", "se", "perguntei", "pergunto", "perguntando", "to perguntando",
+                "estou perguntando", "queria saber", "so queria saber", "por favor", "pfv", "pf", "pls", "a todos",
+                "a todas", "voce", "vc", "voces", "vcs", "ce", "novamente", "de novo", "mais uma vez", "bom", "boa"),
 }
-SOCIAL_ORDER = ("bye", "thanks", "greeting", "ack")
+SOCIAL_ORDER = ("complaint", "bye", "thanks", "praise", "courtesy", "wellbeing", "status", "greeting", "ack")
 SOCIAL_LIMIT = 24
 REPEATED = re.compile(r"([a-z])\1+")
 
 PHRASES = (
     (re.compile(r"\bwi\s*fi\b"), "wifi"),
+    (re.compile(r"\bcomo (que )?(funciona|funcionam)\b"), "como"),
     (re.compile(r"\bna hora (da|do|de|que|em que)\b"), ""),
     (re.compile(r"\b(cai|caiu|cair|entra|compensa)\s+na\s+(hora|conta)\b"), "confirmado"),
     (re.compile(r"\bsem (net|internet|sinal|conexao)\b|\bfora do ar\b"), "queda"),
@@ -277,6 +327,11 @@ CONCEPTS: tuple[tuple[str, ...], ...] = (
 NUMBER_WORDS = {"dois": "2", "duas": "2", "tres": "3", "quatro": "4", "cinco": "5", "seis": "6", "sete": "7", "oito": "8",
                 "nove": "9", "dez": "10", "onze": "11", "doze": "12", "quinze": "15", "vinte": "20", "trinta": "30",
                 "quarenta": "40", "cinquenta": "50", "sessenta": "60", "cem": "100", "metade": "50%"}
+TECHNICAL = ((re.compile(r"(?<![a-z0-9])c#"), " csharp "), (re.compile(r"(?<![a-z0-9])f#"), " fsharp "),
+             (re.compile(r"(?<![a-z0-9])c\+\+"), " cpp "), (re.compile(r"(?<![a-z0-9])\.net\b"), " dotnet "))
+INITIAL = re.compile(r"(?:^|\s)[A-ZÁÉÍÓÚÂÊÔÃÕÇ]\.$")
+ABBREVIATION = re.compile(r"(?:^|\s)(?:sr|sra|srs|dr|dra|prof|profa|ex|etc|vs|p|pg|pág|pag|fig|obs|aprox|tel|av|art|cap)\.$",
+                          re.I)
 UNSEEN_WEIGHT = 0.85
 CONTEXT_WEIGHT = 0.5
 LIGHT_WEIGHT = 0.35
@@ -286,6 +341,8 @@ LIGHT = frozenset("""
 casa dando dar deu toda todo todas todos vez vezes jeito maneira pessoa pessoas lugar gente cara caras certo certa
 cai caiu cair cairam entro entra entrar saio sair pedir peco pedi pede pedem solicitar solicito solicita
 novo nova novos novas grande pequeno pequena bem coisinha pouquinho direito direitinho normal normalmente
+melhor melhores pior ideal principal principais montar monta monte montando construir constroi criar desenvolver
+implementar
 """.split())
 FRAMES = frozenset({"cust", "valor", "prec", "temp", "praz", "demor", "quant"})
 LIGHT_VERBS = ("fazer", "ter", "ser", "estar", "poder", "querer", "saber", "dar", "ir", "vir", "ficar", "colocar", "usar",
@@ -301,6 +358,7 @@ SUFFIXES = (("coes", "ções"), ("soes", "sões"), ("cao", "ção"), ("sao", "s�
             ("ao", "ão"))
 PLURALS = (("ais", "al"), ("eis", "el"), ("ois", "ol"), ("uis", "ul"))
 STEMS = {"sabado": "sabad", "sabados": "sabad"}
+FOREIGN_PLURAL = frozenset("bcdfgklmprtw")
 
 
 def fold(text: str) -> str:
@@ -318,6 +376,8 @@ def stem(word: str) -> str:
         return word
     if word in STEMS:
         return STEMS[word]
+    if len(word) >= 5 and word[-1] == "s" and word[-2] in FOREIGN_PLURAL:
+        word = word[:-1]
     if len(word) > 5:
         for plural, single in PLURALS:
             if word.endswith(plural):
@@ -336,8 +396,14 @@ def stem(word: str) -> str:
     return result
 
 
+def technical(text: str) -> str:
+    for pattern, replacement in TECHNICAL:
+        text = pattern.sub(replacement, text)
+    return text
+
+
 def raw_tokens(text: str) -> list[str]:
-    return TOKEN.findall(fold(text).replace("r$", " reais "))
+    return TOKEN.findall(technical(fold(text).replace("r$", " reais ")))
 
 
 def squeeze(word: str) -> str:
@@ -402,23 +468,37 @@ def social_edges(words: list[str], names: Iterable[str] = ()) -> tuple[int, set[
     return start, head, len(keys) - end, tail
 
 
-def social_kind(kinds: set[str]) -> str | None:
-    found = kinds | ({"greeting"} if "courtesy" in kinds else set())
+def social_kind(kinds: set[str], asked: bool = False) -> str | None:
+    found = set(kinds)
+    if "vibe" in found:
+        found.add("courtesy" if asked or "greeting" in found else "ack")
+    if "status" in found and (asked or "greeting" in found):
+        found.add("courtesy")
     return next((kind for kind in SOCIAL_ORDER if kind in found), None)
 
 
-def social(text: str, names: Iterable[str] = ()) -> str | None:
+def social_kinds(text: str, names: Iterable[str] = ()) -> set[str]:
     words = social_words(text)
     if not words or len(words) > SOCIAL_LIMIT:
-        return None
+        return set()
     head, kinds, _, _ = social_edges(words, names)
-    return social_kind(kinds) if head == len(words) else None
+    return kinds if head == len(words) else set()
+
+
+def social(text: str, names: Iterable[str] = ()) -> str | None:
+    kinds = social_kinds(text, names)
+    return social_kind(kinds, "?" in (text or "")) if kinds else None
+
+
+def only_laughs(text: str) -> bool:
+    words = raw_tokens(text)
+    return bool(words) and all(LAUGH.fullmatch(w) or w in ("k", "rs") for w in words)
 
 
 def without_social(words: list[str], names: Iterable[str] = ()) -> list[str]:
     head, head_kinds, tail, tail_kinds = social_edges(words, names)
-    start = head if social_kind(head_kinds - {"ack"}) else 0
-    end = len(words) - tail if tail and social_kind(tail_kinds - {"ack"}) else len(words)
+    start = head if social_kind(head_kinds - {"ack", "vibe"}) else 0
+    end = len(words) - tail if tail and social_kind(tail_kinds - {"ack", "vibe"}) else len(words)
     return words[start:end]
 
 
@@ -429,7 +509,7 @@ def phrases(text: str) -> str:
 
 
 def normalize_text(text: str) -> str:
-    folded = fold(text).replace("r$", " reais ")
+    folded = technical(fold(text).replace("r$", " reais "))
     folded = re.sub(r"https?://\S+", " ", folded)
     words = []
     for word in TOKEN.findall(folded):
@@ -523,6 +603,16 @@ class Interpretation:
     asks_how: bool = False
     yes_no: bool = False
     compare: bool = False
+    calculation: bool = False
+    multi: bool = False
+    recommend: bool = False
+    lists: bool = False
+    define: bool = False
+    purpose: bool = False
+
+    @property
+    def hard(self) -> bool:
+        return self.compare or self.calculation or self.multi
 
     @property
     def changed(self) -> bool:
@@ -600,7 +690,39 @@ def interpret(question: str, known: Callable[[str], bool] | None = None, correct
     return Interpretation(original=f"{previous} {question}".strip() if previous else question, clean=clean,
                           groups=list(groups.values()), corrections=corrections,
                           asks_number=bool(NUMBER_ASK.search(flags)), asks_how=bool(HOW_ASK.search(flags)),
-                          yes_no=bool(YES_NO.search(text)), compare=bool(COMPARE.search(flags)))
+                          yes_no=bool(YES_NO.search(text)), compare=bool(COMPARE.search(flags)),
+                          calculation=bool(CALCULATION.search(text)),
+                          multi=question.count("?") >= 2 or bool(MULTI.search(text)),
+                          recommend=bool(RECOMMEND.search(flags)), lists=bool(LISTS.search(flags)),
+                          define=bool(DEFINE.search(text)), purpose=bool(PURPOSE.search(flags)))
+
+
+def _abbreviated(piece: str) -> bool:
+    return bool(INITIAL.search(piece) or ABBREVIATION.search(piece))
+
+
+def intents(text: str) -> set[str]:
+    folded = re.sub(r"^\s*\d+(\.\d+)*[.)]?\s+", "", fold(text))
+    found = set()
+    for name, pattern in (("define", DEFINE), ("purpose", PURPOSE), ("asks_how", HOW_ASK), ("lists", LISTS),
+                          ("recommend", RECOMMEND), ("compare", COMPARE)):
+        if pattern.search(folded):
+            found.add(name)
+    return found
+
+
+def qualify(interp: Interpretation, proper: Callable[[str], bool]) -> None:
+    words = interp.clean.split()
+    groups = {g.term: g for g in interp.groups}
+    for word, following in zip(words, words[1:]):
+        if is_stop(word) or is_stop(following):
+            continue
+        term = stem(word)
+        group = groups.get(term)
+        if group is None or group.number or proper(term) or not proper(stem(following)):
+            continue
+        if group.weight >= 1.0:
+            group.weight *= LIGHT_WEIGHT
 
 
 def sentences(text: str) -> list[str]:
@@ -609,8 +731,16 @@ def sentences(text: str) -> list[str]:
         line = line.strip()
         if not line:
             continue
-        pieces = re.split(r"(?<=[.!?;])\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9\"“(])", line)
-        out.extend(p.strip() for p in pieces if p.strip())
+        pieces: list[str] = []
+        for piece in re.split(r"(?<=[.!?;])\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9\"“(])", line):
+            piece = piece.strip()
+            if not piece:
+                continue
+            if pieces and _abbreviated(pieces[-1]):
+                pieces[-1] = f"{pieces[-1]} {piece}"
+            else:
+                pieces.append(piece)
+        out.extend(pieces)
     return out
 
 

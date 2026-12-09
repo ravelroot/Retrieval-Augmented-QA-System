@@ -203,17 +203,19 @@ def sample_base(args: argparse.Namespace) -> None:
     from nexo import audit, db, jobs, sample
     _settings()
     db.engine()
+    chosen = sample.PRESETS[args.preset]
     with db.session() as s:
         try:
-            result = sample.create(s, args.conta, enqueue=False)
+            result = sample.create(s, args.conta, enqueue=False, key=args.preset)
         except sample.SampleError as e:
             sys.exit(str(e))
         base_id, bot_name, added, existed = result.base.id, result.bot.name, list(result.added), result.existed
-    audit.record("base.sample", "base", base_id, {"added": len(added), "origem": "linha de comando"}, actor=args.conta)
+    audit.record("base.sample", "base", base_id, {"added": len(added), "origem": "linha de comando", "preset": args.preset},
+                 actor=args.conta)
     if existed and not added:
-        print(f"A {sample.BASE_NAME} já existe com todos os arquivos. Converse com o {bot_name} em Chats com agentes.")
+        print(f"A base “{chosen.base_name}” já existe com todos os arquivos. Converse com o {bot_name} em Chats com agentes.")
         return
-    print(f"Indexando {len(added)} arquivo(s) da {sample.BASE_NAME}…")
+    print(f"Indexando {len(added)} arquivo(s) da base “{chosen.base_name}”…")
     for document_id in added:
         jobs.process(document_id)
         with db.session() as s:
@@ -272,7 +274,10 @@ def parser() -> argparse.ArgumentParser:
     p.set_defaults(func=reindex)
     p = sub.add_parser("base-de-teste", help="cria a Base de teste com arquivos de exemplo e o Agente de teste")
     p.add_argument("--conta", default="admin", help="conta registrada como dona da base (padrão: admin)")
-    p.set_defaults(func=sample_base)
+    p.set_defaults(func=sample_base, preset="teste")
+    p = sub.add_parser("guia-de-programacao", help="cria a base Programação com o Guia de Programação e o Agente de Programação")
+    p.add_argument("--conta", default="admin", help="conta registrada como dona da base (padrão: admin)")
+    p.set_defaults(func=sample_base, preset="programacao")
     sub.add_parser("contas", help="lista as contas de acesso").set_defaults(func=accounts)
     sub.add_parser("versao", help="mostra a versão").set_defaults(func=version)
     p = sub.add_parser("verificar", help="confere o pacote do aplicativo: módulos, servidor, indexação e resposta")

@@ -114,6 +114,13 @@ def test_slang_and_typos_find_the_answer(tmp_path, question, expected):
     assert answer.answered and expected in answer.text and answer.sources
 
 
+def test_slang_and_regional_words_in_questions():
+    assert language.interpret("qto é a mensa? uns 50 conto?").clean == "quanto custa a mensalidade uns 50 reais"
+    assert language.interpret("o pgto pelo busão é dps?").clean == "o pagamento pelo onibus e depois"
+    assert language.interpret("bah tchê, qual o horário da facu?").clean == "qual o horario da faculdade"
+    assert language.interpret("oxe, tudo bem? meu trampo paga o vlr?").clean == "meu trabalho paga o valor"
+
+
 def test_greetings_never_reach_the_search():
     assert language.interpret("olá bom dia").groups == []
     assert language.interpret("Oi, boa tarde! Tudo bem?").groups == []
@@ -129,10 +136,38 @@ def test_greetings_and_vague_messages_are_answered_without_searching(tmp_path):
     e = engine(tmp_path)
     hello = e.ask("olá bom dia", [], None)
     assert hello.answered and hello.text.startswith("Bom dia! Sou o Nexo.") and hello.sources == []
+    assert hello.model == "conversa"
     vague = e.ask("hmm, e então?", [], None)
     assert vague.answered and vague.text.startswith("Não entendi qual é a dúvida.") and vague.sources == []
     mixed = e.ask("olá, bom dia! como reseto o roteador?", [], None)
     assert mixed.answered and "15 segundos" in mixed.text and mixed.sources
+
+
+def test_hard_questions_get_the_right_answer_format():
+    from nexo.rag.engine import answer_format
+    calc = language.interpret("quanto pago no total com a mensalidade e o material?")
+    assert calc.calculation and calc.hard and "valor + valor = total" in answer_format(calc)
+    multi = language.interpret("qual o preço do plano e qual o prazo de instalação?")
+    assert multi.multi and multi.hard and "cada parte" in answer_format(multi)
+    assert language.interpret("Qual o preço? E o prazo?").multi
+    assert not language.interpret("e quanto custa o plano plus?").hard
+    assert "Comece com Sim ou Não" in answer_format(language.interpret("posso pagar com pix?"))
+    assert "passos numerados" in answer_format(language.interpret("como reseto o roteador?"))
+    assert answer_format(language.interpret("garantia do roteador")) == ""
+
+
+def test_numbers_are_checked_against_the_documents():
+    from nexo.rag.engine import clean_citations, unsupported_numbers
+    docs = ("A matrícula custa R$ 420,00 e o material, R$ 290,00 por semestre. Desconto de 5% no débito automático. "
+            "Garantia de doze meses. Atendimento das 8h às 18h, telefone (21) 3333-4444.")
+    assert unsupported_numbers("O total fica R$ 710,00: 420 + 290 = 710 [1].", docs) == []
+    assert unsupported_numbers("A garantia é de 12 meses, e o atendimento vai até as 18h [2].", docs) == []
+    assert unsupported_numbers("1. Abra o app\n2. Pague a 2ª via com 5% de desconto [1]", docs) == []
+    assert unsupported_numbers("Ligue para (21) 3333-4444 [1].", docs) == []
+    assert unsupported_numbers("A matrícula custa R$ 520,00 [1].", docs) == ["520,00"]
+    assert unsupported_numbers("Desconto de 7% [1].", docs) == ["7"]
+    assert unsupported_numbers("O total fica 420 + 290 = 810 [1].", docs) == ["810"]
+    assert clean_citations("Custa R$ 420,00 [1][7]. Material à parte [9].", 2) == "Custa R$ 420,00 [1]. Material à parte."
 
 
 def test_answers_are_cached_until_the_documents_change(tmp_path):

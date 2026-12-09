@@ -11,9 +11,12 @@
 #define WINVER 0x0A00
 #endif
 #define WIN32_LEAN_AND_MEAN
+#define COBJMACROS
 #include <windows.h>
 #include <dwmapi.h>
 #include <shellapi.h>
+#include <shlobj.h>
+#include <shobjidl.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
@@ -34,6 +37,8 @@
 #define ESTILO (WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX)
 #define URL_PYTHON L"https://www.python.org/downloads/windows/"
 #define URL_NODE L"https://nodejs.org/pt-br/download"
+#define APLICATIVO L"Ravelroot.Nexo"
+#define DESCRICAO L"Agentes de IA que respondem com os seus documentos"
 
 enum { ETAPA_AMBIENTE, ETAPA_PYTHON, ETAPA_INTERFACE, ETAPA_ABRIR, ETAPAS };
 enum { PENDENTE, ATIVA, FEITA, PULADA, FALHOU };
@@ -1345,6 +1350,74 @@ static BOOL abrir_janela(HINSTANCE instancia)
     return TRUE;
 }
 
+static const PROPERTYKEY CHAVE_APLICATIVO = {{0x9F4C2855, 0x9F79, 0x4B39, {0xA8, 0xD0, 0xE1, 0xD4, 0x2D, 0xE1, 0xD5, 0xF3}}, 5};
+
+static BOOL atalho_valido(const wchar_t *destino)
+{
+    wchar_t alvo[LIMITE];
+    IShellLinkW *atalho = NULL;
+    IPersistFile *arquivo = NULL;
+    BOOL valido = FALSE;
+    if (GetFileAttributesW(destino) == INVALID_FILE_ATTRIBUTES)
+        return FALSE;
+    if (FAILED(CoCreateInstance(&CLSID_ShellLink, NULL, CLSCTX_INPROC_SERVER, &IID_IShellLinkW, (void **)&atalho)))
+        return TRUE;
+    if (SUCCEEDED(IShellLinkW_QueryInterface(atalho, &IID_IPersistFile, (void **)&arquivo))) {
+        if (SUCCEEDED(IPersistFile_Load(arquivo, destino, STGM_READ)) &&
+            IShellLinkW_GetPath(atalho, alvo, LIMITE, NULL, 0) == S_OK)
+            valido = GetFileAttributesW(alvo) != INVALID_FILE_ATTRIBUTES;
+        IPersistFile_Release(arquivo);
+    }
+    IShellLinkW_Release(atalho);
+    return valido;
+}
+
+static void gravar_atalho(const wchar_t *destino, const wchar_t *executavel)
+{
+    IShellLinkW *atalho = NULL;
+    IPersistFile *arquivo = NULL;
+    IPropertyStore *propriedades = NULL;
+    PROPVARIANT valor;
+    if (FAILED(CoCreateInstance(&CLSID_ShellLink, NULL, CLSCTX_INPROC_SERVER, &IID_IShellLinkW, (void **)&atalho)))
+        return;
+    IShellLinkW_SetPath(atalho, executavel);
+    IShellLinkW_SetWorkingDirectory(atalho, raiz);
+    IShellLinkW_SetIconLocation(atalho, executavel, 0);
+    IShellLinkW_SetDescription(atalho, DESCRICAO);
+    if (SUCCEEDED(IShellLinkW_QueryInterface(atalho, &IID_IPropertyStore, (void **)&propriedades))) {
+        PropVariantInit(&valor);
+        valor.vt = VT_LPWSTR;
+        valor.pwszVal = (LPWSTR)APLICATIVO;
+        if (SUCCEEDED(IPropertyStore_SetValue(propriedades, &CHAVE_APLICATIVO, &valor)))
+            IPropertyStore_Commit(propriedades);
+        IPropertyStore_Release(propriedades);
+    }
+    if (SUCCEEDED(IShellLinkW_QueryInterface(atalho, &IID_IPersistFile, (void **)&arquivo))) {
+        if (SUCCEEDED(IPersistFile_Save(arquivo, destino, TRUE)))
+            SHChangeNotify(SHCNE_CREATE, SHCNF_PATHW | SHCNF_FLUSHNOWAIT, destino, NULL);
+        IPersistFile_Release(arquivo);
+    }
+    IShellLinkW_Release(atalho);
+}
+
+static void registrar_no_menu(void)
+{
+    wchar_t executavel[LIMITE];
+    wchar_t destino[LIMITE];
+    PWSTR programas = NULL;
+    if (!GetModuleFileNameW(NULL, executavel, LIMITE))
+        return;
+    if (FAILED(SHGetKnownFolderPath(&FOLDERID_Programs, KF_FLAG_CREATE, NULL, &programas)))
+        return;
+    swprintf(destino, LIMITE, L"%ls\\%ls.lnk", programas, TITULO);
+    CoTaskMemFree(programas);
+    if (FAILED(CoInitializeEx(NULL, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE)))
+        return;
+    if (!atalho_valido(destino))
+        gravar_atalho(destino, executavel);
+    CoUninitialize();
+}
+
 static HANDLE criar_trabalho(void)
 {
     JOBOBJECT_EXTENDED_LIMIT_INFORMATION limites;
@@ -1381,6 +1454,7 @@ int WINAPI wWinMain(HINSTANCE instancia, HINSTANCE anterior, PWSTR argumentos, i
     SetEnvironmentVariableW(L"PYTHONIOENCODING", L"utf-8");
     SetEnvironmentVariableW(L"NO_COLOR", L"1");
     SetEnvironmentVariableW(L"npm_config_color", L"false");
+    registrar_no_menu();
     assinatura_python(python);
     assinatura_interface(visual);
     if (!precisa_python(python) && !precisa_interface(visual)) {

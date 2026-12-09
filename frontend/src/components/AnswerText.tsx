@@ -1,48 +1,36 @@
 import type { ReactNode } from "react";
 
-interface Props {
-  text: string;
-  sources: number;
-  active: number | null;
-  onCite: (rank: number) => void;
+const CITATION = /\s*(?<!\w)\[\d{1,2}\]/g;
+const LOOSE_PUNCTUATION = /[ \t]+([.,;:!?])/g;
+
+export function withoutCitations(text: string): string {
+  return text.replace(CITATION, "").replace(LOOSE_PUNCTUATION, "$1");
 }
 
-function inline(text: string, props: Props, key: string): ReactNode[] {
+function inline(text: string, key: string): ReactNode[] {
   const out: ReactNode[] = [];
-  const pattern = /(\*\*[^*]+\*\*|\[\d+\])/g;
+  const pattern = /\*\*([^*]+)\*\*/g;
   let last = 0;
   let match: RegExpExecArray | null;
   let i = 0;
   while ((match = pattern.exec(text))) {
     if (match.index > last) out.push(text.slice(last, match.index));
-    const token = match[0];
-    if (token.startsWith("**")) out.push(<strong key={`${key}-${i}`}>{token.slice(2, -2)}</strong>);
-    else {
-      const rank = Number(token.slice(1, -1));
-      if (rank >= 1 && rank <= props.sources) {
-        out.push(
-          <button key={`${key}-${i}`} type="button" className={`cite${props.active === rank ? " cite--active" : ""}`}
-            onClick={() => props.onCite(rank)} aria-label={`Ver trecho ${rank}`}>
-            {rank}
-          </button>,
-        );
-      } else out.push(token);
-    }
-    last = match.index + token.length;
+    out.push(<strong key={`${key}-${i}`}>{match[1]}</strong>);
+    last = match.index + match[0].length;
     i += 1;
   }
   if (last < text.length) out.push(text.slice(last));
   return out;
 }
 
-export function AnswerText(props: Props) {
+export function AnswerText({ text }: { text: string }) {
   const blocks: ReactNode[] = [];
-  const lines = props.text.split("\n");
+  const lines = withoutCitations(text).split("\n");
   let list: { ordered: boolean; items: string[] } | null = null;
 
   const flush = () => {
     if (!list) return;
-    const items = list.items.map((item, i) => <li key={i}>{inline(item, props, `l${blocks.length}-${i}`)}</li>);
+    const items = list.items.map((item, i) => <li key={i}>{inline(item, `l${blocks.length}-${i}`)}</li>);
     blocks.push(list.ordered ? <ol key={blocks.length}>{items}</ol> : <ul key={blocks.length}>{items}</ul>);
     list = null;
   };
@@ -61,7 +49,7 @@ export function AnswerText(props: Props) {
       continue;
     }
     flush();
-    if (line) blocks.push(<p key={blocks.length}>{inline(line, props, `p${blocks.length}`)}</p>);
+    if (line) blocks.push(<p key={blocks.length}>{inline(line, `p${blocks.length}`)}</p>);
   }
   flush();
   return <div className="answer-text">{blocks}</div>;

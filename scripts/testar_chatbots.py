@@ -15,7 +15,8 @@ LEVELS = ("simples", "intermediaria", "complexa", "conversa", "fora")
 NAMES = {"simples": "Simples", "intermediaria": "Intermediárias", "complexa": "Complexas", "conversa": "Conversa",
          "fora": "Fora do assunto"}
 BASES = {"rx200": ROOT / "exemplos" / "base-de-teste", "fibramax": ROOT / "exemplos" / "avaliacao" / "fibramax",
-         "escola": ROOT / "exemplos" / "avaliacao" / "escola", "rh": ROOT / "exemplos" / "avaliacao" / "rh"}
+         "escola": ROOT / "exemplos" / "avaliacao" / "escola", "rh": ROOT / "exemplos" / "avaliacao" / "rh",
+         "programacao": ROOT / "exemplos" / "guia-de-programacao"}
 
 
 def load(path: Path) -> list[dict]:
@@ -71,6 +72,8 @@ def check(item: dict, answer) -> bool:
     if item["nivel"] == "fora":
         return not answer.answered
     text = fold(answer.text)
+    if any(fold(term) in text for term in item.get("nao_contem", [])):
+        return False
     return answer.answered and all(any(fold(alt) in text for alt in group.split("|")) for group in item.get("contem", []))
 
 
@@ -104,7 +107,7 @@ def run(items: list[dict], bases: dict[str, Path], verbose: bool) -> dict:
         level["ok"] += ok
         if not ok:
             report["failures"].append({"nivel": item["nivel"], "pergunta": item["pergunta"], "resposta": answer.text,
-                                       "esperado": item.get("contem", [])})
+                                       "esperado": item.get("contem", []), "proibido": item.get("nao_contem", [])})
         if verbose:
             mark = "ok   " if ok else "FALHA"
             print(f"[{mark}] ({item['nivel']}) {item['pergunta']}\n        {answer.text[:300]}\n        {elapsed:.0f} ms · "
