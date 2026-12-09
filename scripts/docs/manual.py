@@ -41,20 +41,29 @@ def visao_geral(d):
     ])
 
     d.secao(f"O que há de novo na {VERSAO}")
-    d.p(f"A {VERSAO} traz o `Nexo.exe` na raiz do projeto: um inicializador que abre o Nexo direto da pasta do "
+    d.p(f"A {VERSAO} deixa a conversa mais natural, a IA local mais completa e a instalação pelo `Nexo.exe` sem terminal. "
+        "Um cumprimento como \"olá bom dia\" recebe um cumprimento de volta, sem misturar assuntos dos documentos; a IA "
+        "local ganha o perfil **Completo** (seção 2.2); e a preparação da pasta do projeto ganha uma janela própria "
+        "(seção 2.8).")
+    d.cartoes([
+        ("Cumprimentos de qualquer jeito", "por expressões",
+         "“olá bom dia”, “oi, boa tarde, tudo bem?”, “bom diaaa 😊” e “obrigado, bom fim de semana” são conversa: "
+         "resposta na hora, sem busca e sem modelo."),
+        ("Saudação fora da busca", "pontas da pergunta",
+         "Em “olá, bom dia! qual a garantia?”, a busca procura só “garantia”; o “dia” de “bom dia” não acha mais “dias”."),
+        ("Sem assunto, pergunta a dúvida", "“hmm, e então?”",
+         "Mensagens sem palavra de assunto recebem “Não entendi qual é a dúvida”, com exemplos de pergunta."),
+        ("Perfil da IA local", "Automático, Leve ou Completo",
+         "O Completo usa o `qwen3.5:4b`, baixado em segundo plano sem parar de responder, com tempo limite de 180 s."),
+        ("Instalação com janela própria", "sem terminal",
+         "Etapas, tempo, barra de progresso e o que está acontecendo agora, em português, no tema claro ou escuro."),
+        ("Erros com saída", "Baixar e Tentar de novo",
+         "Sem Python ou Node.js, a janela leva ao download e continua depois, relendo o `PATH` do Windows."),
+    ])
+    d.p("Na 3.2.0, chegou o `Nexo.exe` na raiz do projeto: um inicializador que abre o Nexo direto da pasta do "
         "código-fonte, sem instalador e sem digitar comandos. Na primeira vez, ele cria o `.venv`, instala as "
         "dependências e compila a interface numa janela de progresso; nas próximas, abre direto e só refaz a etapa "
         "que mudou (seção 2.8).")
-    d.cartoes([
-        ("Dois cliques", "Nexo.exe na raiz",
-         "Abre a mesma janela do aplicativo pelo código-fonte, com os dados em `data/` e o `.env` da pasta do projeto."),
-        ("Prepara só o que mudou", "assinaturas",
-         "Reinstala o Python só quando o `requirements.txt` muda e recompila a interface só quando a pasta `frontend` muda."),
-        ("Avisos claros", "Python, Node.js e erros",
-         "Diz o que falta e onde baixar e, se o Nexo fechar ao abrir, aponta o registro do erro."),
-        ("Leve e reproduzível", "80 KB, nativo",
-         "Sem administrador, com ASLR e DEP; `scripts/gerar_iniciador.py` gera o mesmo binário com o `ziglang`."),
-    ])
     d.p("Na 3.1.1, a logo foi corrigida: o traço fino do N passou a fechar os cantos, encostando no topo da haste "
         "esquerda e na base da direita, e a haste direita deixou de ser cortada na tela. O restante desta seção resume "
         "o que chegou na 3.1.")
@@ -242,8 +251,11 @@ def instalacao(d):
     d.passos([
         "Ao abrir, o Nexo procura o Ollama em `http://localhost:11434`. Se ele estiver instalado e desligado, o Nexo o "
         "liga em segundo plano, sem janela.",
-        "Escolhe o modelo pelo computador: `qwen3.5:4b` com 16 GB de memória e 8 núcleos ou mais; `qwen3.5:2b` nos "
-        "demais. Se um deles já estiver baixado, ou outro modelo leve conhecido, usa esse.",
+        "Escolhe o modelo pelo perfil da IA local. No **Automático** (padrão), decide pelo computador: `qwen3.5:4b` com "
+        "16 GB de memória e 8 núcleos ou mais; `qwen3.5:2b` nos demais. No **Leve**, usa o `qwen3.5:2b`; no "
+        "**Completo**, o `qwen3.5:4b`. Se um deles já estiver baixado, ou outro modelo leve conhecido, usa esse.",
+        "No **Completo**, se o `qwen3.5:4b` ainda não estiver baixado, o Nexo o baixa em segundo plano e continua "
+        "respondendo com o modelo atual até terminar; se o download falhar, tenta de novo em 30 minutos.",
         "Se nenhum servir, baixa o modelo escolhido, com o progresso na bolinha do menu e em Sistema e conta › "
         "**Inteligência das respostas**. Se o download falhar, tenta `qwen2.5:3b` ou `qwen2.5:1.5b`.",
         "Se o Ollama não estiver instalado, o administrador clica em **Instalar a IA local**: o Nexo baixa o instalador "
@@ -329,8 +341,9 @@ def instalacao(d):
         "assinado digitalmente.")
     d.passos([
         "Dê dois cliques no `Nexo.exe` da pasta do projeto.",
-        "Na primeira vez, uma janela mostra o progresso: cria o `.venv`, instala o `requirements.txt` e compila a "
-        "interface em `frontend/dist`. Leva alguns minutos; não feche a janela.",
+        "Na primeira vez, sem abrir nenhum terminal, a janela de instalação do Nexo cria o `.venv`, instala o "
+        "`requirements.txt` e compila a interface em `frontend/dist`, mostrando cada etapa, o tempo, a barra de progresso "
+        "e o que está acontecendo agora. Leva alguns minutos.",
         "O Nexo abre na janela do aplicativo, com os dados em `data/` e o `.env` da pasta do projeto.",
         "Nas próximas vezes, abre direto. Depois de atualizar o projeto, o inicializador refaz só a etapa necessária.",
     ])
@@ -338,11 +351,24 @@ def instalacao(d):
         ("`.venv` ausente ou `requirements.txt` alterado", "Cria o ambiente (procura `py -3.12`, `py -3.13`, `py -3.11` e "
          "`python`) e instala as dependências"),
         ("`frontend/dist` ausente ou arquivo da interface alterado", "Roda `npm ci` e `npm run build` em `frontend`"),
-        ("Falta o Python, o Node.js ou a internet", "Mostra o que falta e onde baixar e espera o Enter para fechar"),
+        ("Falta o Python ou o Node.js", "Mostra **Baixar o Python** ou **Baixar o Node.js** e **Tentar de novo**, que "
+         "relê o `PATH` do Windows depois da instalação"),
+        ("Falha de internet ou de compilação", "Mostra o motivo, **Ver detalhes** com o registro e **Tentar de novo**"),
         ("O Nexo fechou ao abrir", "Mostra o código de saída e aponta `.venv\\nexo-inicio.log` e "
          "`%LOCALAPPDATA%\\Nexo\\logs\\nexo.log`"),
         ("Fora da raiz do projeto", "Avisa que precisa ficar junto do `requirements.txt` e das pastas `nexo` e `frontend`"),
     ], larguras=["38%", "62%"])
+    d.tabela(["Parte da janela", "O que mostra ou faz"], [
+        ("Etapas", "Ambiente Python, Dependências do Python, Interface e Abrir o Nexo, com o tempo de cada uma; as que não "
+         "precisam ser refeitas aparecem como \"já pronto\""),
+        ("Barra e linha de detalhe", "O avanço estimado e o que está acontecendo agora, em português (\"Baixando "
+         "torch…\", \"Instalando os pacotes no .venv\"), com o tempo total"),
+        ("**Ver detalhes**", "Abre no Bloco de Notas o registro completo, em `%LOCALAPPDATA%\\Nexo\\logs\\instalacao.log`"),
+        ("**Cancelar** ou fechar", "Pede confirmação e encerra o pip, o npm e tudo o que eles abriram; o que já foi baixado "
+         "fica guardado para a próxima vez"),
+        ("Aparência", "Tema claro ou escuro, como no Nexo ou no Windows, nítida em qualquer escala de tela, sem pedir "
+         "administrador"),
+    ], larguras=["30%", "70%"])
     d.p("O inicializador guarda a assinatura do `requirements.txt` em `.venv\\nexo-python.txt` e a da pasta `frontend` "
         "(sem `node_modules` e `dist`) em `frontend\\dist\\.nexo-interface`. O Nexo instalado e o da pasta do projeto "
         "usam a mesma trava de instância única: abra um de cada vez.")
@@ -438,6 +464,8 @@ def configuracao(d):
          "automática"),
         ("`NEXO_LOCAL_AI_AUTO`", "true", "Liga o Ollama, escolhe e baixa o modelo sozinho. Desligado, usa só o que já "
          "estiver instalado"),
+        ("`NEXO_LOCAL_AI_PROFILE`", "auto", "Perfil da IA local: auto (pelo computador), leve (qwen3.5:2b) ou completo "
+         "(qwen3.5:4b, com tempo limite de pelo menos 180 s)"),
         ("`NEXO_LLM_TEMPERATURE`", "0.1", "Criatividade do modelo (0 a 1). Mantenha baixa"),
         ("`NEXO_LLM_TIMEOUT`", "90", "Tempo máximo de resposta do modelo, em segundos (até 600). Passou disso, a resposta "
          "sai dos documentos"),
@@ -1034,14 +1062,17 @@ def usando(d):
         "pergunta passa por ele, com os parâmetros de busca, e a tampa preta resume o acervo.")
     d.sub("Inteligência das respostas [[novo]]")
     d.tela("tela-ia-local.png", "Painel Inteligência das respostas com a IA local pronta: o modelo em uso, o "
-           "recomendado para o computador e os modelos instalados.", altura_max_mm=70)
+           "modelo do perfil e os modelos instalados.", altura_max_mm=70)
     d.p("Logo abaixo dos primeiros passos, o painel **Inteligência das respostas** mostra quem escreve as respostas "
         "agora, com uma bolinha verde quando a IA está pronta. Enquanto a IA local liga, instala ou baixa o modelo, ou "
         "quando o Ollama falta, o mesmo aviso aparece no alto do menu, em qualquer tela: bolinha azul piscando com a "
         "barra de progresso, ou âmbar quando as respostas saem direto dos documentos. Ele some quando a IA fica pronta.")
     d.tabela(["Item", "O que mostra ou faz"], [
         ("Modelo em uso", "O modelo local que está respondendo, ou \"Nenhum\" enquanto ele não fica pronto"),
-        ("Recomendado para este computador", "`qwen3.5:4b` ou `qwen3.5:2b`, pela memória e pelos núcleos"),
+        ("**Perfil da IA local**", "Para administradores: **Automático** (pelo computador), **Leve** (`qwen3.5:2b`) ou "
+         "**Completo** (`qwen3.5:4b`). Ao trocar para o Completo, o modelo é baixado em segundo plano, com a barra de "
+         "progresso no painel, e o atual continua respondendo"),
+        ("Modelo do perfil", "O modelo que o perfil pede: `qwen3.5:4b` ou `qwen3.5:2b`"),
         ("Modelos instalados", "Tudo o que o Ollama tem baixado"),
         ("Cuidar da IA local sozinho", "Ligado: o Nexo liga o Ollama e baixa o modelo (`NEXO_LOCAL_AI_AUTO`)"),
         ("**Instalar a IA local**", "Só sem o Ollama e para administradores: baixa o instalador oficial, confere a "
@@ -1643,7 +1674,8 @@ flowchart LR
          "WebView2, abertura de arquivos, restauração, primeira abertura configurada e a verificação do pacote"),
         ("`nexo/cli.py`", "Linha de comando `python -m nexo`: abre o aplicativo, configurar, senha, verificar "
          ", diagnostico, backup, restaurar, reindexar, base-de-teste, contas e versao"),
-        ("`desktop/iniciador.c`", "O `Nexo.exe` da raiz: prepara o `.venv` e a interface quando mudam e abre o Nexo pelo "
+        ("`desktop/iniciador.c`", "O `Nexo.exe` da raiz: janela de instalação em Win32 e GDI+, sem terminal; prepara o "
+         "`.venv` e a interface quando mudam, em segundo plano, e abre o Nexo pelo "
          "código-fonte; gerado por `scripts/gerar_iniciador.py`"),
         ("`nexo/logs.py` / `nexo/context.py`", "Registros em texto ou JSON com o id do pedido, a conta e o IP"),
         ("`nexo/knowledge.py`", "Leitura de DOCX, ODT, EPUB, PPTX, XLSX, TXT, MD, CSV, JSON, HTML e textos em partes para "
@@ -1803,9 +1835,10 @@ flowchart TB
         ("verificando", "Abriu agora ou um modelo falhou", "Procura o Ollama em `NEXO_OLLAMA_URL` e lista os modelos"),
         ("iniciando", "O Ollama está instalado, mas desligado", "Roda `ollama serve` em segundo plano, sem janela, no "
          "máximo a cada 2 minutos e só para endereços locais"),
-        ("baixando", "Nenhum modelo leve conhecido está instalado", "Baixa `qwen3.5:4b` (16 GB e 8 núcleos) ou "
-         "`qwen3.5:2b`; se falhar, `qwen2.5:3b` ou `qwen2.5:1.5b`, com o progresso na tela"),
-        ("pronto", "Um modelo está respondendo", "Usa o modelo preferido entre os instalados"),
+        ("baixando", "Nenhum modelo leve conhecido está instalado", "Baixa o modelo do perfil (`qwen3.5:4b` ou "
+         "`qwen3.5:2b`); se falhar, `qwen2.5:3b` ou `qwen2.5:1.5b`, com o progresso na tela"),
+        ("pronto", "Um modelo está respondendo", "Usa o modelo preferido entre os instalados. No perfil Completo sem o "
+         "`qwen3.5:4b`, baixa-o em segundo plano sem deixar de responder"),
         ("sem_ollama", "O Ollama não está instalado", "Responde com as frases dos documentos e mostra **Instalar a IA "
          "local** para o administrador"),
         ("instalando", "O administrador pediu a instalação", "Baixa o `OllamaSetup.exe` oficial, confere a assinatura "
@@ -1820,8 +1853,8 @@ flowchart TB
     d.secao("Como o agente responde")
     d.diagrama(f"""
 flowchart TB
-  P[{no("Pergunta ao agente", "chat, /api/ask com bot_id ou WhatsApp")}] --> C{{"<b>Conversa?</b>"}}
-  C -- sim --> S[{no("Saudação do agente, agradecimento ou perguntas sugeridas", "sem busca e sem modelo")}]
+  P[{no("Pergunta ao agente", "chat, /api/ask com bot_id ou WhatsApp")}] --> C{{"<b>Conversa ou sem assunto?</b>"}}
+  C -- sim --> S[{no("Saudação do agente, agradecimento, perguntas sugeridas ou pedido da dúvida", "sem busca e sem modelo")}]
   C -- não --> E[{no("Escopo = documentos prontos da base do agente", "filtro source_id IN (…) no banco vetorial")}]
   E --> B[{no("Entender, busca híbrida, reranking e corte", "NEXO_TOP_K · NEXO_MIN_RERANK_SCORE · cobertura")}]
   B --> PR[{no("Prompt: regras fixas + instruções do agente + trechos numerados", "nome e tom vêm das instruções; as regras prevalecem")}]
@@ -1837,6 +1870,8 @@ flowchart TB
 
     d.secao("Como as alucinações são reduzidas")
     d.tabela(["Mecanismo", "Efeito"], [
+        ("Conversa fora da busca", "Cumprimentos, agradecimentos e despedidas, em qualquer combinação, são respondidos "
+         "sem busca; a saudação sai das pontas da pergunta antes da busca; sem palavra de assunto, o Nexo pergunta a dúvida"),
         ("Corte por reranking e por cobertura", "Trechos que não cobrem a pergunta são descartados; os que ficam perto "
          "do corte vão ao modelo, que decide. Sem trechos, o LLM não é chamado"),
         ("Busca por palavras", "Valores, prazos, nomes e siglas aparecem no trecho certo mesmo quando os embeddings "
@@ -2012,7 +2047,7 @@ def banco_de_dados(d):
         "`ALTER TABLE ... ADD COLUMN` e o valor padrão: `nx_document.index_signature` e `source_url`, `nx_bot.suggestions`, "
         "`nx_conversation.pinned`, `nx_api_key.scope` e `expires_at`. As tabelas `nx_quick_reply` e `nx_audit` são criadas. "
         "Depois disso, os documentos prontos sem assinatura recebem a da configuração atual, então nada é reindexado.")
-    d.p(f"A {VERSAO} não muda tabelas nem colunas. A assinatura do índice ganha o formato 3 (trechos por seção, de 300 "
+    d.p("A 3.1 não muda tabelas nem colunas. A assinatura do índice ganha o formato 3 (trechos por seção, de 300 "
         "tokens, com `section`), então os documentos da 3.0 aparecem como desatualizados e são reindexados sozinhos na "
         "primeira abertura, um a um, sem sair do ar. Em `data/ajustes.json`, o Ollama com `llama3.1` vira a IA local "
         "automática; outros modelos escolhidos à mão ficam como estão.")
@@ -2222,7 +2257,12 @@ python -m pytest
         "escopo, reranking, scripts, busca, exportação, métricas, chaves, pergunta direta, webhooks e contas; as bases, "
         "os textos, mover entre bases, agentes, conversas com agentes, a migração de um banco da 2.0, o tutorial e o "
         "WhatsApp (simulador, webhook da Meta com assinatura, Evolution com token, envio, passagem para atendente e sugestão).")
-    d.p(f"Na {VERSAO[:3]} entram `tests/test_linguagem.py` (gírias, abreviações, letras repetidas, radicais e plurais, pesos, "
+    d.p("Na 3.3 entram, em `tests/test_dialogo.py`, os cumprimentos em qualquer combinação (\"olá bom dia\", com o nome "
+        "do agente, letras repetidas, emoji e risadas) e o \"Bom dia!\" devolvido; em `tests/test_linguagem.py`, a "
+        "saudação retirada das pontas da pergunta e a resposta sem busca para mensagens sem assunto; e em "
+        "`tests/test_ia_local.py`, o perfil da IA local (modelo por perfil, download do completo em segundo plano sem "
+        "parar de responder, nova tentativa depois de 30 minutos, tempo limite de 180 s e o ajuste pela API).")
+    d.p("Na 3.1 entram `tests/test_linguagem.py` (gírias, abreviações, letras repetidas, radicais e plurais, pesos, "
         "seções, correção de digitação só para palavras da base, cobertura, assuntos sugeridos, cache e a bateria de "
         "chatbots com no mínimo 90% de acerto), `tests/test_ia_local.py` (um Ollama de mentira que lista, baixa e "
         "responde: escolha do modelo, download com progresso e plano B, contexto de 4.096 tokens, sem \"pensar\", troca "
@@ -2380,6 +2420,8 @@ cd frontend && npm update && npm run build
         ("\"llama-server reported out-of-memory\"", "Contexto do Ollama maior que a memória livre", "Deixe NEXO_OLLAMA_CONTEXT "
          "vazio (4096 por padrão) ou use um modelo menor"),
         ("\"Instale o pacote ...\"", "Provedor sem a biblioteca", "pip install do pacote indicado"),
+        ("Respostas lentas no perfil Completo", "O `qwen3.5:4b` roda só no processador", "Use o perfil Leve ou Automático "
+         "em Inteligência das respostas, ou um computador com placa de vídeo"),
         ("Item em Falhou: sem texto", "PDF digitalizado ou arquivo vazio", "Aplique OCR (OCRmyPDF) ou envie o texto pela aba Textos"),
         ("Formato não aceito (415)", "Extensão fora da lista", "Converta para PDF, DOCX, ODT, EPUB, PPTX, XLSX, TXT, MD, CSV, JSON ou HTML"),
         ("EPUB, PPTX, XLSX ou ODT recusado (413)", "Algum item do pacote passa de 50 MB descompactado", "Divida o arquivo ou "
@@ -2407,8 +2449,8 @@ cd frontend && npm update && npm run build
         ("WhatsApp não recebe mensagens", "Webhook não registrado", "Veja a seção 6.7"),
         ("Tutorial não aparece mais", "Já foi visto pela conta", "Use Ver tutorial na paleta ou em Sistema e conta"),
         ("\"A interface não foi compilada\"", "Rodando pelo código-fonte sem o build", "cd frontend, npm ci e npm run build"),
-        ("Nexo.exe diz que o Python não foi encontrado", "Python ausente, de 32 bits ou anterior ao 3.11", "Instale o "
-         "Python 3.12 de 64 bits e abra o Nexo.exe de novo"),
+        ("Nexo.exe diz que o Python não foi encontrado", "Python ausente, de 32 bits ou anterior ao 3.11", "Clique em "
+         "Baixar o Python, instale o 3.12 de 64 bits e clique em Tentar de novo"),
         ("Nexo.exe avisa que o Nexo fechou ao abrir", "Erro na abertura pelo código-fonte", "Veja `.venv\\nexo-inicio.log` "
          "e o nexo.log; apague o `.venv` para reinstalar"),
         ("Esqueci a senha do admin", "Senha trocada e perdida", "Outro administrador usa Redefinir senha; sem nenhum, rode "

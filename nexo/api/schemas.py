@@ -719,6 +719,8 @@ class LocalAIOut(BaseModel):
     auto: bool = True
     answering_with: str
     last_error: str | None = None
+    profile: str = "auto"
+    tier: str | None = None
 
 
 class LocalAIPullIn(BaseModel):

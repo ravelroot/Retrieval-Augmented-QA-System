@@ -33,7 +33,7 @@ coisa coisas negocio parada treco bagulho cara mano amigo amiga moco moca senhor
 oi ola opa ei eai obrigado obrigada obg vlw valeu blz beleza bom boa tchau duvida duvidas pergunta
 ajuda ajudar explica explicar diz dizer fala falar informar informa informacao forma formas modo modos meio meios opcao
 opcoes mostra mostrar ensina ensinar manda mandar sai levo trago trazer diferenca diferencas comparar comparacao versus vs
-significa significado
+significa significado hm hmm hum humm uhum aham ah ahn eh
 the of and to in is are for on with by an be this that it as at from or what how do does can
 """.split())
 
@@ -76,8 +76,37 @@ SLANG = {
     "profa": "professora", "facul": "faculdade", "fac": "faculdade", "escola": "escola", "boletim": "notas",
 }
 
+SOCIAL: dict[str, tuple[str, ...]] = {
+    "greeting": ("oi", "oie", "ola", "opa", "hey", "hi", "hello", "alo", "salve", "e ai", "eai", "eae", "ae", "ei", "fala",
+                 "saudacoes", "bom dia", "boa tarde", "boa noite", "boa madrugada", "boa", "bem vindo", "bem vinda"),
+    "courtesy": ("tudo bem", "tudo bom", "tudo certo", "tudo joia", "tudo tranquilo", "tudo otimo", "tudo em paz", "tudo blz",
+                 "tudo beleza", "td bem", "td bom", "td certo", "td blz", "td joia", "como vai", "como vai voce",
+                 "como vai vc", "como vc vai", "como voce vai", "como vc ta", "como voce ta", "como vc esta",
+                 "como voce esta", "como esta", "como estao", "como estamos", "e voce", "e vc", "e com voce", "e contigo",
+                 "prazer", "muito prazer", "espero que esteja bem", "espero que estejam bem", "firmeza", "fmz", "na paz",
+                 "tudo na paz"),
+    "thanks": ("obrigado", "obrigada", "obrigadao", "obg", "obgd", "obgda", "brigado", "brigada", "brigadao", "valeu",
+               "vlw", "grato", "grata", "agradeco", "agradecido", "agradecida", "thanks", "thank you", "thx", "tmj",
+               "pela ajuda", "pela atencao", "pela informacao", "pelas informacoes", "ajudou", "ajudou muito",
+               "me ajudou", "ajudou bastante", "agradeco a ajuda"),
+    "bye": ("tchau", "tchauzinho", "xau", "ate mais", "ate logo", "ate amanha", "ate breve", "ate a proxima", "ate depois",
+            "ate", "falou", "flw", "fui", "inte", "bye", "adeus", "abraco", "abracos", "abs", "um abraco", "boa semana",
+            "bom fim de semana", "bom final de semana", "bom descanso", "bom trabalho", "fica com deus", "fique com deus"),
+    "ack": ("ok", "okay", "certo", "perfeito", "otimo", "show", "legal", "entendi", "top", "ta bom", "ta", "combinado",
+            "ah ta", "ah bom", "massa", "entendido", "ta certo", "show de bola", "beleza", "blz", "suave", "de boa", "joia",
+            "maravilha", "excelente", "fechado", "certinho", "uhum", "aham", "tranquilo", "bacana", "agora sim",
+            "agora entendi", "ah entendi"),
+    "neutral": ("nexo", "pessoal", "gente", "galera", "amigo", "amiga", "amigos", "mano", "mana", "moco", "moca", "senhor",
+                "senhora", "sr", "sra", "querido", "querida", "assistente", "atendente", "ai", "aqui", "entao", "bem",
+                "hum", "hm", "ah", "eh", "e", "muito", "mesmo", "demais", "viu", "por favor", "pfv", "pf", "pls",
+                "a todos", "a todas", "voce", "vc", "voces", "vcs", "novamente", "de novo", "mais uma vez", "chefe", "bro",
+                "brother"),
+}
+SOCIAL_ORDER = ("bye", "thanks", "greeting", "ack")
+SOCIAL_LIMIT = 24
+REPEATED = re.compile(r"([a-z])\1+")
+
 PHRASES = (
-    (re.compile(r"^((oi+|ola|opa|eai|e ai|ei|salve|bom dia|boa tarde|boa noite|tudo bem|tudo bom|beleza|blz)\s+)+"), ""),
     (re.compile(r"\bwi\s*fi\b"), "wifi"),
     (re.compile(r"\bna hora (da|do|de|que|em que)\b"), ""),
     (re.compile(r"\b(cai|caiu|cair|entra|compensa)\s+na\s+(hora|conta)\b"), "confirmado"),
@@ -311,6 +340,88 @@ def raw_tokens(text: str) -> list[str]:
     return TOKEN.findall(fold(text).replace("r$", " reais "))
 
 
+def squeeze(word: str) -> str:
+    return REPEATED.sub(r"\1", word)
+
+
+@lru_cache(maxsize=1)
+def _social_lexicon() -> dict[tuple[str, ...], str]:
+    lexicon: dict[tuple[str, ...], str] = {}
+    for kind, items in SOCIAL.items():
+        for item in items:
+            lexicon.setdefault(tuple(squeeze(w) for w in item.split()), kind)
+    return lexicon
+
+
+def _social_names(names: Iterable[str]) -> dict[tuple[str, ...], str]:
+    out: dict[tuple[str, ...], str] = {}
+    for name in names:
+        key = tuple(squeeze(w) for w in raw_tokens(name or ""))
+        if key:
+            out[key] = "neutral"
+    return out
+
+
+def _social_kind(keys: list[str], extra: dict[tuple[str, ...], str]) -> str | None:
+    key = tuple(keys)
+    return extra.get(key) or _social_lexicon().get(key)
+
+
+def _social_span(extra: dict[tuple[str, ...], str]) -> int:
+    return max(len(k) for k in (*_social_lexicon(), *extra))
+
+
+def social_words(text: str) -> list[str]:
+    return [w for w in raw_tokens(text) if not LAUGH.fullmatch(w) and w not in ("k", "rs")]
+
+
+def social_edges(words: list[str], names: Iterable[str] = ()) -> tuple[int, set[str], int, set[str]]:
+    extra = _social_names(names)
+    span = _social_span(extra)
+    keys = [squeeze(w) for w in words]
+    start, head = 0, set()
+    while start < len(keys):
+        for n in range(min(span, len(keys) - start), 0, -1):
+            kind = _social_kind(keys[start:start + n], extra)
+            if kind:
+                head.add(kind)
+                start += n
+                break
+        else:
+            break
+    end, tail = len(keys), set()
+    while end > start:
+        for n in range(min(span, end - start), 0, -1):
+            kind = _social_kind(keys[end - n:end], extra)
+            if kind:
+                tail.add(kind)
+                end -= n
+                break
+        else:
+            break
+    return start, head, len(keys) - end, tail
+
+
+def social_kind(kinds: set[str]) -> str | None:
+    found = kinds | ({"greeting"} if "courtesy" in kinds else set())
+    return next((kind for kind in SOCIAL_ORDER if kind in found), None)
+
+
+def social(text: str, names: Iterable[str] = ()) -> str | None:
+    words = social_words(text)
+    if not words or len(words) > SOCIAL_LIMIT:
+        return None
+    head, kinds, _, _ = social_edges(words, names)
+    return social_kind(kinds) if head == len(words) else None
+
+
+def without_social(words: list[str], names: Iterable[str] = ()) -> list[str]:
+    head, head_kinds, tail, tail_kinds = social_edges(words, names)
+    start = head if social_kind(head_kinds - {"ack"}) else 0
+    end = len(words) - tail if tail and social_kind(tail_kinds - {"ack"}) else len(words)
+    return words[start:end]
+
+
 def phrases(text: str) -> str:
     for pattern, replacement in PHRASES:
         text = pattern.sub(replacement, text)
@@ -327,7 +438,7 @@ def normalize_text(text: str) -> str:
                 continue
             word = deelongate(word)
         words.append(word)
-    text = phrases(" ".join(words))
+    text = phrases(" ".join(without_social(words)))
     out = []
     for word in text.split():
         mapped = NUMBER_WORDS.get(word) or SLANG.get(word, word)

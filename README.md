@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <b>Versão 3.2.0</b><br>
+  <b>Versão 3.3.0</b><br>
   Aplicativo para Windows (Nexo-Setup.exe) · pywebview + WebView2 · PyInstaller · Inno Setup · Python 3.11+ · FastAPI · LlamaIndex · Busca híbrida (embeddings + BM25) · Português do dia a dia (gírias, erros de digitação e sinônimos) · ChromaDB ou Qdrant · Reranking HuggingFace ou Cohere · IA local automática (Ollama + Qwen), OpenAI ou compatíveis (Groq, OpenRouter, Gemini, LM Studio) · WhatsApp (Evolution API ou Cloud API) · Widget para sites · API compatível com OpenAI · React 19 · TypeScript
 </p>
 
@@ -23,6 +23,20 @@
 <p align="center">
   <img src="docs/images/tela-chats.png" alt="Chats com vários agentes lado a lado">
 </p>
+
+## Novidades da 3.3
+
+A 3.3.0 deixa a conversa mais natural, a IA local mais completa e a instalação pelo `Nexo.exe` sem terminal. Um cumprimento como "olá bom dia" recebe um cumprimento de volta, sem misturar assuntos dos documentos; a IA local ganha o perfil **Completo**; e a preparação da pasta do projeto ganha uma janela própria.
+
+| Novidade | Como funciona |
+|---|---|
+| **Cumprimentos de qualquer jeito** | O Nexo reconhece a conversa por expressões, em qualquer combinação: "olá bom dia", "oi, boa tarde, tudo bem?", "bom diaaa 😊", "e aí, beleza?", "obrigado, bom fim de semana", inclusive com o nome do agente. Responde na hora, sem busca e sem modelo, e devolve o "Bom dia!", "Boa tarde!" ou "Boa noite!" de quem escreveu. |
+| **Saudação não vira busca** | Em "olá, bom dia! qual a garantia?", o cumprimento e a despedida saem das pontas antes da busca, que procura só "garantia". Antes, o "dia" de "bom dia" encontrava "dias" nos documentos e a resposta misturava assuntos. |
+| **Sem assunto, pergunta a dúvida** | Mensagens sem nenhuma palavra de assunto, como "hmm, e então?", recebem "Não entendi qual é a dúvida" com exemplos de pergunta, em vez de uma resposta montada com trechos soltos. |
+| **Perfil da IA local** | Em **Sistema e conta → Inteligência das respostas** (ou `NEXO_LOCAL_AI_PROFILE`): **Automático** escolhe pelo computador, **Leve** usa o `qwen3.5:2b` e **Completo** usa o `qwen3.5:4b`, com respostas mais completas e mais lentas sem placa de vídeo. |
+| **Instalação com janela própria** | O `Nexo.exe` não abre mais um terminal. Na primeira vez e depois de atualizações, uma janela com a marca do Nexo mostra as etapas (ambiente Python, dependências, interface e abertura), o tempo de cada uma, a barra de progresso e o que está acontecendo agora, em português, no tema claro ou escuro do Windows ou do Nexo. **Ver detalhes** abre o registro completo e **Cancelar** para tudo com segurança. |
+| **Erros com saída** | Sem Python ou Node.js, a janela mostra **Baixar o Python** ou **Baixar o Node.js** e **Tentar de novo**, que relê o `PATH` do Windows e continua sem fechar a janela. Falhas de internet ou de compilação mostram o motivo e o registro em `%LOCALAPPDATA%\Nexo\logs\instalacao.log`. |
+| **Troca sem ficar sem IA** | No Completo, o Nexo baixa o `qwen3.5:4b` em segundo plano, com o progresso na tela, e continua respondendo com o modelo atual até terminar. Se o download falhar, segue com o atual e tenta de novo em 30 minutos. O tempo limite sobe para pelo menos 180 segundos. |
 
 ## Novidades da 3.2
 
@@ -174,8 +188,8 @@ A 2.1.0 transformou o Nexo numa plataforma de agentes, com a identidade visual "
 
 ```mermaid
 flowchart LR
-    P[Pergunta<br/>chat, API, widget ou WhatsApp] --> K{Conversa?<br/>oi, vlw, tchau}
-    K -- sim --> Q[Resposta na hora]
+    P[Pergunta<br/>chat, API, widget ou WhatsApp] --> K{Conversa ou sem assunto?<br/>olá bom dia, vlw, tchau, hmm}
+    K -- sim --> Q[Resposta na hora<br/>sem busca e sem modelo]
     K -- não --> U[Entender a pergunta<br/>gíria, erro, sinônimos, pesos]
     U --> G{Agente?}
     G -- sim --> E[Escopo = documentos<br/>prontos da base do agente]
@@ -211,14 +225,14 @@ flowchart LR
 
 ## Instalar no Windows
 
-1. Baixe o `Nexo-Setup-3.2.0.exe` em [Releases](https://github.com/ravelroot/Retrieval-Augmented-QA-System/releases/latest) e abra. Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações → Executar assim mesmo** (o instalador não é assinado digitalmente).
+1. Baixe o `Nexo-Setup-3.3.0.exe` em [Releases](https://github.com/ravelroot/Retrieval-Augmented-QA-System/releases/latest) e abra. Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações → Executar assim mesmo** (o instalador não é assinado digitalmente).
 2. Siga o instalador. Ele não pede administrador e termina abrindo o Nexo.
 3. Depois, abra pela pesquisa do Windows (digite **Nexo**), pelo menu Iniciar ou por `Win + R` → `nexo`.
 4. Entre com `admin` / `Nexo@2026` e escolha uma senha nova.
 
 Não precisa instalar mais nada. A **IA local automática** se configura sozinha:
 
-- Com o [Ollama](https://ollama.com/download/windows) instalado, o Nexo o liga em segundo plano e baixa um modelo leve (`qwen3.5:2b`, ou `qwen3.5:4b` em computadores com 16 GB e 8 núcleos), com o progresso em **Sistema e conta → Inteligência das respostas**.
+- Com o [Ollama](https://ollama.com/download/windows) instalado, o Nexo o liga em segundo plano e baixa o modelo do perfil escolhido em **Sistema e conta → Inteligência das respostas**, com o progresso na mesma tela: **Automático** (`qwen3.5:2b`, ou `qwen3.5:4b` em computadores com 16 GB e 8 núcleos), **Leve** (`qwen3.5:2b`) ou **Completo** (`qwen3.5:4b`).
 - Sem o Ollama, clique em **Instalar a IA local** no mesmo painel: o Nexo baixa o instalador oficial, confere a assinatura digital da Ollama e instala sem perguntas.
 - Enquanto isso, e sempre que o modelo falhar, as respostas saem direto dos documentos, com fonte.
 
@@ -246,7 +260,7 @@ Publicar uma release no GitHub gera e anexa o instalador sozinho (workflow [`des
 powershell -ExecutionPolicy Bypass -File desktop\build.ps1
 ```
 
-O script cria `.venv-build`, instala as dependências, compila a interface, empacota o `dist\Nexo\Nexo.exe` com o PyInstaller, roda `Nexo.exe verificar` (módulos, servidor interno, painel fechado fora da janela, login, indexação, resposta e abertura de arquivo) e gera `desktop\saida\Nexo-Setup-3.2.0.exe` com o Inno Setup (instalado pelo `winget` se faltar). Com `-SemInstalador`, para no `Nexo.exe`.
+O script cria `.venv-build`, instala as dependências, compila a interface, empacota o `dist\Nexo\Nexo.exe` com o PyInstaller, roda `Nexo.exe verificar` (módulos, servidor interno, painel fechado fora da janela, login, indexação, resposta e abertura de arquivo) e gera `desktop\saida\Nexo-Setup-3.3.0.exe` com o Inno Setup (instalado pelo `winget` se faltar). Com `-SemInstalador`, para no `Nexo.exe`.
 
 | Arquivo | Papel |
 |---|---|
@@ -255,14 +269,14 @@ O script cria `.venv-build`, instala as dependências, compila a interface, empa
 | `desktop/nexo.iss` | Instalador do Inno Setup (menu Iniciar, pesquisa do Windows, `App Paths`, desinstalador) |
 | `desktop/build.ps1` | Build completo no Windows |
 | `desktop/nexo.ico` | Ícone do aplicativo e do instalador |
-| `desktop/iniciador.c` | Código do `Nexo.exe` da raiz, que prepara o `.venv` e a interface e abre o Nexo pelo código-fonte (recursos em `iniciador.rc` e `iniciador.manifest`) |
+| `desktop/iniciador.c` | Código do `Nexo.exe` da raiz: janela de instalação (Win32 e GDI+, com DPI por monitor e tema claro ou escuro), preparo do `.venv` e da interface em segundo plano, sem terminal, e abertura do Nexo pelo código-fonte (recursos em `iniciador.rc` e `iniciador.manifest`) |
 | `scripts/gerar_iniciador.py` | Build reproduzível do `Nexo.exe` com o `ziglang` |
 
 ### Abrir pela pasta do projeto (Nexo.exe)
 
 Para usar o Nexo direto do código-fonte, sem instalar, dê dois cliques no `Nexo.exe` da raiz do projeto. Precisa do **Python 3.11+ de 64 bits** (de preferência o 3.12) e do **Node.js 20.19+**. Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações → Executar assim mesmo** (o executável não é assinado digitalmente).
 
-1. Na primeira vez, uma janela mostra o progresso: cria o `.venv`, instala o `requirements.txt` e compila a interface em `frontend/dist`. Leva alguns minutos; não feche a janela.
+1. Na primeira vez, sem abrir nenhum terminal, uma janela do Nexo mostra a instalação: cria o `.venv`, instala o `requirements.txt` e compila a interface em `frontend/dist`, com cada etapa, o tempo, a barra de progresso e o que está acontecendo agora. Leva alguns minutos. **Ver detalhes** abre o registro completo (`%LOCALAPPDATA%\Nexo\logs\instalacao.log`) e **Cancelar** para tudo; o que já foi baixado fica guardado.
 2. Em seguida, o Nexo abre na janela do aplicativo, com os dados em `data/` e o `.env` da pasta do projeto.
 3. Nas próximas vezes, abre direto. Depois de atualizar o projeto, o inicializador refaz só a etapa necessária.
 
@@ -270,7 +284,8 @@ Para usar o Nexo direto do código-fonte, sem instalar, dê dois cliques no `Nex
 |---|---|
 | `.venv` ausente ou `requirements.txt` alterado | Cria o ambiente (procura `py -3.12`, `py -3.13`, `py -3.11` e `python`) e instala as dependências |
 | `frontend/dist` ausente ou arquivo da interface alterado | Roda `npm ci` e `npm run build` em `frontend/` |
-| Falta o Python, o Node.js ou a internet | Mostra o que falta e onde baixar, e espera o Enter para fechar |
+| Falta o Python ou o Node.js | Mostra **Baixar o Python** ou **Baixar o Node.js** e **Tentar de novo**, que relê o `PATH` do Windows depois da instalação |
+| Falha de internet ou de compilação | Mostra o motivo, **Ver detalhes** com o registro e **Tentar de novo** |
 | O Nexo fechou ao abrir | Mostra o código de saída e aponta `.venv\nexo-inicio.log` e `%LOCALAPPDATA%\Nexo\logs\nexo.log` |
 | Está fora da raiz do projeto | Avisa que precisa ficar junto do `requirements.txt` e das pastas `nexo` e `frontend` |
 
@@ -566,6 +581,7 @@ A configuração base fica no `.env` (modelo em [`.env.example`](.env.example));
 | `NEXO_LLM_PROVIDER` | `auto` | `auto` (IA local automática), `ollama`, `openai`, `compativel` ou `extrativo` |
 | `NEXO_LLM_MODEL` | `auto` | Modelo de linguagem; com `ollama`, `auto` também usa a escolha automática |
 | `NEXO_LOCAL_AI_AUTO` | `true` | Liga o Ollama, escolhe e baixa o modelo sozinho; desligado, usa só o que já estiver instalado |
+| `NEXO_LOCAL_AI_PROFILE` | `auto` | Perfil da IA local: `auto` (pelo computador), `leve` (`qwen3.5:2b`) ou `completo` (`qwen3.5:4b`, com tempo limite de pelo menos 180 s) |
 | `NEXO_LLM_TIMEOUT` | `90` | Segundos de espera pelo modelo; passou disso, a resposta sai dos documentos |
 | `NEXO_OLLAMA_CONTEXT` | automático (4096 a 32768) | Contexto do Ollama em tokens (`num_ctx`). Vazio calcula pelo tamanho e pela quantidade de trechos; valores altos pedem muita memória |
 | `NEXO_OLLAMA_KEEP_ALIVE` | `30m` | Tempo que o modelo do Ollama fica na memória depois de responder (`30m`, `2h`, `90s`; `-1` mantém sempre, `0` libera na hora) |
@@ -812,7 +828,7 @@ python -m pytest
 ruff check .
 ```
 
-Os testes usam o modo sem modelos e cobrem o aplicativo (painel entregue só para a janela, cookie da janela, nomes de arquivo seguros, abertura de documentos e da referência da API, restauração só por administradores, restauração pendente, instância única, primeira abertura já configurada), a troca obrigatória da senha padrão, os provedores e as chaves pela tela (com `data/segredos.json` em 0600), o teste de conexão, a troca de embeddings com reindexação automática, o assistente e os primeiros passos, o backup automático com rotação e download, o widget para sites (sites autorizados, pré-voo, limite por visitante, corpo grande, pausa, troca de chave e exclusão em cascata), a API compatível com OpenAI (modelos, resposta, streaming, erros e permissão), a linha de comando `configurar` e `senha`, a checagem da porta, ajustes pela tela, índice desatualizado, diagnóstico, manutenção, backup e restauração, registro de atividades, permissão e validade das chaves, limite de perguntas, CORS, métricas do Prometheus, conversas fixadas, comentários nas avaliações, perguntas sugeridas, duplicação de agentes, painel por agente, respostas prontas, trechos indexados, importação por link (com bloqueio da rede interna), linha de comando, logs JSON, base de teste, migração de um banco da 2.2, respostas em streaming (com um modelo simulado), refazer resposta, sessões encerradas por troca de senha, criação de contas e redefinição de senha por administradores, leitura de EPUB, PPTX, XLSX e ODT (inclusive arquivos corrompidos e grandes demais), ações em lote, busca nas conversas, exportação CSV do painel, novas tentativas dos webhooks, `X-Request-ID`, prontidão, bases de conhecimento e formatos, textos, mover entre bases, agentes, conversas com agentes, migração de um banco da 2.0, tutorial, WhatsApp (simulador, webhook da Meta com assinatura, Evolution com token, envio, passagem para atendente e sugestão), autenticação, bloqueio por tentativas, cadastro em arquivo, envio e indexação de PDF, respostas com fontes, pergunta fora do conteúdo, escopo, reranking, permissões, exclusão de vetores, busca nos trechos, exportação, painel de qualidade, chaves de API, pergunta direta, webhooks com assinatura e gestão de contas. Na 3.0 entram a conversa natural (cumprimentos, agradecimentos, despedidas e ajuda), as perguntas encadeadas com uma chamada só ao modelo, o histórico resumido, as respostas parciais, as notas do reranker de 0 a 1, a segunda chance para trechos perto do corte, o corte relativo, o Ollama mantido carregado e sem "pensar", o raciocínio baixo no Groq e no Gemini, o pré-aquecimento dos modelos e a indexação fora da trava do motor. Na 3.1 entram a linguagem do dia a dia (gírias, abreviações, letras repetidas, radicais e plurais, pesos, seções, correção de digitação só para palavras da base, cobertura, assuntos sugeridos e cache), a bateria de chatbots com no mínimo 90% de acerto, a IA local com um Ollama simulado (escolha do modelo, download com progresso e plano B, contexto de 4.096 tokens, sem "pensar", troca de modelo depois de falhas e resposta pelos documentos sem Ollama), a troca automática do Llama 3.1 pela IA local e a Pasta do Nexo (subpastas que viram bases e agentes, atualização, retirada, links para fora da pasta, troca de pasta e arquivos enviados pela tela, que nunca são apagados).
+Os testes usam o modo sem modelos e cobrem o aplicativo (painel entregue só para a janela, cookie da janela, nomes de arquivo seguros, abertura de documentos e da referência da API, restauração só por administradores, restauração pendente, instância única, primeira abertura já configurada), a troca obrigatória da senha padrão, os provedores e as chaves pela tela (com `data/segredos.json` em 0600), o teste de conexão, a troca de embeddings com reindexação automática, o assistente e os primeiros passos, o backup automático com rotação e download, o widget para sites (sites autorizados, pré-voo, limite por visitante, corpo grande, pausa, troca de chave e exclusão em cascata), a API compatível com OpenAI (modelos, resposta, streaming, erros e permissão), a linha de comando `configurar` e `senha`, a checagem da porta, ajustes pela tela, índice desatualizado, diagnóstico, manutenção, backup e restauração, registro de atividades, permissão e validade das chaves, limite de perguntas, CORS, métricas do Prometheus, conversas fixadas, comentários nas avaliações, perguntas sugeridas, duplicação de agentes, painel por agente, respostas prontas, trechos indexados, importação por link (com bloqueio da rede interna), linha de comando, logs JSON, base de teste, migração de um banco da 2.2, respostas em streaming (com um modelo simulado), refazer resposta, sessões encerradas por troca de senha, criação de contas e redefinição de senha por administradores, leitura de EPUB, PPTX, XLSX e ODT (inclusive arquivos corrompidos e grandes demais), ações em lote, busca nas conversas, exportação CSV do painel, novas tentativas dos webhooks, `X-Request-ID`, prontidão, bases de conhecimento e formatos, textos, mover entre bases, agentes, conversas com agentes, migração de um banco da 2.0, tutorial, WhatsApp (simulador, webhook da Meta com assinatura, Evolution com token, envio, passagem para atendente e sugestão), autenticação, bloqueio por tentativas, cadastro em arquivo, envio e indexação de PDF, respostas com fontes, pergunta fora do conteúdo, escopo, reranking, permissões, exclusão de vetores, busca nos trechos, exportação, painel de qualidade, chaves de API, pergunta direta, webhooks com assinatura e gestão de contas. Na 3.0 entram a conversa natural (cumprimentos, agradecimentos, despedidas e ajuda), as perguntas encadeadas com uma chamada só ao modelo, o histórico resumido, as respostas parciais, as notas do reranker de 0 a 1, a segunda chance para trechos perto do corte, o corte relativo, o Ollama mantido carregado e sem "pensar", o raciocínio baixo no Groq e no Gemini, o pré-aquecimento dos modelos e a indexação fora da trava do motor. Na 3.1 entram a linguagem do dia a dia (gírias, abreviações, letras repetidas, radicais e plurais, pesos, seções, correção de digitação só para palavras da base, cobertura, assuntos sugeridos e cache), a bateria de chatbots com no mínimo 90% de acerto, a IA local com um Ollama simulado (escolha do modelo, download com progresso e plano B, contexto de 4.096 tokens, sem "pensar", troca de modelo depois de falhas e resposta pelos documentos sem Ollama), a troca automática do Llama 3.1 pela IA local e a Pasta do Nexo (subpastas que viram bases e agentes, atualização, retirada, links para fora da pasta, troca de pasta e arquivos enviados pela tela, que nunca são apagados). Na 3.3 entram os cumprimentos em qualquer combinação ("olá bom dia", com o nome do agente, letras repetidas, emoji e risadas), a resposta com o "Bom dia!" de quem escreveu, a saudação retirada das pontas da pergunta antes da busca, a resposta sem busca para mensagens sem assunto e o perfil da IA local (escolha do modelo por perfil, download do completo em segundo plano sem parar de responder, nova tentativa depois de 30 minutos, tempo limite de 180 s e o ajuste pela API).
 
 ## Documentação em PDF
 

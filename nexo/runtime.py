@@ -32,7 +32,7 @@ class Adjustable:
 
 
 LLM_CHOICES = (
-    ("auto", "Automática: IA local leve, instalada e escolhida pelo Nexo (recomendado)"),
+    ("auto", "Automática: IA local instalada e escolhida pelo Nexo (recomendado)"),
     ("ollama", "Ollama, no seu computador ou servidor"),
     ("openai", "OpenAI"),
     ("compativel", "Compatível com a OpenAI (Groq, OpenRouter, Gemini…)"),
@@ -43,6 +43,11 @@ EMBED_CHOICES = (
     ("openai", "OpenAI"),
     ("ollama", "Ollama"),
     ("hash", "Léxico, sem modelo (testes)"),
+)
+PROFILE_CHOICES = (
+    ("auto", "Automático: pelo computador (16 GB e 8 núcleos usam o completo)"),
+    ("leve", "Leve: qwen3.5:2b, respostas mais rápidas"),
+    ("completo", "Completo: qwen3.5:4b, respostas mais completas e mais lentas sem placa de vídeo"),
 )
 RERANK_CHOICES = (
     ("huggingface", "HuggingFace, local e gratuito"),
@@ -59,6 +64,10 @@ ADJUSTABLE: tuple[Adjustable, ...] = (
     Adjustable("local_ai_auto", "Inteligência", "Cuidar da IA local sozinho",
                "Liga o Ollama quando ele está instalado e baixa um modelo leve se faltar. Desligado, o Nexo só usa o que "
                "já estiver pronto.", "bool"),
+    Adjustable("local_ai_profile", "Inteligência", "Perfil da IA local",
+               "Qual modelo a IA local automática usa. No Completo, o Nexo baixa o qwen3.5:4b em segundo plano e continua "
+               "respondendo com o modelo atual até terminar; o tempo limite sobe para pelo menos 180 segundos.", "choice",
+               choices=PROFILE_CHOICES),
     Adjustable("ollama_url", "Inteligência", "Endereço do Ollama", "Onde o Ollama responde. No mesmo computador: http://localhost:11434.",
                "url", placeholder="http://localhost:11434"),
     Adjustable("ollama_keep_alive", "Inteligência", "Manter o modelo do Ollama carregado",

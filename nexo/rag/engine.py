@@ -332,7 +332,7 @@ class RagEngine:
         self._warmed_at = None
         self._bump()
         with self._lock:
-            if any(name.startswith("llm_") for name in names) or names & LLM_FIELDS or "local_ai_auto" in names:
+            if any(name.startswith("llm_") or name.startswith("local_ai_") for name in names) or names & LLM_FIELDS:
                 self._llm = None
                 self._llm_loaded = False
                 self._auto_model = None
@@ -878,12 +878,17 @@ class RagEngine:
         kind = small_talk(question, bot.name if bot is not None else None)
         if kind:
             return _Plan(started, question, [], [], None, NOT_FOUND, bot,
-                         Answer(dialogue.reply(kind, bot), True, [], None, self.model_name(), self._ms(started), question))
+                         Answer(dialogue.reply(kind, bot, question), True, [], None, self.model_name(), self._ms(started),
+                                question))
         not_found = (bot.fallback if bot is not None and bot.fallback else None) or NOT_FOUND
         context = dialogue.recent(history, self.s.history_turns) if dialogue.needs_context(question, history) else []
         query = dialogue.search_query(question, context)
         previous = next((text for role, text in reversed(context) if role == "user"), None)
         interp = self.interpret(question, previous[:dialogue.QUERY_CHARS] if previous else None)
+        if not interp.groups:
+            return _Plan(started, question, [], [], None, not_found, bot,
+                         Answer(dialogue.reply("vague", bot, question), True, [], None, self.model_name(), self._ms(started),
+                                question), interp)
         scope = set(document_ids) if document_ids else None
         llm = self.llm()
         model = self.model_name()

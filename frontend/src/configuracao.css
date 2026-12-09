@@ -630,6 +630,23 @@
   max-width: 420px;
 }
 
+.ai-panel__profile {
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 14px;
+}
+
+.ai-panel__profile > span {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--texto-2);
+}
+
+.ai-panel__profile small {
+  color: var(--texto-3);
+  font-size: 13px;
+}
+
 .ai-dot {
   flex: none;
   width: 8px;

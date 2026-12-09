@@ -114,6 +114,27 @@ def test_slang_and_typos_find_the_answer(tmp_path, question, expected):
     assert answer.answered and expected in answer.text and answer.sources
 
 
+def test_greetings_never_reach_the_search():
+    assert language.interpret("olá bom dia").groups == []
+    assert language.interpret("Oi, boa tarde! Tudo bem?").groups == []
+    terms = {g.term for g in language.interpret("olá, bom dia! qual a garantia?").groups}
+    assert terms == {language.stem("garantia")}
+    terms = {g.term for g in language.interpret("qual o prazo de garantia? obrigado, bom fim de semana").groups}
+    assert language.stem("semana") not in terms and language.stem("garantia") in terms
+    assert language.stem("dia") in {g.term for g in language.interpret("que dia vence o boleto?").groups}
+    assert language.stem("legal") in {g.term for g in language.interpret("qual o prazo legal").groups}
+
+
+def test_greetings_and_vague_messages_are_answered_without_searching(tmp_path):
+    e = engine(tmp_path)
+    hello = e.ask("olá bom dia", [], None)
+    assert hello.answered and hello.text.startswith("Bom dia! Sou o Nexo.") and hello.sources == []
+    vague = e.ask("hmm, e então?", [], None)
+    assert vague.answered and vague.text.startswith("Não entendi qual é a dúvida.") and vague.sources == []
+    mixed = e.ask("olá, bom dia! como reseto o roteador?", [], None)
+    assert mixed.answered and "15 segundos" in mixed.text and mixed.sources
+
+
 def test_answers_are_cached_until_the_documents_change(tmp_path):
     e = engine(tmp_path)
     first = e.ask("como reseto o roteador", [], None)

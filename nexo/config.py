@@ -73,6 +73,7 @@ class Settings(BaseSettings):
     llm_temperature: float = Field(0.1, ge=0.0, le=1.0)
     llm_timeout: float = Field(90.0, gt=0, le=600)
     local_ai_auto: bool = True
+    local_ai_profile: Literal["auto", "leve", "completo"] = "auto"
     ollama_url: str = "http://localhost:11434"
     ollama_context: int | None = Field(None, ge=2048, le=131072)
     ollama_keep_alive: str = "30m"

@@ -22,7 +22,8 @@ def main() -> None:
     subprocess.run([*ZIG, "rc", f"/dVERSAO_NUMEROS={numeros}", f'/dVERSAO_TEXTO="{versao}"', "/fo", str(recurso),
                     "iniciador.rc"], check=True, cwd=DESKTOP)
     subprocess.run([*ZIG, "cc", "-target", "x86_64-windows-gnu", "-std=c11", "-Os", "-s", "-Wall", "-Wextra", "-Werror",
-                    "-Wl,--subsystem,windows", "-municode", "iniciador.c", str(recurso), "-o", str(executavel), "-luser32"],
+                    "-Wl,--subsystem,windows", "-municode", "iniciador.c", str(recurso), "-o", str(executavel), "-luser32",
+                    "-lgdi32", "-lgdiplus", "-ldwmapi", "-lshell32", "-ladvapi32"],
                    check=True, cwd=DESKTOP)
     shutil.copyfile(executavel, DESTINO)
     print(f"Pronto: {DESTINO}")

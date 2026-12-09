@@ -15,6 +15,12 @@ HISTORY = [("user", "Quanto custa o plano Plus?"), ("assistant", "O plano Plus c
     ("oiii td bem?", "greeting"), ("eae", "greeting"), ("boa noite, tudo blz?", "greeting"), ("vlw mano", "thanks"),
     ("obgd", "thanks"), ("tmj", "thanks"), ("flw", "bye"), ("vc é robo?", "help"), ("oq vc faz", "help"),
     ("preciso de ajuda", "help"), ("okk", "ack"), ("show de bola", "ack"),
+    ("olá bom dia", "greeting"), ("Olá, bom dia!", "greeting"), ("oi, boa tarde, tudo bem?", "greeting"),
+    ("Bom dia, pessoal! Tudo certo?", "greeting"), ("bom diaaa 😊", "greeting"), ("Boa noite, Nexo, como vai?", "greeting"),
+    ("tudo bem?", "greeting"), ("e aí, beleza?", "greeting"), ("olá, bom dia a todos", "greeting"),
+    ("Olá Agente de teste, boa tarde", "greeting"), ("obrigado, bom fim de semana", "bye"), ("valeu, até mais", "bye"),
+    ("kkkk valeu", "thanks"), ("muito obrigada pela ajuda!", "thanks"), ("oi, preciso de ajuda", "help"),
+    ("bom dia, o que você faz?", "help"),
 ])
 def test_small_talk_is_recognized(text, kind):
     assert small_talk(text, "Agente de teste") == kind
@@ -24,6 +30,8 @@ def test_small_talk_is_recognized(text, kind):
     "Oi, qual o horário do suporte?", "Quanto custa o plano Plus?", "Como funciona a garantia?",
     "Obrigado, mas e a garantia estendida?", "Ok, e para resetar o roteador?", "", "   ",
     "oi td bem, qual o valor do plano?", "fala do plano turbo", "ajuda com a segunda via",
+    "olá bom dia, qual a garantia?", "bom dia, quanto custa o plano plus?", "que dia vence o boleto?", "dias úteis",
+    "boa parte do valor é devolvida?", "sim", "e o plano plus?",
 ])
 def test_real_questions_are_not_small_talk(text):
     assert small_talk(text) is None
@@ -37,6 +45,11 @@ def test_replies_use_the_agent_profile():
     assert reply("thanks", bot).startswith("Por nada!")
     assert reply("bye", None).startswith("Até mais!")
     assert "Nexo" in reply("greeting", None) and "página" in reply("help", None)
+    assert reply("greeting", None, "olá, bom dia!").startswith("Bom dia!")
+    assert reply("greeting", bot, "boa noite").startswith("Boa noite! Sou Aurora.")
+    assert reply("greeting", None, "oi").startswith("Olá!")
+    assert reply("vague", None).startswith("Não entendi qual é a dúvida.")
+    assert reply("vague", bot).startswith("Não entendi qual é a dúvida. Você pode perguntar")
 
 
 @pytest.mark.parametrize("question, expected", [

@@ -138,6 +138,8 @@ export interface SystemStatus {
 
 export type LocalAiState = "verificando" | "sem_ollama" | "iniciando" | "instalando" | "baixando" | "pronto" | "erro" | "desligado";
 
+export type LocalAiProfile = "auto" | "leve" | "completo";
+
 export interface LocalAi {
   provider: string;
   mode: "ia_local" | "nuvem" | "documentos";
@@ -152,6 +154,8 @@ export interface LocalAi {
   auto: boolean;
   answering_with: string;
   last_error: string | null;
+  profile: LocalAiProfile;
+  tier: string | null;
 }
 
 export interface FolderState {

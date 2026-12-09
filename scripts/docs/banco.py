@@ -465,7 +465,13 @@ def visao_geral(d):
     ], larguras=["24%", "76%"])
 
     d.secao(f"O que mudou na {VERSAO[:3]}", novo=True)
-    d.p("Nenhuma tabela, coluna ou arquivo de dados mudou: o banco da 3.1 abre na 3.2 como está. O `Nexo.exe` da pasta do "
+    d.p("Nenhuma tabela nem coluna mudou: o banco da 3.2 abre na 3.3 como está. O único dado novo é o ajuste "
+        "`local_ai_profile` (`auto`, `leve` ou `completo`), gravado em `data/ajustes.json` quando o administrador escolhe "
+        "o perfil da IA local, e só se for diferente do padrão `auto`. Os cumprimentos e as mensagens sem assunto "
+        "continuam gravados em `nx_message` como antes, sem linhas em `nx_message_source` (no WhatsApp, com "
+        "`sources_json` vazio). A janela de instalação do `Nexo.exe` grava o registro da preparação em "
+        "`%LOCALAPPDATA%\\Nexo\\logs\\instalacao.log`, fora da pasta de dados.")
+    d.p("**Na 3.2**, nenhuma tabela, coluna ou arquivo de dados mudou: o banco da 3.1 abriu na 3.2 como estava. O `Nexo.exe` da pasta do "
         "projeto roda o Nexo pelo código-fonte, com os dados em `data/` da própria pasta (ou em `NEXO_DATA_DIR`), "
         "separados dos dados do aplicativo instalado em `%LOCALAPPDATA%\\Nexo\\data`. Para levar um acervo de um para "
         "o outro, use o backup e a restauração. Os únicos arquivos novos são as assinaturas do inicializador, "
@@ -1110,7 +1116,7 @@ def consultas(d):
         ("ix_nx_whatsapp_message_external_id", "nx_whatsapp_message", "external_id"),
         ("ix_nx_widget_bot_id e único de public_key", "nx_widget", "bot_id; public_key"),
     ], larguras=["46%", "24%", "30%"], cls="compacta")
-    d.p(f"A {VERSAO[:3]} cria o índice de `bot_id` e o único de `public_key` de `nx_widget`; nenhum índice existente muda.")
+    d.p("A 2.4 cria o índice de `bot_id` e o único de `public_key` de `nx_widget`; nenhum índice existente muda.")
     d.secao("Consultas úteis da 2.1")
     d.codigo("""
 SELECT b.name AS base,

@@ -16,6 +16,7 @@ from nexo.config import Settings
 
 CONTEXT_WINDOW = 32768
 MAX_ANSWER_TOKENS = 512
+COMPLETE_TIMEOUT = 180.0
 INDEX_FORMAT = "3"
 
 LLM_PROVIDERS = {"auto": "IA local automática", "ollama": "Ollama", "openai": "OpenAI", "compativel": "Compatível com OpenAI",
@@ -83,13 +84,19 @@ def reasoning_effort(s: Settings) -> str | None:
     return None
 
 
+def llm_timeout(s: Settings) -> float:
+    if s.uses_local_ai and s.local_ai_profile == "completo":
+        return max(s.llm_timeout, COMPLETE_TIMEOUT)
+    return s.llm_timeout
+
+
 def build_ollama(s: Settings, model: str):
     try:
         from llama_index.llms.ollama import Ollama
     except ImportError as e:
         raise _need("llama-index-llms-ollama", "o Ollama") from e
     return Ollama(model=model, base_url=s.ollama_url, temperature=s.llm_temperature,
-                  request_timeout=s.llm_timeout, context_window=ollama_context(s), keep_alive=keep_alive(s.ollama_keep_alive),
+                  request_timeout=llm_timeout(s), context_window=ollama_context(s), keep_alive=keep_alive(s.ollama_keep_alive),
                   thinking="low" if _family(model).startswith("gpt-oss") else False,
                   additional_kwargs={"num_predict": MAX_ANSWER_TOKENS})
 

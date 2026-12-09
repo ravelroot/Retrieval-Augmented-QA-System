@@ -23,6 +23,8 @@ STRONG = ("qwen3.5:4b", "qwen3:4b", "gemma3:4b", "qwen2.5:3b", "llama3.2:3b", "p
 LIGHT = ("qwen3.5:2b", "qwen2.5:3b", "llama3.2:3b", "qwen3:1.7b", "qwen2.5:1.5b", "gemma3:1b", "llama3.2:1b",
          "qwen3.5:4b", "qwen3:4b", "gemma3:4b", "phi4-mini", "gemma4:e2b")
 PULL = {"forte": ("qwen3.5:4b", "qwen2.5:3b"), "leve": ("qwen3.5:2b", "qwen2.5:1.5b")}
+PROFILES = {"leve": "leve", "completo": "forte"}
+UPGRADE_RETRY = 1800.0
 INSTALLER_URL = "https://ollama.com/download/OllamaSetup.exe"
 INSTALLER_FLAGS = ("/SP-", "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART")
 CHECK_EVERY = 30.0
@@ -103,6 +105,7 @@ class LocalAI:
         self._busy = False
         self._failed: dict[str, int] = {}
         self._checking = False
+        self._upgrade_after = 0.0
 
     def _request(self, path: str, body: dict | None = None, timeout: float = 2.0):
         data = json.dumps(body).encode("utf-8") if body is not None else None
@@ -118,20 +121,27 @@ class LocalAI:
             return None
         return [str(m.get("name") or m.get("model") or "") for m in data.get("models", []) if m.get("name") or m.get("model")]
 
+    def profile(self) -> str:
+        return self.s.local_ai_profile if self.s.local_ai_profile in PROFILES else "auto"
+
+    def tier(self) -> str:
+        return PROFILES.get(self.profile()) or tier()
+
     def preferred(self) -> tuple[str, ...]:
-        order = STRONG if tier() == "forte" else LIGHT
+        order = STRONG if self.tier() == "forte" else LIGHT
         pinned = (self.s.llm_model or "auto").strip()
         return ((pinned,) + order) if pinned.lower() != "auto" else order
 
     def recommended(self) -> tuple[str, ...]:
         pinned = (self.s.llm_model or "auto").strip()
-        base = PULL[tier()]
+        base = PULL[self.tier()]
         return ((pinned,) + base) if pinned.lower() != "auto" else base
 
     def status(self) -> dict:
         with self._lock:
             return {"state": self.state, "model": self.model, "installed": list(self.installed), "progress": self.progress,
-                    "detail": self.detail, "target": self.target, "recommended": self.recommended()[0], "tier": tier(),
+                    "detail": self.detail, "target": self.target, "recommended": self.recommended()[0], "tier": self.tier(),
+                    "profile": self.profile(),
                     "can_install": os.name == "nt", "auto": self.s.local_ai_auto, "url": self.s.ollama_url}
 
     def inspect(self) -> dict:
@@ -195,7 +205,10 @@ class LocalAI:
             failed = {name for name, count in self._failed.items() if count >= FAILURES}
         chosen = choose(installed, self.preferred(), failed)
         if chosen:
+            goal = self._upgrade(installed, failed)
             self._set("pronto", f"Respondendo com {chosen} no seu computador.", chosen)
+            if goal:
+                self.pull()
             return
         if not self.s.local_ai_auto:
             fallback = next((n for n in installed if n not in failed and "embed" not in n), None)
@@ -205,6 +218,16 @@ class LocalAI:
                 self._set("erro", "O Ollama está ligado, mas não tem nenhum modelo de linguagem baixado.")
             return
         self.pull()
+
+    def _upgrade(self, installed: list[str], failed: set[str]) -> str | None:
+        if self.profile() != "completo" or not self.s.local_ai_auto or (self.s.llm_model or "auto").lower() != "auto":
+            return None
+        if time.monotonic() < self._upgrade_after:
+            return None
+        wanted = PULL["forte"]
+        if any(choose(installed, (name,), failed) for name in wanted):
+            return None
+        return wanted[0]
 
     def report_failure(self, model: str | None, error: Exception | str) -> None:
         if not model:
@@ -255,21 +278,31 @@ class LocalAI:
         return True
 
     def _pull(self, names: tuple[str, ...]) -> None:
+        with self._lock:
+            keep = self.model if self.state == "pronto" else None
         try:
             for name in names:
-                if self._pull_one(name):
+                if self._pull_one(name, keep):
                     with self._lock:
                         self._busy = False
                     self._refresh_safely()
                     return
+            if keep:
+                self._upgrade_after = time.monotonic() + UPGRADE_RETRY
+                self._set("pronto", f"Não foi possível baixar o {names[0]}. Respondendo com {keep}; o Nexo tenta de novo "
+                                    "mais tarde.", keep)
+                return
             self._set("erro", "Não foi possível baixar o modelo de IA. Confira a internet e tente de novo em Sistema e "
                               "conta → IA local.")
         finally:
             with self._lock:
                 self._busy = False
 
-    def _pull_one(self, name: str) -> bool:
-        self._set("baixando", f"Baixando {name}. As respostas saem direto dos documentos até terminar.", None, 0.0, name)
+    def _pull_one(self, name: str, keep: str | None = None) -> bool:
+        if keep:
+            self._set("pronto", f"Respondendo com {keep} enquanto baixa o {name}.", keep, 0.0, name)
+        else:
+            self._set("baixando", f"Baixando {name}. As respostas saem direto dos documentos até terminar.", None, 0.0, name)
         log.info("Baixando o modelo %s pelo Ollama.", name)
         totals: dict[str, tuple[int, int]] = {}
         try:

@@ -163,6 +163,53 @@ def test_download_falls_back_when_the_model_needs_a_newer_ollama(fake_ollama, tm
     assert ai.status()["model"] == "qwen2.5:1.5b"
 
 
+def test_profiles_choose_the_model(fake_ollama, tmp_path):
+    server = fake_ollama(models=["qwen3.5:2b", "qwen3.5:4b"])
+    assert local_ai.manager(auto_settings(tmp_path, server.url)).refresh()["model"] == "qwen3.5:2b"
+    local_ai.reset()
+    status = local_ai.manager(auto_settings(tmp_path, server.url, local_ai_profile="completo")).refresh()
+    assert status["model"] == "qwen3.5:4b" and status["profile"] == "completo" and status["tier"] == "forte"
+    assert status["recommended"] == "qwen3.5:4b"
+    local_ai.reset()
+    status = local_ai.manager(auto_settings(tmp_path, server.url, local_ai_profile="leve")).refresh()
+    assert status["model"] == "qwen3.5:2b" and status["tier"] == "leve"
+    assert server.pulls == []
+
+
+def test_complete_profile_downloads_in_the_background_and_keeps_answering(fake_ollama, tmp_path):
+    server = fake_ollama(models=["qwen3.5:2b"])
+    ai = local_ai.manager(auto_settings(tmp_path, server.url, local_ai_profile="completo"))
+    seen = [(ai.refresh()["state"], ai.status()["model"])]
+
+    def done() -> bool:
+        status = ai.status()
+        seen.append((status["state"], status["model"]))
+        return status["model"] == "qwen3.5:4b" and status["target"] is None
+
+    assert wait_until(done)
+    assert all(state == "pronto" and model in ("qwen3.5:2b", "qwen3.5:4b") for state, model in seen)
+    assert server.pulls == ["qwen3.5:4b"]
+
+
+def test_failed_complete_download_keeps_the_current_model(fake_ollama, tmp_path):
+    server = fake_ollama(models=["qwen3.5:2b"], refuse={"qwen3.5:4b", "qwen2.5:3b"})
+    ai = local_ai.manager(auto_settings(tmp_path, server.url, local_ai_profile="completo"))
+    ai.refresh()
+    assert wait_until(lambda: len(server.pulls) == 2 and not ai._busy)
+    status = ai.status()
+    assert status["state"] == "pronto" and status["model"] == "qwen3.5:2b" and "tenta de novo" in status["detail"]
+    ai.refresh()
+    assert server.pulls == ["qwen3.5:4b", "qwen2.5:3b"]
+
+
+def test_complete_profile_waits_longer_for_the_model(tmp_path):
+    from nexo.rag import providers
+    assert providers.llm_timeout(auto_settings(tmp_path, "http://127.0.0.1:9")) == 90.0
+    assert providers.llm_timeout(auto_settings(tmp_path, "http://127.0.0.1:9", local_ai_profile="completo")) == 180.0
+    assert providers.llm_timeout(auto_settings(tmp_path, "http://127.0.0.1:9", local_ai_profile="completo",
+                                               llm_timeout=300)) == 300.0
+
+
 def test_without_ollama_answers_come_straight_from_the_documents(fake_ollama, tmp_path):
     s = auto_settings(tmp_path, "http://127.0.0.1:9")
     ai = local_ai.manager(s)
@@ -234,5 +281,12 @@ def test_local_ai_api_in_auto_mode(client, fake_ollama):
         r = client.post("/api/system/ia/instalar", headers=headers)
         assert r.status_code == 409
         assert system.local_ai.manager(settings).status()["url"] == server.url
+        r = client.put("/api/system/settings", headers=headers, json={"values": {"local_ai_profile": "completo"}})
+        assert r.status_code == 200 and "local_ai_profile" in r.json()["changed"]
+        body = client.post("/api/system/ia/verificar", headers=headers).json()
+        assert body["profile"] == "completo" and body["tier"] == "forte" and body["model"] in ("qwen2.5:3b", "qwen3.5:4b")
+        r = client.put("/api/system/settings", headers=headers, json={"values": {"local_ai_profile": "turbo"}})
+        assert r.status_code == 400
     finally:
         settings.llm_provider = "extrativo"
+        settings.local_ai_profile = "auto"
